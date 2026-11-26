@@ -59,3 +59,4 @@ button,summary,.tema-icono{min-height:44px;min-width:44px}
   .panel-tabs button[aria-selected='true']{background:var(--aulac-acento);color:white}
   .script{position:relative}.project[open]{position:absolute;top:100px;left:0;right:0;max-height:60%;z-index:6;background:var(--aulac-superficie1)}
 }
+#figure-full-content .jp-RenderedPlotly,#figure-full-content .js-plotly-plot{width:100%;height:100%}

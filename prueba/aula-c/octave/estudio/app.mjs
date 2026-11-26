@@ -152,15 +152,9 @@ async function showFigure(msg) {
   if (data[mime]) {
     // Esta versión del renderer ignora renderModel si ya contiene una gráfica.
     // Recrearlo permite que update_display_data sustituya la figura real.
-    entry?.renderer?.dispose();
     const container=entry?.container || tabs.obtener(id,data[mime]?.layout?.title?.text || t('figures.alt',{n:renderers.size+1}));
-    const renderer=codeConsole.rendermime.createRenderer(mime);
-    container.replaceChildren(renderer.node);
-    entry={renderer,container}; renderers.set(id,entry);
-    const plot=structuredClone(data[mime]);
-    plot.layout={...plot.layout,autosize:true}; delete plot.layout.width;
-    plot.config={...plot.config,responsive:true,displayModeBar:false};
-    await renderer.renderModel({data:{...data,[mime]:plot},metadata:msg.content.metadata || {},trusted:true,setData:()=>{}});
+    entry={...entry,container,mime,data,metadata:msg.content.metadata || {}}; renderers.set(id,entry);
+    await drawPlot(entry);
   } else {
     const image = document.createElement('img');
     image.alt = t('figures.alt',{n:renderers.size+1});
@@ -169,6 +163,37 @@ async function showFigure(msg) {
     else { const container=tabs.obtener(id,image.alt); container.append(image); renderers.set(id,{container}); }
   }
   return true;
+}
+// Plotly vive en el iframe del runtime y no recibe los cambios de tamaño de esta página;
+// cada cambio de contenedor (panel ↔ vista ampliada) vuelve a dibujar con el tamaño nuevo.
+async function drawPlot(entry) {
+  entry.renderer?.dispose();
+  const renderer=codeConsole.rendermime.createRenderer(entry.mime);
+  entry.container.replaceChildren(renderer.node); entry.renderer=renderer;
+  const plot=structuredClone(entry.data[entry.mime]);
+  plot.layout={...plot.layout,autosize:true}; delete plot.layout.width; delete plot.layout.height;
+  // En la vista ampliada el tamaño se fija con el del contenedor: el autosize de plotly mide
+  // desde el iframe y cae en su alto por omisión.
+  const full=entry.container.closest('#figure-full-content');
+  if(full && full.clientWidth>0 && full.clientHeight>0) Object.assign(plot.layout,{autosize:false,width:full.clientWidth,height:full.clientHeight});
+  plot.config={...plot.config,responsive:true,displayModeBar:false};
+  await renderer.renderModel({data:{...entry.data,[entry.mime]:plot},metadata:entry.metadata,trusted:true,setData:()=>{}});
+  syncPlotlyStyles();
+}
+// Plotly inserta sus reglas (p. ej. .main-svg{position:absolute}) con CSSOM en el documento
+// del iframe; la figura vive en esta página, así que sin copiarlas sus capas SVG se apilan
+// en vertical y etiquetas y títulos quedan debajo de los ejes.
+function syncPlotlyStyles() {
+  const sheets=[...(frame.contentDocument?.styleSheets || [])].filter(sheet=>/^plotly\.js-style/.test(sheet.ownerNode?.id || ''));
+  const text=sheets.flatMap(sheet=>[...sheet.cssRules].map(rule=>rule.cssText)).join('\n');
+  if(!text) return;
+  let style=document.getElementById('aulac-plotly-styles');
+  if(!style) { style=document.createElement('style'); style.id='aulac-plotly-styles'; document.head.append(style); }
+  if(style.textContent!==text) style.textContent=text;
+}
+async function redrawIn(container) {
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  for(const entry of renderers.values()) if(entry.container===container && entry.mime) await drawPlot(entry).catch(failure);
 }
 function clearFigures() {
   for (const entry of renderers.values()) entry.renderer?.dispose();
@@ -242,9 +267,14 @@ $('enlarge').onclick=()=>{
   const entry=tabs.entries.get(tabs.active); if(!entry)return;
   enlarged=entry.container; zoomTrigger=document.activeElement;
   $('figure-full-content').append(enlarged); $('figure-full').showModal(); $('close-figure').focus();
+  redrawIn(enlarged);
 };
 $('close-figure').onclick=()=>$('figure-full').close();
-$('figure-full').addEventListener('close',()=>{if(enlarged)$('figures').append(enlarged);enlarged=null;zoomTrigger?.focus();});
+$('figure-full').addEventListener('close',()=>{
+  const container=enlarged;
+  if(container){$('figures').append(container);redrawIn(container);}
+  enlarged=null;zoomTrigger?.focus();
+});
 $('figures').addEventListener('click',event=>{if(event.target.closest('img'))$('enlarge').click();});
 async function snapshot() {
   let source = '';
