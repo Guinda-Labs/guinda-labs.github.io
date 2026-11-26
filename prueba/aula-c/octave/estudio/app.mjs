@@ -73,8 +73,11 @@ $('edit-toggle').onclick=async()=>{
 };
 $('discard').onclick=async()=>{if(!busy && projectPath) {setBusy(true);try{await openProject(projectPath);}catch(error){failure(error);}finally{setBusy(false);}}};
 
+// Un proyecto pedido mientras el núcleo está ocupado se carga al quedar libre.
+let pendingExample = null;
 function setBusy(value,key = value ? 'state.busy' : 'state.ready') {
   busy = value; $('state').textContent = t(key);
+  if(!value && pendingExample) { const base=pendingExample; pendingExample=null; setTimeout(()=>loadExampleProject(base)); }
   for (const node of document.querySelectorAll('[data-action="run"], [data-action="run-section"], #send, #command')) node.disabled = value;
   for(const id of ['edit-toggle','discard']) $(id).disabled=value;
 }
@@ -318,7 +321,10 @@ function download() {
 const actions = {
   folder:()=>{if(!busy){$('folder').value='';$('folder').click();}},
   upload:()=>{if(!busy){$('uploads').value='';$('uploads').click();}},
-  'example-pdi':()=>{if(!busy) loadExampleProject('./ejemplos/pdi/');},
+  'example-pdi':()=>{
+    if(busy) { pendingExample='./ejemplos/pdi/'; $('state').textContent=t('notice.examplePdiWait'); return; }
+    loadExampleProject('./ejemplos/pdi/');
+  },
   new:()=>{ if (code() && !confirm(t('notice.replace'))) return; original=null; projectPath=null; $('filename').textContent=t('example.name'); setCode(''); },
   open:()=>{ $('file').value=''; $('file').click(); }, save:download,
   run:()=>execute(code()), 'run-section':()=>runSection(),
@@ -361,7 +367,9 @@ for(const menu of document.querySelectorAll('.menus details')) menu.addEventList
 document.addEventListener('click',event=>{
   const button=event.target.closest('[data-action]'); if (!button) return;
   for(const menu of document.querySelectorAll('.menus details')) menu.open=false;
-  Promise.resolve(actions[button.dataset.action]?.()).catch(failure);
+  const action=actions[button.dataset.action];
+  if(!action) { console.warn({event:'unknown-action',action:button.dataset.action}); $('state').textContent=t('notice.reload'); return; }
+  Promise.resolve(action()).catch(failure);
 });
 $('file').onchange=async()=>{
   const file=$('file').files[0]; if (!file) return;
@@ -372,6 +380,7 @@ $('file').onchange=async()=>{
 // Proyecto incluido en el sitio: se descarga del mismo origen (y del caché sin conexión)
 // y entra por la misma ruta que una carpeta abierta, con su estructura de subcarpetas.
 async function loadExampleProject(base) {
+  $('state').textContent=t('notice.examplePdiLoading');
   try {
     const manifest=await (await fetch(`${base}manifiesto.json`,{cache:'no-cache'})).json();
     const files=[];

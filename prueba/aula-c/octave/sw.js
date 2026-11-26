@@ -29,7 +29,8 @@ async function precache() {
     const url=new URL(path,root);
     if(url.origin!==root.origin || !url.pathname.startsWith(root.pathname)) throw Error('CACHE_SCOPE');
     if(refresh || !await cache.match(url)) {
-      const response=await fetch(url);
+      // no-cache revalida con el servidor: una copia HTTP vieja no entra al precache nuevo.
+      const response=await fetch(url,{cache:'no-cache'});
       if(!response.ok) throw Error(`${response.status} ${path}`);
       await cache.put(url,response);
     }
@@ -58,6 +59,18 @@ self.addEventListener('fetch',event=>{
     const key=new URL(url);key.search='';
     if(key.pathname.endsWith('/'))key.pathname+='index.html';
     const cached=await cache.match(key);
+    // La interfaz (todo salvo salida/, el runtime de Octave) se pide primero a la red para que una
+    // publicación nueva entre en la siguiente carga; sin conexión se usa la copia guardada.
+    if(!key.pathname.startsWith(root.pathname+'salida/')) {
+      try {
+        const response=await fetch(url.href,{cache:'no-cache'});
+        if(response.ok) await cache.put(key,response.clone());
+        return response;
+      } catch(error) {
+        if(cached) return cached;
+        throw error;
+      }
+    }
     return cached||fetch(event.request);
   })());
 });
