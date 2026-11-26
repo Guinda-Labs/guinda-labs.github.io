@@ -3,8 +3,8 @@ export function analizarFiguras(source) {
   const figures=new Map();
   for(const line of source.split(/\r?\n/)) {
     if(line.startsWith('__AULAC_FIGURE__')) {
-      const [id,name]=line.slice(16).split('|');
-      figures.set(id,{id,name,axes:[]});
+      const [id,name,identity=id]=line.slice(16).split('|');
+      figures.set(id,{id,name,identity,axes:[]});
     } else if(line.startsWith('__AULAC_AXES__')) {
       const [id,kind,path,title,position,reduced]=line.slice(14).split('|');
       if(!figures.has(id) || !['image','surface'].includes(kind) || !/^\.aulac\/view\/[\w.\-]+$/.test(path)) throw Error('FIGURES_ROW');
@@ -26,7 +26,7 @@ export class PestanasFiguras {
       button.onclick=()=>this.seleccionar(id); this.tabs.append(button); this.host.append(container);
       entry={button,container}; this.entries.set(id,entry);
     }
-    entry.button.textContent=name; this.seleccionar(id); return entry.container;
+    entry.button.textContent=name; entry.button.title=name; this.seleccionar(id); return entry.container;
   }
   seleccionar(id) {
     for(const [key,entry] of this.entries) {entry.container.hidden=key!==id;entry.button.setAttribute('aria-selected',String(key===id));}

@@ -1,11 +1,20 @@
 function aulac_figuras ()
   % Captura sin alterar CData/ZData ni el espacio base del usuario.
+  % El contador vive en el objeto raíz para sobrevivir a clear all en scripts PDI.
+  sequence = getappdata(0, '__aulac_capture_sequence__');
+  if isempty(sequence), sequence = 0; endif
   fprintf('__AULAC_FIGURES_BEGIN__\n');
   figures = findall(0, 'type', 'figure');
   for f = reshape(sort(figures),1,[])
     name = regexprep(get(f,'name'), '[|\r\n]', ' ');
     if isempty(name), name = sprintf('Figure %g',f); endif
-    fprintf('__AULAC_FIGURE__%g|%s\n', f, name);
+    % Octave reutiliza el número al cerrar una figura: la identidad dura lo que el objeto.
+    if !isappdata(f, '__aulac_capture_id__')
+      sequence += 1;
+      setappdata(0, '__aulac_capture_sequence__', sequence);
+      setappdata(f, '__aulac_capture_id__', sequence);
+    endif
+    fprintf('__AULAC_FIGURE__%g|%s|%g\n', f, name, getappdata(f, '__aulac_capture_id__'));
     axes_list = findall(f, 'type', 'axes');
     for a = 1:numel(axes_list)
       ax = axes_list(a);

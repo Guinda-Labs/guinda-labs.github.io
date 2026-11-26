@@ -38,12 +38,38 @@ export function analizarWhos(source) {
 }
 
 // Los límites son líneas %% completas; el cursor en el marcador pertenece a la sección siguiente.
-export function seccionActual(source, line) {
-  const lines=source.split(/\r?\n/), marker=text=>/^\s*%%(?:\s|$)/.test(text);
+export function seccionActual(source, line, conservarLineas=false) {
+  const lines=source.split(/\r?\n/), marker=text=>encabezado(text)?.kind==='section';
   line=Math.max(0,Math.min(lines.length-1,line));
   let start=line, end=line+1;
   while(start>0 && !marker(lines[start])) start--;
   if(marker(lines[start])) start++;
   while(end<lines.length && !marker(lines[end])) end++;
-  return lines.slice(start,end).join('\n');
+  return (conservarLineas?'\n'.repeat(start):'')+lines.slice(start,end).join('\n');
+}
+
+function encabezado(text) {
+  const section=text.match(/^\s*%\s*(%.*|\d+(?:\.\d+)*\.?\s+.+)$/);
+  if(section) return {kind:'section',title:section[1].replace(/^%\s*/, '').replace(/\s*-{3,}\s*$/, '').trim() || '%%'};
+  const fn=text.match(/^\s*function\s+(?:(?:\[[^\]]*\]|\w+)\s*=\s*)?([A-Za-z_]\w*)/);
+  return fn ? {kind:'function',title:fn[1]} : null;
+}
+export function indiceScript(source) {
+  return source.split(/\r?\n/).flatMap((text,line)=>{const item=encabezado(text);return item ? [{...item,line}] : [];});
+}
+export function estadoArchivo(original,source,editing) {
+  return {readOnly:original!==null && !editing,modified:original!==null && original!==source};
+}
+// Sólo enlaza marcos del script visible, nunca líneas de auxiliares o paquetes.
+export function lineaError(text,path) {
+  const name=path?.split('/').at(-1)?.replace(/\.m$/i,'');
+  if(!name) return null;
+  for(const line of text.split(/\r?\n/)) {
+    const match=line.match(/(?:at\s+)?line\s+(\d+)/i);
+    if(match && (line.includes(path) || /cell\[\d+\]\s+at line/.test(line) || new RegExp(`(?:^|[ /])${name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}(?:\\.m)?(?:\\s|:)`).test(line))) return Number(match[1])-1;
+  }
+  return null;
+}
+export function cerrarEjecucion(entry,{failed=false,figures=0,newFigures=0,now=Date.now()}={}) {
+  return {...entry,duration:now-entry.start,status:failed?'error':'ready',figures,newFigures};
 }
