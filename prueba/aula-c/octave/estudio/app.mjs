@@ -318,6 +318,7 @@ function download() {
 const actions = {
   folder:()=>{if(!busy){$('folder').value='';$('folder').click();}},
   upload:()=>{if(!busy){$('uploads').value='';$('uploads').click();}},
+  'example-pdi':()=>{if(!busy) loadExampleProject('./ejemplos/pdi/');},
   new:()=>{ if (code() && !confirm(t('notice.replace'))) return; original=null; projectPath=null; $('filename').textContent=t('example.name'); setCode(''); },
   open:()=>{ $('file').value=''; $('file').click(); }, save:download,
   run:()=>execute(code()), 'run-section':()=>runSection(),
@@ -368,6 +369,25 @@ $('file').onchange=async()=>{
   if (code() && !confirm(t('notice.replace'))) return;
   await importFiles([file]);
 };
+// Proyecto incluido en el sitio: se descarga del mismo origen (y del caché sin conexión)
+// y entra por la misma ruta que una carpeta abierta, con su estructura de subcarpetas.
+async function loadExampleProject(base) {
+  try {
+    const manifest=await (await fetch(`${base}manifiesto.json`,{cache:'no-cache'})).json();
+    const files=[];
+    for(const path of manifest.archivos) {
+      const response=await fetch(base+path.split('/').map(encodeURIComponent).join('/'));
+      if(!response.ok) throw Error(`${path}: ${response.status}`);
+      const file=new File([await response.blob()],path.split('/').pop());
+      Object.defineProperty(file,'webkitRelativePath',{value:path});
+      files.push(file);
+    }
+    await importFiles(files);
+  } catch(error) {
+    console.error(error);
+    $('state').textContent=t('notice.examplePdi',{detalle:error.message});
+  }
+}
 async function importFiles(files, stripRoot=false) {
   if(busy || !files.length) return;
   setBusy(true);

@@ -1,0 +1,14 @@
+{
+  "nombre": "PDI 27/1",
+  "archivos": [
+    "2026_11_26/level_slice_simple.m",
+    "2026_11_26/level_slice_demo.m",
+    "2026_11_26/level_slice_scenes.m",
+    "2026_11_25/proyeccion_camara.m",
+    "+silver/level_slice.m",
+    "+silver/rgb_to_grey.m",
+    "+silver/plot_images.m",
+    "+silver/negative.m",
+    "+silver/camera_project.m"
+  ]
+}

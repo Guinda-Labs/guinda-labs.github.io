@@ -76,6 +76,8 @@ example.code = "% AULA-C · Ejemplo con datos ficticios\nA = [4 1; 2 3];\ndisp(e
 files.title = "Archivos del proyecto · /drive"
 action.folder = "Abrir carpeta…"
 action.upload = "Subir archivos…"
+action.examplePdi = "Cargar proyecto PDI de clase"
+notice.examplePdi = "No se pudo cargar el proyecto PDI de clase: {detalle}"
 files.drop = "Arrastra aquí scripts, imágenes o datos. Las carpetas conservan su estructura."
 files.download = "Descargar {name}"
 workspace.preview = "Doble clic para mostrar la imagen"
