@@ -3,6 +3,7 @@ import {analizarWhos, snapshotCode, seccionActual, indiceScript, estadoArchivo, 
 import {NucleoWeb} from './nucleo.mjs';
 import {decodificarImagen,rutaProyecto,guardarArchivo,leerBinario,pngDesdeRaw,instalarPDI,iniciarPDI} from './archivos.mjs';
 import {analizarFiguras,PestanasFiguras} from './figuras.mjs';
+import {EntradaEstudio} from './entrada.mjs';
 
 const $ = id => document.getElementById(id);
 const response = await fetch('./contenido/textos/es.toml');
@@ -23,6 +24,7 @@ const history = [], renderers = new Map();
 const frame = $('runtime');
 const kernel = new NucleoWeb({frame,t});
 const tabs = new PestanasFiguras($('figure-tabs'),$('figures'),document), project = new Map();
+kernel.entrada=new EntradaEstudio({document,t,output,showConsole:()=>showPanels('console'),cancel:()=>stop()});
 let downloads = [], streamTail = '', figureIds = new Set();
 function contents() {return kernel.app.serviceManager.contents;}
 kernel.preparar=()=>{
@@ -306,10 +308,11 @@ async function execute(source,section='') {
   try {
     await kernel.ejecutar(source,msg => {
       switch (msg.header.msg_type) {
+        case 'input_request': kernel.entrada?.request(msg); break;
         case 'stream':
           {const lines=(streamTail+msg.content.text).split(/\r?\n/); streamTail=lines.pop();
           for(const line of lines) if(line.startsWith('__AULAC_DOWNLOAD__')) downloads.push(line.slice(18));}
-          output(msg.content.text,msg.content.name === 'stderr' ? 'error' : ''); break;
+          output(kernel.entrada?.stream(msg.content.text) ?? msg.content.text,msg.content.name === 'stderr' ? 'error' : ''); break;
         case 'error': console.error(msg.content); break;
         case 'clear_output': clearFigures(); break;
         case 'display_data': case 'update_display_data': case 'execute_result':
@@ -321,6 +324,7 @@ async function execute(source,section='') {
   } catch (error) { failed = true; if (current === generation) failure(error,true); }
   finally {
     if (current === generation) {
+      kernel.entrada?.finish();
       try { await Promise.all(figures); } catch(error) { failed = true; failure(error); }
       const lastStatement=source.split(/\r?\n/).map(line=>line.replace(/%.*$/,'').trim()).filter(Boolean).at(-1) || '';
       const internalAns=!/\bans\b/.test(source) && !hadAnsBefore && (lastStatement.endsWith(';') || /(?:^|[;\n])\s*[A-Za-z_]\w*\s*=(?!=)/m.test(source));
@@ -339,6 +343,7 @@ async function execute(source,section='') {
 }
 async function stop() {
   if (!kernel.kernel) return;
+  kernel.entrada?.finish();
   ++generation; finishRun(true); setBusy(true,'state.loading'); $('stop').disabled=true;
   try { await kernel.reiniciar(); $('variables').replaceChildren(); $('empty').hidden=false; clearFigures(); figureIds.clear(); output(t('state.restart')+'\n'); setBusy(false,'state.restart'); }
   catch(error) { failure(error); }
@@ -455,7 +460,10 @@ async function importFiles(files, stripRoot=false) {
 }
 async function openProject(path) {
   const file=await contents().get(path,{format:'text',content:true});
-  original=file.content; projectPath=path; $('filename').textContent=path; setCode(file.content);
+  // CodeMirror normaliza CRLF a LF; si el modelo compartido conserva CRLF, las longitudes dejan de
+  // coincidir y el siguiente reemplazo falla (RangeError) sin actualizar el editor.
+  const text=String(file.content).replace(/\r\n?/g,'\n');
+  original=text; projectPath=path; $('filename').textContent=path; setCode(text);
   const folder=path.includes('/')?path.slice(0,path.lastIndexOf('/')):'';
   await kernel.ejecutar(`cd('/drive/${folder.replaceAll("'","''")}');`,()=>{},true);
 }
@@ -509,6 +517,7 @@ function shortcut(event) {
   if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') { event.preventDefault(); event.stopImmediatePropagation(); if(!$('palette').open) execute(event.shiftKey ? seccionActual(code(),cursorLine(),true) : code(),event.shiftKey ? sectionTitle() : ''); }
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {event.preventDefault(); event.stopImmediatePropagation(); openPalette();}
   if(event.key==='Escape') {
+    if($('ui-dialog').open)return;
     if($('palette').open) {$('palette').close(); return;}
     for(const menu of document.querySelectorAll('.menus details')) menu.open=false;
     if(busy && kernel.kernel && !$('stop').disabled) stop();

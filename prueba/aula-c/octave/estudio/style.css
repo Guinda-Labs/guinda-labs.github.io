@@ -60,3 +60,11 @@ button,summary,.tema-icono{min-height:44px;min-width:44px}
   .script{position:relative}.project[open]{position:absolute;top:100px;left:0;right:0;max-height:60%;z-index:6;background:var(--aulac-superficie1)}
 }
 #figure-full-content .jp-RenderedPlotly,#figure-full-content .js-plotly-plot{width:100%;height:100%}
+#stdin-form{display:flex;flex-wrap:wrap;align-items:center;gap:var(--aulac-s2);padding:var(--aulac-s2);background:var(--aulac-superficie1);border-top:1px solid var(--aulac-linea)}
+#stdin-form label{white-space:pre-wrap}#stdin-value{flex:1;min-width:44px}
+#stdin-form button,#stdin-value,#ui-dialog button,#ui-dialog input,#ui-dialog select{min-height:44px;min-width:44px}
+#ui-dialog{padding:var(--aulac-s4);width:min(820px,calc(100vw - 2 * var(--aulac-s4)));max-width:calc(100vw - 2 * var(--aulac-s4));max-height:calc(100dvh - 2 * var(--aulac-s4));overflow:auto;background:var(--aulac-fondo);color:var(--aulac-texto);border:1px solid var(--aulac-linea);border-radius:var(--aulac-radio-superficie)}
+#ui-dialog::backdrop{background:var(--aulac-superficie1);opacity:.8}#ui-dialog .ui-heading{display:flex;gap:var(--aulac-s2);align-items:center;position:sticky;top:0;z-index:2;background:var(--aulac-fondo)}#ui-dialog h2{flex:1;border:0}
+#ui-controls{position:relative;margin-top:var(--aulac-s3);max-width:100%}#ui-controls>*{position:absolute;overflow:auto;box-sizing:border-box}#ui-controls [data-style=text]{white-space:pre-wrap;padding:var(--aulac-s1);color:var(--aulac-texto)}#ui-controls [data-style=panel]{border:1px solid var(--aulac-linea);pointer-events:none}#ui-controls select{background:var(--aulac-superficie2);color:var(--aulac-texto);border:1px solid var(--aulac-linea);border-radius:var(--aulac-radio-control)}
+#ui-controls [aria-checked=true]{outline:2px solid var(--aulac-acento);outline-offset:-2px}#ui-controls [data-style=panel]{z-index:0}#ui-controls [data-style]:not([data-style=panel]){z-index:1}
+#ui-controls [role=checkbox]::before{content:'☐';margin-right:var(--aulac-s2)}#ui-controls [role=checkbox][aria-checked=true]::before{content:'☑'}#ui-controls [role=radio]::before{content:'○';margin-right:var(--aulac-s2)}#ui-controls [role=radio][aria-checked=true]::before{content:'●'}#ui-controls option{padding:var(--aulac-s3);min-height:44px}

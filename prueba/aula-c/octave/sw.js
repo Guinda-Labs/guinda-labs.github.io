@@ -23,12 +23,15 @@ async function precache() {
   const cache=await caches.open(CACHE), root=new URL('./',self.location.href);
   const manifest=await (await fetch(new URL('recursos.json',root),{cache:'no-store'})).json();
   const previous=await cache.match(new URL('recursos.json',root));
-  const refresh=previous && (await previous.json()).revision!==manifest.revision;
+  const previousManifest=previous ? await previous.json() : {};
+  const refresh=previous && previousManifest.revision!==manifest.revision;
   // Secuencial para no multiplicar el pico de memoria del paquete de Octave.
   for(const path of manifest.files) {
     const url=new URL(path,root);
     if(url.origin!==root.origin || !url.pathname.startsWith(root.pathname)) throw Error('CACHE_SCOPE');
-    if(refresh || !await cache.match(url)) {
+    // Una revisión de la interfaz no obliga a releer los 136 MB del runtime.
+    const unchanged=refresh && manifest.hashes?.[path] && manifest.hashes[path] === previousManifest.hashes?.[path];
+    if((refresh && !unchanged) || !await cache.match(url)) {
       // no-cache revalida con el servidor: una copia HTTP vieja no entra al precache nuevo.
       const response=await fetch(url,{cache:'no-cache'});
       if(!response.ok) throw Error(`${response.status} ${path}`);

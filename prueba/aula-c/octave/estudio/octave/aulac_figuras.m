@@ -6,6 +6,8 @@ function aulac_figuras ()
   fprintf('__AULAC_FIGURES_BEGIN__\n');
   figures = findall(0, 'type', 'figure');
   for f = reshape(sort(figures),1,[])
+    % Los formularios se presentan por stdin y no producen una pestaña de ejes vacía.
+    if isempty(findall(f,'type','axes')) && !isempty(findall(f,'type','uicontrol')), continue; endif
     name = regexprep(get(f,'name'), '[|\r\n]', ' ');
     if isempty(name), name = sprintf('Figure %g',f); endif
     % Octave reutiliza el número al cerrar una figura: la identidad dura lo que el objeto.

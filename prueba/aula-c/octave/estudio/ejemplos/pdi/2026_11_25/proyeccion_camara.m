@@ -3,8 +3,8 @@
 % Input:
 %   A form requests X0, Y0, Z0, r1, r2, r3, theta, alpha and lambda. Fields
 %   are initialized with the values of section 1; cancelling ends the script.
-%   Without the qt toolkit (e.g. FLTK or plotly) the form is unavailable
-%   and the values of section 1 are used directly.
+%   The form requires the qt toolkit or a plotly front end that renders
+%   uicontrol objects; with FLTK the values of section 1 are used directly.
 %
 % Coordinates and units:
 %   Global coordinates [X, Y, Z] and image coordinates [x, y] are in meters;
@@ -181,13 +181,15 @@ endfunction
 function main ()
   % MAIN Project the configured prism and display its image in millimeters.
 
-  % The form is built from uicontrol objects, which only the qt toolkit
-  % implements; FLTK and plotly draw axes but provide no widgets. Without qt
-  % the form is skipped and the values of section 1 are used; they are
-  % edited there.
+  % The form is built from uicontrol objects. The qt toolkit draws them
+  % itself. The plotly toolkit draws only axes; its front end renders the
+  % uicontrol objects of the figure and supplies uiwait/uiresume, so the
+  % same form applies. FLTK provides neither; the values of section 1 are
+  % then used and are edited there.
   [camera, prism] = parameters ();
-  if (any (strcmp (available_graphics_toolkits (), 'qt')))
-    if (! strcmp (graphics_toolkit (), 'qt'))
+  has_qt = any (strcmp (available_graphics_toolkits (), 'qt'));
+  if (has_qt || strcmp (graphics_toolkit (), 'plotly'))
+    if (has_qt && ! strcmp (graphics_toolkit (), 'qt'))
       graphics_toolkit ('qt');
     endif
     camera = request_camera (camera);
