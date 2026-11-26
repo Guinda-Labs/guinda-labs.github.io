@@ -1,5 +1,5 @@
 {
-  "bytes": 136642640,
+  "bytes": 136646142,
   "files": [
     "estudio/app.mjs",
     "estudio/archivos.mjs",
@@ -565,5 +565,5 @@
     "index.html",
     "sw.js"
   ],
-  "revision": "ddfeba1e770073d7e734fcd325b86ede46db292a66b282bad2d43460d995658b"
+  "revision": "f88a4966f46a3fa062b6d36197c8fe50d1d74f9e8f9f7d6bee011cbf69333096"
 }
