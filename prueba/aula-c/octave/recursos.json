@@ -1,5 +1,5 @@
 {
-  "bytes": 136735933,
+  "bytes": 136737545,
   "files": [
     "estudio/app.mjs",
     "estudio/archivos.mjs",
@@ -577,7 +577,7 @@
     "estudio/app.mjs": "848d73cba488c38bb7072a4d6923c35f92648ae35cc718e89660b7400bbf18f1",
     "estudio/archivos.mjs": "ab2ed43c4667212c65e66f6c96accbbe98f8fd0896ef18ab5f15d28ca8290956",
     "estudio/contenido/textos/es.toml": "e5c348734891656e1b443c0a5838f66d217abfca7feda862337574d8fdfa523e",
-    "estudio/editor.css": "a08ec2ce5944774a2903f703b26fc77b0d192cad28e3334e6772b2435d81c59d",
+    "estudio/editor.css": "e9f6baef25d051c863c86471ae1f6b1730618adf20af81b596d2ec640dccb3f3",
     "estudio/ejemplos/pdi/+silver/camera_project.m": "2e596c036773123356631850b0299e7148fde5beafb2efbd4aee3edfa99a439f",
     "estudio/ejemplos/pdi/+silver/level_slice.m": "9cf5b486af2cc7ea7d3ec669f57926d1791841ab4ac84b368ab2a72936539ad9",
     "estudio/ejemplos/pdi/+silver/negative.m": "42d2a14514fcf4a21b610cd5dda484139f9fbb5dea787768585ca8da387ba8f4",
@@ -608,7 +608,7 @@
     "estudio/octave/uiresume.m": "97d4aea8630e15ada946b2aa2ae4def5f9762f9e8d6c9e27f886bf420fd3ddf3",
     "estudio/octave/uiwait.m": "bd0bc89c1879e644579716cd662acb092314d35044cc00a1478e98fa017d123e",
     "estudio/octave/waitfor.m": "2a70fdc40f400f1be3f64c0fe6c59d3264bd69b17474e7f0b42e76379c4f9aa8",
-    "estudio/style.css": "4c937f1355d06f2ac1db1f9bef1b1552ce6b92a978a8c1a44c8eb8f375511dc5",
+    "estudio/style.css": "2d3d2983ac49224b706f464e2e8542405a0a7abac0662268ececea097c71dce7",
     "estudio/textos.mjs": "60b6efe94a5a3cd8a286f2fca841e41fc444901f6a6e820ee1e5db35675ded9b",
     "estudio/tokens.css": "dd42b9c037925865eb0d7823e8ac548d1d1e609fa45a373e7209955f4c2247a9",
     "estudio/variables.mjs": "afa032b7823848f331efe7f45266c42248d618993f7b0b7f3d636f3e24ee181a",
@@ -1146,5 +1146,5 @@
     "index.html": "5b0d3d5fdc9a311b38a227236df80109b8b2833b04e737bebf86bdb910350f96",
     "sw.js": "9b7ad5dd27f2e2274917e86d9190d61ab43c919346b46d09643f32d44250a3fa"
   },
-  "revision": "70944f771a9cb869ae8ea3c5d8454325fd86735079ae07cb709235cdc6edf356"
+  "revision": "90c281914b3775efdef7ba9f6f8b0ea69e6440482f53bf5f8eb8320f82a789e9"
 }
