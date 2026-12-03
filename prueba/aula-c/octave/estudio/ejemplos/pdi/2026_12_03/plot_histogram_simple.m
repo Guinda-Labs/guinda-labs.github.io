@@ -5,8 +5,8 @@
 %   2. p(r_k) = n_k / n     Probability of occurrence of level r_k, with
 %                           n = M*N the number of pixels of the image.
 %
-% Input: imagenes/paisaje_niebla.png, built by contrast_stretch_scene (same
-% folder). To use a photograph instead, replace image_path in section 2; an RGB
+% Input: 2026_12_02/imagenes/paisaje_niebla.png, built by contrast_stretch_scene
+% (folder 2026_12_02). To use a photograph instead, replace image_path in section 2; an RGB
 % photograph is first converted to grey.
 
 % 1. Paths ------------------------------------------------------------------
@@ -14,11 +14,13 @@ script_directory = fileparts (mfilename ('fullpath'));
 if (isempty (script_directory))
   script_directory = pwd ();
 endif
-addpath (fileparts (script_directory));
+project_root = fileparts (script_directory);
+addpath (project_root);
 % -------------------------------------------------------------------------
 
 % 2. Input ----------------------------------------------------------------------
-image_path = fullfile (script_directory, 'imagenes', 'paisaje_niebla.png');
+image_path = fullfile (project_root, '2026_12_02', 'imagenes', ...
+                       'paisaje_niebla.png');
 grey_image = imread (image_path);
 if (ndims (grey_image) == 3)
   grey_image = uint8 (silver.rgb_to_grey (grey_image, 'Round', true));
