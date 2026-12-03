@@ -1,5 +1,5 @@
 {
-  "bytes": 136795776,
+  "bytes": 136795577,
   "files": [
     "estudio/app.mjs",
     "estudio/archivos.mjs",
@@ -602,7 +602,7 @@
     "estudio/ejemplos/pdi/2026_12_02/contrast_stretch_test.m": "56f4c6d5c790a9c3fec433e2f9632c4025266b3a664463ccc2a6cadfde649ac9",
     "estudio/ejemplos/pdi/2026_12_02/imagenes/paisaje_niebla.png": "832fef4ac37b793b760b729f146287435243def11841369d4368c37da3db2946",
     "estudio/ejemplos/pdi/2026_12_02/plot_histogram_simple.m": "aef422c2dccc36d7a5ae06d98e5606ee6c3ed0d6daf5bf45475b59970a954e2d",
-    "estudio/ejemplos/pdi/2026_12_02/plot_histogram_test.m": "9691aedf2992309fdd060799ff280dc9b8176426e74d8f0d709b1dc0034a2509",
+    "estudio/ejemplos/pdi/2026_12_02/plot_histogram_test.m": "9bc4152ce5042e0c89de4e9ad8e87f2bccccc867c3a0daf87c2c013b3cc44291",
     "estudio/ejemplos/pdi/manifiesto.json": "d30569dcc7219aa7004d4caba2fb2d7200110e1935223525d0af64ecfd331199",
     "estudio/entrada.mjs": "f56a33f6930d4031054cb76c6a21d0199292c32550592c711f62f21b72c24296",
     "estudio/figuras.mjs": "59f3de08995768dfd38dd8b5c37da0e68d2814606ab6b653cd7a6633cc2c3201",
@@ -1162,5 +1162,5 @@
     "index.html": "5b0d3d5fdc9a311b38a227236df80109b8b2833b04e737bebf86bdb910350f96",
     "sw.js": "9b7ad5dd27f2e2274917e86d9190d61ab43c919346b46d09643f32d44250a3fa"
   },
-  "revision": "ff47dcf74dd1825f533a628c549ffc933a046e996b179cce99ce23a6ccfcbc82"
+  "revision": "de1f8060f899267c07a59005fa43583427d2eb20d2e3fb5fbc9526c2dea90a14"
 }
