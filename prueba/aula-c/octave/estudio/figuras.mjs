@@ -28,7 +28,8 @@ export function analizarEje(source) {
       else if(campo[2]==='tick') Object.assign(lado,{ticks:lista(c[0]),rotulos:c[1]==='manual' ? c[2].split('|') : null});
       else if(campo[2]==='label') lado.rotulo=c[0] || '';
       else lado.rejilla=c[0]==='on';
-    } else if(tipo==='line') eje.objetos.push({tipo,x:lista(c[0]),y:lista(c[1]),color:lista(c[2]),grosor:Number(c[3]),estilo:c[4],marca:c[5]});
+    } else if(tipo==='square') eje.cuadrado=true;
+    else if(tipo==='line') eje.objetos.push({tipo,x:lista(c[0]),y:lista(c[1]),color:lista(c[2]),grosor:Number(c[3]),estilo:c[4],marca:c[5]});
     else if(tipo==='patch') eje.objetos.push({tipo,x:lista(c[0]),y:lista(c[1]),relleno:lista(c[2]),borde:lista(c[3])});
     else if(tipo==='text') eje.objetos.push({tipo,pos:lista(c[0]),color:lista(c[1]),texto:c[2] || ''});
   }
@@ -43,7 +44,7 @@ export const rotuloSVG=texto=>escapar(texto).replace(/([_^])(?:\{([^}]*)\}|([^\s
 const tinta=rgb=>rgb.length!==3 ? 'none' : rgb.every(v=>v===0) ? 'currentColor' : `rgb(${rgb.map(v=>Math.round(255*v)).join(',')})`;
 let recortes=0;
 export function dibujarEje(eje,titulo='') {
-  const W=480,H=240,L=62,R=14,T=12,B=44,id=`aulac-recorte-${++recortes}`;
+  const H=240,L=62,R=14,T=12,B=44,W=eje.cuadrado ? L+R+H-T-B : 480,id=`aulac-recorte-${++recortes}`;
   const escala=(lado,desde,hasta)=>{
     const f=lado.log ? Math.log10 : v=>v, a=f(lado.lim[0]), b=f(lado.lim[1]);
     const [p,q]=lado.reverso ? [hasta,desde] : [desde,hasta];

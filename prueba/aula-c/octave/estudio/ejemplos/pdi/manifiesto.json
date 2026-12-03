@@ -2,6 +2,7 @@
   "nombre": "PDI 27/1",
   "archivos": [
     "2026_12_03/plot_histogram_simple.m",
+    "2026_12_03/plot_histogram_test.m",
     "2026_12_02/contrast_stretch_simple.m",
     "2026_12_02/contrast_stretch_test.m",
     "2026_12_02/contrast_stretch_scene.m",

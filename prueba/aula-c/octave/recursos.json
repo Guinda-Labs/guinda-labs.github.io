@@ -1,5 +1,5 @@
 {
-  "bytes": 136800781,
+  "bytes": 136807411,
   "files": [
     "estudio/app.mjs",
     "estudio/archivos.mjs",
@@ -21,6 +21,7 @@
     "estudio/ejemplos/pdi/2026_12_02/contrast_stretch_test.m",
     "estudio/ejemplos/pdi/2026_12_02/imagenes/paisaje_niebla.png",
     "estudio/ejemplos/pdi/2026_12_03/plot_histogram_simple.m",
+    "estudio/ejemplos/pdi/2026_12_03/plot_histogram_test.m",
     "estudio/ejemplos/pdi/manifiesto.json",
     "estudio/entrada.mjs",
     "estudio/figuras.mjs",
@@ -32,6 +33,7 @@
     "estudio/octave/aulac_rawread.m",
     "estudio/octave/aulac_rawwrite.m",
     "estudio/octave/aulac_ui.m",
+    "estudio/octave/delete.m",
     "estudio/octave/gcbf.m",
     "estudio/octave/gcbo.m",
     "estudio/octave/imfinfo.m",
@@ -582,7 +584,7 @@
   ],
   "hashes": {
     "estudio/app.mjs": "40499ad0610715c6afb67018a7c06b195d6711789b1496e89464332133c5c031",
-    "estudio/archivos.mjs": "ab2ed43c4667212c65e66f6c96accbbe98f8fd0896ef18ab5f15d28ca8290956",
+    "estudio/archivos.mjs": "1e2dc6d004470b3ff274f4c8cbfe76f6537e8191f4d1c8cb9d7abef4909f8897",
     "estudio/contenido/textos/es.toml": "e5c348734891656e1b443c0a5838f66d217abfca7feda862337574d8fdfa523e",
     "estudio/editor.css": "e6c8aed682d1e43278b8b019875684d20a298291046bb46ac569fb52e4fd336e",
     "estudio/ejemplos/pdi/+silver/camera_project.m": "2e596c036773123356631850b0299e7148fde5beafb2efbd4aee3edfa99a439f",
@@ -601,17 +603,19 @@
     "estudio/ejemplos/pdi/2026_12_02/contrast_stretch_test.m": "56f4c6d5c790a9c3fec433e2f9632c4025266b3a664463ccc2a6cadfde649ac9",
     "estudio/ejemplos/pdi/2026_12_02/imagenes/paisaje_niebla.png": "832fef4ac37b793b760b729f146287435243def11841369d4368c37da3db2946",
     "estudio/ejemplos/pdi/2026_12_03/plot_histogram_simple.m": "a9d398832e4778ec4f992eddb022f7439646fe33c2fee390127fd069455dad6e",
-    "estudio/ejemplos/pdi/manifiesto.json": "6acf20b4ba9b3afb04fc339ebef2f863a409c4f37846a06b5d20a0e26cca6605",
+    "estudio/ejemplos/pdi/2026_12_03/plot_histogram_test.m": "17c75efe8fd2fd3121397b77220f119824e8b2fe31b1a9e1c91be2b6634cad4b",
+    "estudio/ejemplos/pdi/manifiesto.json": "84092bc25534031a20c082c1919b3fbf990dc5c4d8745a5e7517c0bc9a1df218",
     "estudio/entrada.mjs": "f56a33f6930d4031054cb76c6a21d0199292c32550592c711f62f21b72c24296",
-    "estudio/figuras.mjs": "989c94866dfacf2143c9878adc0323dcc14a4249c6422a0889669a58b24c1d2e",
+    "estudio/figuras.mjs": "95c9a932ff9a76d22a569dc7f1de410ef28a07a059166c73079ba50c1d46103f",
     "estudio/GPL-3.0.txt": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809",
     "estudio/index.html": "46543ec03b61be2fe2fcf081691d03972085e6c2265e012eae12d704ac6e8826",
     "estudio/nucleo.mjs": "c389ee7a84335adb9eb89426ecc33698131f113815e865355651ee2c67330d87",
-    "estudio/octave/aulac_figuras.m": "197b0ef48b5471a1279da941d165467133a3936ca212e2c65338e84ff663beee",
+    "estudio/octave/aulac_figuras.m": "f72e99f4ed9c1480cc3df9c7e0b9a498b6880d419c52acf81f27b7a68f806769",
     "estudio/octave/aulac_native.m": "44a5053e537a9d5de99f0cd348b1edd6eb5b2941516c4fc3efa7a088b0615d81",
     "estudio/octave/aulac_rawread.m": "3ca2453a2043ecf7626e8dca29161d81f9aa644a537312844386eb68fa75f65e",
     "estudio/octave/aulac_rawwrite.m": "bfd80b2a3acdab2c37d07cd8bf8fc6f8b7d15c7f1478db088bae4b8178e2ef1d",
     "estudio/octave/aulac_ui.m": "67aab953c2362fa37c46ac57c5eb2a4384d2213cad93ab32a5cb886550a72cd0",
+    "estudio/octave/delete.m": "f6d747d100868c85c7a71050eac489492257b550bfcb5297a5a6326fca2729af",
     "estudio/octave/gcbf.m": "2de08dd9d16fae5d20f61e04c9be48fcb0b1c9fa35e1a84d35b7e194508e0081",
     "estudio/octave/gcbo.m": "392bd00430a1f3ae88a255acaa6313924bb6ed7fbbd257ca2b2cc9209537b723",
     "estudio/octave/imfinfo.m": "1c118d66d7d62e2d5c006087791a06f9a078aa170c6196810c9a8d6cf2e75afe",
@@ -1160,5 +1164,5 @@
     "index.html": "5b0d3d5fdc9a311b38a227236df80109b8b2833b04e737bebf86bdb910350f96",
     "sw.js": "9b7ad5dd27f2e2274917e86d9190d61ab43c919346b46d09643f32d44250a3fa"
   },
-  "revision": "8c244aab08aabdf1645a3d90cc327ec620e3b4c9afe6c06bade5d7debfe12148"
+  "revision": "d0065f43ebaad4659845bec45e43b0406b491546bc31be822247202504a879dd"
 }
