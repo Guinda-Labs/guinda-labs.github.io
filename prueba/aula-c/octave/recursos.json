@@ -1,5 +1,5 @@
 {
-  "bytes": 136807411,
+  "bytes": 136807412,
   "files": [
     "estudio/app.mjs",
     "estudio/archivos.mjs",
@@ -610,7 +610,7 @@
     "estudio/GPL-3.0.txt": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809",
     "estudio/index.html": "46543ec03b61be2fe2fcf081691d03972085e6c2265e012eae12d704ac6e8826",
     "estudio/nucleo.mjs": "c389ee7a84335adb9eb89426ecc33698131f113815e865355651ee2c67330d87",
-    "estudio/octave/aulac_figuras.m": "f72e99f4ed9c1480cc3df9c7e0b9a498b6880d419c52acf81f27b7a68f806769",
+    "estudio/octave/aulac_figuras.m": "89f9f5c5ae16285b42e8c025973b382cc32fa30f908b173b639e92a3b00e327c",
     "estudio/octave/aulac_native.m": "44a5053e537a9d5de99f0cd348b1edd6eb5b2941516c4fc3efa7a088b0615d81",
     "estudio/octave/aulac_rawread.m": "3ca2453a2043ecf7626e8dca29161d81f9aa644a537312844386eb68fa75f65e",
     "estudio/octave/aulac_rawwrite.m": "bfd80b2a3acdab2c37d07cd8bf8fc6f8b7d15c7f1478db088bae4b8178e2ef1d",
@@ -1164,5 +1164,5 @@
     "index.html": "5b0d3d5fdc9a311b38a227236df80109b8b2833b04e737bebf86bdb910350f96",
     "sw.js": "9b7ad5dd27f2e2274917e86d9190d61ab43c919346b46d09643f32d44250a3fa"
   },
-  "revision": "d0065f43ebaad4659845bec45e43b0406b491546bc31be822247202504a879dd"
+  "revision": "5c0523b0fa83d3b2a2c919f930ec8c96501dbb7246b227cf8b57545289917427"
 }

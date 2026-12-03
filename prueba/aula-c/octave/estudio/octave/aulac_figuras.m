@@ -111,8 +111,7 @@ function eje (ax, path)
   folder = fileparts(path); if !exist(folder,'dir'), mkdir(folder); endif
   fid = fopen(path,'w');
   box = get(ax,'plotboxaspectratio');
-  if strcmp(get(ax,'plotboxaspectratiomode'),'manual') && box(1) == box(2), fprintf(fid,'square
-'); endif
+  if strcmp(get(ax,'plotboxaspectratiomode'),'manual') && box(1) == box(2), fprintf(fid,'square\n'); endif
   for d = 'xy'
     fprintf(fid,'%slim\t%s\t%s\t%s\n',d,numeros(get(ax,[d 'lim'])),get(ax,[d 'scale']),get(ax,[d 'dir']));
     ticks = get(ax,[d 'tick']);
