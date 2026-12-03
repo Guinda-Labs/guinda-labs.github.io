@@ -2,7 +2,7 @@ import {leerTextos, traducir} from './textos.mjs';
 import {analizarWhos, snapshotCode, seccionActual, indiceScript, estadoArchivo, lineaError, cerrarEjecucion} from './variables.mjs';
 import {NucleoWeb} from './nucleo.mjs';
 import {decodificarImagen,rutaProyecto,guardarArchivo,leerBinario,pngDesdeRaw,instalarPDI,iniciarPDI} from './archivos.mjs';
-import {analizarFiguras,PestanasFiguras} from './figuras.mjs';
+import {analizarFiguras,PestanasFiguras,analizarEje,dibujarEje} from './figuras.mjs';
 import {EntradaEstudio} from './entrada.mjs';
 
 const $ = id => document.getElementById(id);
@@ -218,15 +218,26 @@ async function captureFigures() {
   for(const figure of captured) {
     const container=tabs.obtener(figure.id,figure.name); container.className='figure-capture';
     const ordered=[...figure.axes].sort((a,b)=>(b.position[1]-a.position[1]) || (a.position[0]-b.position[0]));
-    const columns=ordered.length===6 ? 3 : ordered.length===2 ? 2 : 1;
+    // Con gráficas, la cuadrícula sigue las posiciones de subplot y cada fila conserva un alto legible.
+    const plots=ordered.some(ax=>ax.kind==='plot');
+    const columns=plots ? new Set(ordered.map(ax=>Math.round(ax.position[0]*20))).size : ordered.length===6 ? 3 : ordered.length===2 ? 2 : 1;
+    const board=plots ? document.createElement('div') : container;
+    if(plots) {
+      container.classList.add('figure-plots'); board.className='figure-board'; container.append(board);
+      board.style.minHeight=`${Math.ceil(ordered.length/columns)*200}px`;
+    }
     for(const [index,ax] of ordered.entries()) {
       const cell=document.createElement('section'), heading=document.createElement('p'); heading.textContent=ax.title;
       const [x,y,w,h]=ax.position;
       const rows=Math.ceil(ordered.length/columns);
       const layoutPosition=ordered.length>1 ? [(index%columns)/columns,1-(Math.floor(index/columns)+1)/rows,1/columns,1/rows] : [x,y,w,h];
       Object.assign(cell.style,{left:`${layoutPosition[0]*100}%`,top:`${(1-layoutPosition[1]-layoutPosition[3])*100}%`,width:`${layoutPosition[2]*100}%`,height:`${layoutPosition[3]*100}%`});
-      cell.append(heading); container.append(cell);
-      if(ax.kind==='image') {
+      cell.append(heading); board.append(cell);
+      if(ax.kind==='plot') {
+        heading.innerHTML=ax.title.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]).replace(/_(?:\{([^}]*)\}|([^\s{}]))/g,(_,a,b)=>`<sub>${a ?? b}</sub>`);
+        const file=await contents().get(ax.path,{format:'text',content:true});
+        heading.insertAdjacentHTML('afterend',dibujarEje(analizarEje(file.content),ax.title));
+      } else if(ax.kind==='image') {
         const image=document.createElement('img'), url=URL.createObjectURL(await pngDesdeRaw(await leerBinario(contents(),ax.path)));
         image.src=url; image.alt=ax.title; image.onload=()=>URL.revokeObjectURL(url); cell.append(image);
       } else {
