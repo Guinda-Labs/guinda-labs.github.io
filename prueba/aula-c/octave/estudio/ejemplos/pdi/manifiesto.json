@@ -1,10 +1,18 @@
 {
   "nombre": "PDI 27/1",
   "archivos": [
+    "2026_12_02/plot_histogram_simple.m",
+    "2026_12_02/contrast_stretch_simple.m",
+    "2026_12_02/contrast_stretch_test.m",
+    "2026_12_02/contrast_stretch_scene.m",
+    "2026_12_02/imagenes/paisaje_niebla.png",
     "2026_11_26/level_slice_simple.m",
     "2026_11_26/level_slice_demo.m",
     "2026_11_26/level_slice_scenes.m",
     "2026_11_25/proyeccion_camara.m",
+    "2026_12_02/plot_histogram_test.m",
+    "+silver/contrast_stretch.m",
+    "+silver/plot_histogram.m",
     "+silver/level_slice.m",
     "+silver/rgb_to_grey.m",
     "+silver/plot_images.m",
