@@ -1,3 +1,10 @@
+export function comandoFigura(id,name) {
+  if(!/^[1-9]\d*$/.test(String(id)) || !Number.isSafeInteger(Number(id))) throw Error('FIGURE_ID');
+  if(name===undefined) return `close(${id});`;
+  if(typeof name!=='string' || !name.trim() || /[\r\n\0]/.test(name)) throw Error('FIGURE_NAME');
+  return `set(${id},'Name','${name.replaceAll("'","''")}');`;
+}
+
 export function analizarFiguras(source) {
   if(!source.includes('__AULAC_FIGURES_END__')) throw Error('FIGURES_INCOMPLETE');
   const figures=new Map();
@@ -38,7 +45,11 @@ export function analizarEje(source) {
 }
 const escapar=texto=>texto.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 // Subíndices y superíndices simples de los rótulos: r_k, n_{max}, x^2.
-export const rotuloSVG=texto=>escapar(texto).replace(/([_^])(?:\{([^}]*)\}|([^\s{}]))/g,
+// Intérprete TeX de Octave, lo común: letras griegas, \circ y algunos símbolos.
+const simbolos={alpha:'α',beta:'β',gamma:'γ',delta:'δ',epsilon:'ε',zeta:'ζ',eta:'η',theta:'θ',iota:'ι',kappa:'κ',lambda:'λ',mu:'μ',nu:'ν',xi:'ξ',pi:'π',rho:'ρ',sigma:'σ',tau:'τ',upsilon:'υ',phi:'φ',chi:'χ',psi:'ψ',omega:'ω',
+  Gamma:'Γ',Delta:'Δ',Theta:'Θ',Lambda:'Λ',Xi:'Ξ',Pi:'Π',Sigma:'Σ',Phi:'Φ',Psi:'Ψ',Omega:'Ω',circ:'°',infty:'∞',pm:'±',times:'×',cdot:'·',leq:'≤',geq:'≥',neq:'≠',approx:'≈',partial:'∂',nabla:'∇'};
+export const texPlano=texto=>texto.replace(/\^\\circ\b|\^\{\\circ\}/g,'°').replace(/\\([A-Za-z]+)/g,(m,n)=>simbolos[n] ?? m);
+export const rotuloSVG=texto=>escapar(texPlano(texto)).replace(/([_^])(?:\{([^}]*)\}|([^\s{}]))/g,
   (_,signo,grupo,uno)=>`<tspan baseline-shift="${signo==='_' ? 'sub' : 'super'}" font-size="75%">${grupo ?? uno}</tspan>`);
 // El negro por omisión sigue al color del texto para leerse en ambos temas.
 const tinta=rgb=>rgb.length!==3 ? 'none' : rgb.every(v=>v===0) ? 'currentColor' : `rgb(${rgb.map(v=>Math.round(255*v)).join(',')})`;
@@ -95,7 +106,7 @@ export function dibujarEje(eje,titulo='') {
 }
 // Comparte selección y nombres entre MIME nativo y capturas de imágenes/superficies.
 export class PestanasFiguras {
-  constructor(tabs,host,document) {this.tabs=tabs;this.host=host;this.document=document;this.entries=new Map();}
+  constructor(tabs,host,document,{cards=false,onSelect=()=>{}}={}) {this.tabs=tabs;this.host=host;this.document=document;this.entries=new Map();this.cards=cards;this.onSelect=onSelect;}
   obtener(id,name) {
     let entry=this.entries.get(id);
     if(!entry) {
@@ -103,12 +114,26 @@ export class PestanasFiguras {
       button.setAttribute('role','tab'); container.setAttribute('role','tabpanel');
       button.onclick=()=>this.seleccionar(id); this.tabs.append(button); this.host.append(container);
       entry={button,container}; this.entries.set(id,entry);
+      if(this.cards) {
+        const card=this.document.createElement('section'), heading=this.document.createElement('h3');
+        card.className='figure-card'; card.dataset.figure=id; card.tabIndex=0; card.setAttribute('role','option');
+        container.setAttribute('role','presentation'); card.append(heading,container); this.host.append(card);
+        entry.card=card; entry.heading=heading;
+      }
     }
+    entry.name=name;
+    if(entry.heading) entry.heading.textContent=name;
     entry.button.textContent=name; entry.button.title=name; this.seleccionar(id); return entry.container;
   }
   seleccionar(id) {
-    for(const [key,entry] of this.entries) {entry.container.hidden=key!==id;entry.button.setAttribute('aria-selected',String(key===id));}
+    for(const [key,entry] of this.entries) {
+      entry.container.hidden=this.cards?false:key!==id;entry.button.setAttribute('aria-selected',String(key===id));
+      entry.button.tabIndex=key===id?0:-1;
+      entry.card?.setAttribute('aria-selected',String(key===id));
+      if(entry.card)entry.card.tabIndex=key===id?0:-1;
+    }
     this.active=id;
+    this.onSelect(id);
   }
-  limpiar() {this.entries.clear();this.tabs.replaceChildren();this.host.replaceChildren();}
+  limpiar() {this.active=null;this.entries.clear();this.tabs.replaceChildren();this.host.replaceChildren();this.onSelect(null);}
 }

@@ -13,6 +13,7 @@ export function decodificarEvento(line) {
   return {id:Number(parts[0]),type:parts[1],value:desescaparUI(parts[2])};
 }
 const vector=value=>(value || '').split(',').map(Number);
+export const colorPropio=(value,omision)=>!!color(value) && !omision.includes(value.map(n=>Math.round(n*100)/100).join(','));
 const color=value=>value?.length===3 && value.every(n=>Number.isFinite(n) && n>=0 && n<=1)?`rgb(${value.map(n=>Math.round(n*255)).join(',')})`:'';
 export function analizarControles(source) {
   if(!source.startsWith(promptUI))return null;
@@ -150,7 +151,10 @@ export class EntradaEstudio {
       Object.assign(node.style,{left:`${x}px`,top:`${y}px`,width:`${w}px`,height:`${h}px`,textAlign:c.horizontalalignment || 'left'});
       node.hidden=c.visible==='off' || this.hiddenParent(c);
       node.disabled=c.enable==='off' || c.enable==='inactive';
-      node.style.backgroundColor=color(c.backgroundcolor);node.style.color=color(c.foregroundcolor);
+      // Los colores por omisión de Octave (gris 0.94, blanco y negro) ceden a los tokens del tema;
+      // sólo un color elegido por el autor se respeta.
+      node.style.backgroundColor=colorPropio(c.backgroundcolor,['0.94,0.94,0.94','1,1,1']) ? color(c.backgroundcolor) : '';
+      node.style.color=colorPropio(c.foregroundcolor,['0,0,0']) ? color(c.foregroundcolor) : '';
       node.setAttribute('aria-label',c.tag || c.string || t('ui.control',{id:c.id}));node.title=c.tag || '';
       if(style==='text' || style==='pushbutton' || style==='panel')node.textContent=c.string || c.title || '';
       if(style==='text') {node.setAttribute('role','status');node.setAttribute('aria-live','polite');}

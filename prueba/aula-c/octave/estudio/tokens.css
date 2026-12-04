@@ -1,6 +1,9 @@
 /* Fuentes instaladas: local() nunca solicita archivos a la red. */
 @font-face{font-family:AulacSans;src:local("Noto Sans");font-display:swap}
 @font-face{font-family:AulacMono;src:local("Noto Sans Mono");font-display:swap}
+:root{--aulac-sobre-acento:var(--aulac-fondo);--aulac-sintaxis-constante:#8fe0d6;--aulac-cursor-texto:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='18'%3E%3Cpath d='M2 1.5h6M5 1.5v15M2 16.5h6' stroke='white' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3Cpath d='M2 1.5h6M5 1.5v15M2 16.5h6' stroke='%23242724' stroke-width='1.3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") 5 9,text}
+@media(prefers-color-scheme:light){:root:not([data-theme=dark]){--aulac-sobre-acento:var(--aulac-superficie1);--aulac-sintaxis-constante:#0b5d5a}}
+:root[data-theme=light]{--aulac-sobre-acento:var(--aulac-superficie1);--aulac-sintaxis-constante:#0b5d5a}
 :root{--aulac-fondo:#171819;--aulac-superficie1:#1e2022;--aulac-superficie2:#272a2d;--aulac-superficie3:#323639;--aulac-linea:#777c80;--aulac-texto:#f1eee8;--aulac-tenue:#bec1c3;--aulac-acento:#efc183;--aulac-exito:#96d5ac;--aulac-aviso:#f4cf86;--aulac-error:#ffaaaa;--aulac-octave:#efc183;--aulac-python:#9dd6ff;--aulac-c:#ccc4ff;--aulac-java:#ffbea0;--aulac-textoLenguaje:#c4d7b8;--aulac-circuito:#96d5ac;--aulac-canal1:#efc183;--aulac-canal2:#9dd6ff;--aulac-canal3:#ccc4ff;--aulac-canal4:#ffaaaa;color-scheme:dark;
 --aulac-sans:AulacSans,"Noto Sans",system-ui,sans-serif;--aulac-mono:AulacMono,"Noto Sans Mono",Consolas,monospace;
 --aulac-t1:13px;--aulac-t2:14px;--aulac-t3:16px;--aulac-t4:20px;--aulac-t5:28px;

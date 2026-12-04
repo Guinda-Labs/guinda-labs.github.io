@@ -1,4 +1,9 @@
 // Protocolo de texto: una fila por variable, sin serializadores JSON en Octave.
+export function modoEstudio(width) {
+  if(!Number.isFinite(width) || width<0) throw Error('LAYOUT_WIDTH');
+  return width>=1280?'amplio':width>=900?'medio':'angosto';
+}
+
 export const snapshotCode = `
 function __aulac_snapshot__()
   had_ans = evalin('base', "exist('ans','var')");
@@ -39,23 +44,29 @@ export function analizarWhos(source) {
 
 // Los límites son líneas %% completas; el cursor en el marcador pertenece a la sección siguiente.
 export function seccionActual(source, line, conservarLineas=false) {
-  const lines=source.split(/\r?\n/), marker=text=>encabezado(text)?.kind==='section';
+  const lines=source.split(/\r?\n/), ayuda=finAyuda(lines), marker=i=>encabezado(lines[i],i<ayuda)?.kind==='section';
   line=Math.max(0,Math.min(lines.length-1,line));
   let start=line, end=line+1;
-  while(start>0 && !marker(lines[start])) start--;
-  if(marker(lines[start])) start++;
-  while(end<lines.length && !marker(lines[end])) end++;
+  while(start>0 && !marker(start)) start--;
+  if(marker(start)) start++;
+  while(end<lines.length && !marker(end)) end++;
   return (conservarLineas?'\n'.repeat(start):'')+lines.slice(start,end).join('\n');
 }
 
-function encabezado(text) {
-  const section=text.match(/^\s*%\s*(%.*|\d+(?:\.\d+)*\.?\s+.+)$/);
+// Bloque de ayuda: comentarios iniciales hasta la primera línea que no lo es. Ahí una
+// lista numerada describe el programa y no marca secciones; sólo cuenta %%.
+function finAyuda(lines) {
+  let i=0; while(i<lines.length && /^\s*%(?!%)/.test(lines[i])) i++; return i;
+}
+function encabezado(text,enAyuda=false) {
+  const section=text.match(enAyuda ? /^\s*%\s*(%.*)$/ : /^\s*%\s*(%.*|\d+(?:\.\d+)*\.?\s+.+)$/);
   if(section) return {kind:'section',title:section[1].replace(/^%\s*/, '').replace(/\s*-{3,}\s*$/, '').trim() || '%%'};
   const fn=text.match(/^\s*function\s+(?:(?:\[[^\]]*\]|\w+)\s*=\s*)?([A-Za-z_]\w*)/);
   return fn ? {kind:'function',title:fn[1]} : null;
 }
 export function indiceScript(source) {
-  return source.split(/\r?\n/).flatMap((text,line)=>{const item=encabezado(text);return item ? [{...item,line}] : [];});
+  const lines=source.split(/\r?\n/), ayuda=finAyuda(lines);
+  return lines.flatMap((text,line)=>{const item=encabezado(text,line<ayuda);return item ? [{...item,line}] : [];});
 }
 export function estadoArchivo(original,source,editing) {
   return {readOnly:original!==null && !editing,modified:original!==null && original!==source};
