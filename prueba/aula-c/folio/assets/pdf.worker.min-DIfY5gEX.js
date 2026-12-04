@@ -1,1 +1,0 @@
-var e=`/prueba/aula-c/folio/assets/pdf.worker.min-CjEcRF4W.mjs`;export{e as default};
