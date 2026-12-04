@@ -1,12 +1,14 @@
 // Interfaz del prototipo: abre un .aulac, muestra fuente + verificación a la izquierda y el documento a la derecha.
-// Calcula en el navegador: celdas Octave (evaluador JS), medidos desde las tablas y simulación DC (ngspice-web o MNA).
+// Calcula en el navegador: celdas Octave (evaluador JS), medidos y DC/AC/tran/Monte Carlo (ngspice-web o MNA).
 import { parse, verificar } from './formato.mjs';
 import { renderDocumento, ESTILOS, activarEscenarios, ajustarPaginas } from './render.mjs';
-import { calcularOctave, medidosDeTablas, propuestos, simularCircuito, componentes, sustituciones, reemplazarCelda } from './simulacion.mjs';
+import { calcularOctave, medidosDeTablas, propuestos, simularCircuito, simularMonteCarlo, sustituciones, reemplazarCelda } from './simulacion.mjs';
 import { importarDocx, camposDePortada } from './portada-docx.mjs';
 import { leerAulac, escribirAulac } from '../nucleo/aulac-archivo.mjs';
-import { motorMNA, motorNgspice } from './motores.mjs';
+import { motorNgspice, elegirMotor } from './motores.mjs';
 import { MotorNgspiceWeb } from '../lab/motor/ngspice-web.mjs';
+import { exportarTex } from './exportar-tex.mjs';
+import { crearProyectoLatex } from '../nucleo/proyectos-latex.mjs';
 
 const $ = (s) => document.querySelector(s);
 const fuente = $('#fuente'), lista = $('#verif'), hoja = $('#doc'), estado = $('#estado'), resumen = $('#resumen'), der = $('.der');
@@ -45,6 +47,7 @@ async function importarPortada(f) {
   try {
     const doc = parse(fuente.value);
     const r = await importarDocx(new Uint8Array(await f.arrayBuffer()), camposDePortada(doc.meta.portada));
+    // con el mismo nombre que pide el documento se guarda con esa clave; con otro nombre queda en la galería
     portadas.items[f.name] = r.html; portadas.sel = f.name;
     almacen.guardar(CLAVE_PORTADAS, portadas);
     dibujarGaleria(); dibujar(false);
@@ -79,41 +82,65 @@ $('#zoommas').addEventListener('click', () => paso(1));
 $('#zoommenos').addEventListener('click', () => paso(-1));
 $('#zoomfit').addEventListener('click', () => { zoom = 'ajustar'; almacen.guardar(CLAVE_ZOOM, zoom); aplicarZoom(); });
 if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => { if (zoom === 'ajustar') aplicarZoom(); }).observe(der);
-window.addEventListener('beforeprint', () => { hoja.style.zoom = '1'; });
-window.addEventListener('afterprint', aplicarZoom);
+window.addEventListener('beforeprint', () => { hoja.style.zoom = '1'; ajustarPaginas(hoja); });
+window.addEventListener('afterprint', () => { ajustarPaginas(hoja); aplicarZoom(); });
 
 // ---------- simulación ----------
-const claveCircuito = (doc, c) => JSON.stringify([c.id, componentes(c), c.sondas.map((s) => [s.nombre, s.medida, s.ref]), c.escenarios.map((e) => [e.nombre, sustituciones(doc, e).valores])]);
+const claveCircuito = (doc, c) => JSON.stringify([c.id, c.analisis, c.elementos, c.sondas, c.medidas, c.ac, c.tran, c.mc, c.specs, c.escenarios.map((e) => [e.nombre, sustituciones(doc, e).valores])]);
+const cederDibujo = () => new Promise((resolve) => setTimeout(resolve, 0));
 
-async function motor() {
+async function motor(c) {
   if (!motorElegido) {
     motorElegido = (async () => {
       clienteNgspice ||= new MotorNgspiceWeb();
       const ng = motorNgspice(clienteNgspice);
-      if (await ng.disponible()) return { motor: ng, aviso: null };
-      return { motor: motorMNA(), aviso: `ngspice-web no disponible (${ng.error}); se usó MNA` };
+      // Una sola carga por sesión; la elección de respaldo se hace por bloque.
+      const disponible = await ng.disponible();
+      return { ...ng, disponible: async () => disponible };
     })();
   }
-  return motorElegido;
+  return elegirMotor(await motorElegido, c);
 }
 
 async function simularPendientes(doc) {
   const mi = ++genSim;
-  const pendientes = doc.circuitos.filter((c) => !cache.has(claveCircuito(doc, c)));
+  const pendientes = doc.circuitos.filter((c) => !cache.has(claveCircuito(doc, c)) || c.mc && !cache.get(claveCircuito(doc, c)).mcListo);
   if (!pendientes.length) return;
   for (const c of pendientes) simEstado[c.id] = { estado: 'ejecutando' };
   dibujar(false);
   for (const c of pendientes) {
+    const anterior = cache.get(claveCircuito(doc, c));
+    if (anterior) { simEstado[c.id] = { estado: 'listo', motor: anterior.motor, hora: anterior.hora }; continue; }
     try {
-      const { motor: m, aviso } = await motor();
+      const { motor: m, aviso } = await motor(c);
       const r = await simularCircuito(doc, c, m);
+      if (mi !== genSim) return;
       if (aviso) r.diag.unshift({ nivel: 'aviso', mensaje: aviso });
       cache.set(claveCircuito(doc, c), r);
-      simEstado[c.id] = { estado: 'listo', motor: r.motor, hora: r.hora };
+      simEstado[c.id] = r.diag.some((d) => d.nivel === 'error') ? { estado: 'error', mensaje: r.diag.find((d) => d.nivel === 'error').mensaje } : { estado: 'listo', motor: r.motor, hora: r.hora };
     } catch (e) {
       simEstado[c.id] = { estado: 'error', mensaje: e.message };
     }
     if (mi !== genSim) return; // llegó una edición más nueva: ella relanzará lo que falte
+    dibujar(false);
+    await cederDibujo();
+  }
+  for (const c of pendientes.filter((x) => x.mc && simEstado[x.id]?.estado === 'listo')) {
+    if (mi !== genSim) return;
+    const { motor: m } = await motor(c);
+    const r = await simularMonteCarlo(doc, c, m, {
+      cancelar: () => mi !== genSim,
+      progreso: async (n, total) => {
+        if (mi !== genSim) return;
+        simEstado[c.id] = { estado: 'ejecutando', mensaje: `MC ${n}/${total}` };
+        dibujar(false); await cederDibujo();
+      },
+    });
+    if (mi !== genSim) return;
+    const nominal = cache.get(claveCircuito(doc, c));
+    Object.assign(nominal.vars, r.vars); nominal.diag.push(...r.diag); nominal.mcListo = true;
+    simEstado[c.id] = r.diag.some((d) => d.nivel === 'error') ? { estado: 'error', mensaje: r.diag.find((d) => d.nivel === 'error').mensaje } : { estado: 'listo', motor: r.motor, hora: r.hora };
+    dibujar(false);
   }
   dibujar(false);
 }
@@ -127,7 +154,7 @@ function dibujar(simular = true) {
     const r = cache.get(claveCircuito(doc, c));
     if (r) { Object.assign(simVars, r.vars); simDiag.push(...r.diag.map((d) => ({ linea: c.elementos[0]?.linea || 1, ...d }))); }
   }
-  const sondas = new Set(doc.sondas);
+  const sondas = new Set([...doc.sondas, ...doc.circuitos.flatMap((c) => c.medidas.map((m) => m.nombre))]);
   const base = Object.fromEntries(Object.entries(baseVars).filter(([k]) => !(k.includes('@') && sondas.has(k.split('@')[0]))));
   const variables = { ...base, ...propuestos(doc), ...medidosDeTablas(doc), ...oct.vars, ...simVars };
   const items = verificar(doc, variables, { ejecutadas: oct.ejecutadas, extra: [...oct.diag, ...simDiag], portadas });
@@ -135,7 +162,8 @@ function dibujar(simular = true) {
   hoja.innerHTML = renderDocumento(doc, { variables, esquemas, salidas: oct.salidas, simulacion: simEstado, portadas });
   requestAnimationFrame(() => { ajustarPaginas(hoja); aplicarZoom(); der.scrollTop = y; });
   const cuenta = (n) => items.filter((x) => x.nivel === n).length;
-  resumen.textContent = `${cuenta('error')} errores · ${cuenta('aviso')} avisos · ${cuenta('ok')} correctos`;
+  const pl = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
+  resumen.textContent = `${pl(cuenta('error'), 'error', 'errores')} · ${pl(cuenta('aviso'), 'aviso', 'avisos')} · ${pl(cuenta('ok'), 'correcto', 'correctos')}`;
   lista.replaceChildren(...items.map((it) => {
     const li = document.createElement('li');
     li.className = it.nivel;
@@ -145,7 +173,10 @@ function dibujar(simular = true) {
     return li;
   }));
   $('#nombre').textContent = nombre;
-  estado.textContent = `${doc.bloques.length} bloques · ${Object.keys(variables).length} variables`;
+  const pedida = doc.meta.portada && typeof doc.meta.portada === 'object' ? doc.meta.portada.archivo : '';
+  const falta = !!pedida && !portadas.items[pedida]; // el documento pide una portada .docx que aún no se importó
+  $('#portada-docx').labels[0]?.classList.toggle('pide', falta);
+  estado.textContent = `${doc.bloques.length} bloques · ${Object.keys(variables).length} variables${falta ? ` · Falta la portada «${pedida}»: use «Importar mi portada (.docx)»` : ''}`;
   almacen.guardar(CLAVE, { ver: VER, origen, nombre, texto: fuente.value, vars: origen === 'ejemplo' ? undefined : baseVars });
   if (simular && doc.circuitos.length) simularPendientes(doc);
 }
@@ -201,6 +232,36 @@ $('#vars').addEventListener('change', (e) => { if (e.target.files[0]) abrirArchi
 window.addEventListener('dragover', (e) => e.preventDefault());
 window.addEventListener('drop', (e) => { e.preventDefault(); for (const f of e.dataTransfer.files) abrirArchivo(f); });
 $('#pdf').addEventListener('click', () => window.print());
+$('#abrir-folio').addEventListener('click', async () => {
+  const proyecto = exportarTex(fuente.value, nombre);
+  const folio = new URL('../folio/', location.href);
+  const boton = $('#abrir-folio');
+  boton.disabled = true;
+  estado.textContent = 'Preparando el proyecto LaTeX…';
+  try {
+    let disponible = false;
+    try {
+      const respuesta = await fetch(folio.href, { headers: { Accept: 'text/html' }, cache: 'no-store', signal: AbortSignal.timeout(6000) });
+      disponible = respuesta.ok;
+      await respuesta.arrayBuffer();
+    } catch { /* si la ruta no responde, se entrega la exportación .tex */ }
+    if (!disponible) {
+      const main = proyecto.archivos.find((a) => a.ruta === proyecto.principal).contenido;
+      const url = URL.createObjectURL(new Blob([main], { type: 'application/x-tex;charset=utf-8' }));
+      const enlace = document.createElement('a'); enlace.href = url; enlace.download = `${proyecto.nombre || 'documento'}.tex`; enlace.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      estado.textContent = 'Estudio LaTeX no disponible; se descargó el archivo .tex.';
+      return;
+    }
+    const creado = await crearProyectoLatex(proyecto);
+    location.assign(`${folio.href}#/proyecto/${encodeURIComponent(creado.id)}`);
+  } catch (error) {
+    console.error('AULA-C: fallo al crear o abrir el proyecto LaTeX en Folio', { nombre: proyecto.nombre, message: error.message, stack: error.stack });
+    estado.textContent = `No se pudo abrir el proyecto en Folio: ${error.message}`;
+  } finally {
+    boton.disabled = false;
+  }
+});
 $('#guardar').addEventListener('click', async () => {
   try {
     const bytes = await escribirAulac({ documento: fuente.value, ...adjuntos });

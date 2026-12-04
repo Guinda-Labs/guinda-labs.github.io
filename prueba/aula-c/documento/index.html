@@ -18,6 +18,7 @@ body{margin:0;background:var(--f-fondo);color:var(--f-texto);font:14px/1.4 "Sego
 .estado{color:var(--f-tenue);font-size:12px;overflow:hidden;text-overflow:ellipsis}
 .btn{cursor:pointer;border:1px solid var(--f-linea);background:none;color:var(--f-texto);padding:6px 12px;border-radius:var(--aulac-radio-control);font:inherit}
 .btn:hover{background:var(--f-s3)}
+.btn.pide{border-color:var(--guinda);box-shadow:0 0 0 2px var(--guinda);font-weight:600}
 .btn.pri{background:var(--guinda);border-color:var(--guinda);color:#fff;font-weight:600}
 .btn.pri:hover{background:var(--guinda-h)}
 input[type=file]{display:none}
@@ -40,7 +41,8 @@ input[type=file]{display:none}
 .zv{min-width:96px;text-align:center;color:var(--f-tenue);font-size:12px}
 .gal{display:flex;flex-wrap:wrap;gap:6px 12px;padding:8px 14px 0;font-size:12px;color:var(--f-tenue)}.gal .chip{cursor:pointer}
 .dnd{padding:6px 14px;color:var(--f-tenue);font-size:12px}
-@media (max-width:860px){body{height:auto}.cols{display:block}.izq{border-right:0;border-bottom:1px solid var(--f-linea)}#fuente{height:220px}.estado{display:none}}
+@media (max-width:860px){body{height:auto}.bar{height:auto;min-height:48px;flex-wrap:wrap;white-space:normal;padding:4px 8px;gap:6px}.bar .sp{display:none}.doc{min-width:0;flex:1}.cols{display:block}.izq{border-right:0;border-bottom:1px solid var(--f-linea)}#fuente{height:220px}.estado{display:none}}
+@media (min-width:861px) and (max-width:1100px){.bar{height:auto;min-height:48px;flex-wrap:wrap;white-space:normal;padding:4px 8px;gap:6px}.bar .sp{display:none}.doc{min-width:0;flex:1}.estado{display:none}}
 @media print{
   html,body{height:auto;background:#fff;display:block}
   .bar,.izq,.zoombar{display:none!important}
@@ -48,10 +50,10 @@ input[type=file]{display:none}
   .cols{display:block}.der{overflow:visible;background:#fff}
 }
 </style>
-</head>
-<body>
+<link rel="stylesheet" href="../tokens/aulac.css"><link rel="stylesheet" href="../nucleo/barra-aulac.css"><script type="module" src="../tokens/presentacion.mjs"></script><script type="module" src="../nucleo/montar-barra.mjs"></script></head>
+<body><div class="bar-mount" data-componente="documento" data-base="../"></div>
 <header class="bar">
-  <span class="brand"><i aria-hidden="true"></i>AULA-C</span>
+  <a class="brand" href="../" aria-label="AULA-C, portada"><i aria-hidden="true"></i>AULA-C</a>
   <span class="doc" id="nombre">kirchhoff.aulac</span>
   <span class="sp"></span>
   <span class="estado" id="estado" aria-live="polite"></span>
@@ -60,6 +62,7 @@ input[type=file]{display:none}
   <label class="btn" for="portada-docx" title="La portada se lee en este navegador; nada se sube">Importar mi portada (.docx)</label><input type="file" id="portada-docx" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
   <button type="button" class="btn" id="ejemplo">Ejemplo</button>
   <button type="button" class="btn" id="guardar">Guardar .aulac</button>
+  <button type="button" class="btn" id="abrir-folio">Abrir en Estudio LaTeX</button>
   <button type="button" class="btn pri" id="pdf">Exportar PDF</button>
 </header>
 <div class="cols">

@@ -293,7 +293,7 @@ export function ejecutarOctave(codigo) {
 export function producidas(nombres, resultado) {
   const out = {};
   for (const n of nombres) {
-    const linea = resultado.salida.match(new RegExp(`^\\s*${n}\\s*=\\s*([-+]?\\d*\\.?\\d+(?:[eE][+-]?\\d+)?)\\s*([^\\s\\d][^\\s]*)?`, 'm'));
+    const linea = resultado.salida.match(new RegExp(`^\\s*${n}\\s*=\\s*([-+]?\\d*\\.?\\d+(?:[eE][+-]?\\d+)?)[ \\t]*([^\\s\\d][^\\s]*)?`, 'm'));   // la unidad va en la misma línea
     const v = resultado.espacio[n];
     if (linea) out[n] = { valor: Number(linea[1]), unidad: linea[2] || '' };
     else if (typeof v === 'number') out[n] = { valor: v, unidad: '' };

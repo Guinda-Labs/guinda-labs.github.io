@@ -19,7 +19,7 @@ export async function crearBarra(ctx){
  const {work,paleta,paletaBoton,ayudaBoton,sondaBoton,botonCable,visor,instrumentosUno,alternarPaleta,alternarAyuda,botones,createMode,examplesMenu,practiceMenu,practiceInfo,engine,simularPausar,openPractice,agregarTabla,zoom,status}=ctx;
  const $=id=>document.getElementById(id),make=(tag,parent,text)=>{const e=document.createElement(tag);if(text)e.textContent=text;parent?.append(e);return e;};
  const response=await fetch(new URL('./contenido/textos/es.toml',import.meta.url));if(!response.ok)throw Error('No se pudo cargar el texto de los menús');const contenido=await response.text(),menus=leerMenus(contenido),textos=leerTextos(contenido),thermalText=key=>textos['thermal.'+key];
- const barra=document.querySelector('body>header'),global=document.querySelector('.aulac-bar'),marca=global.querySelector('a'),theme=$('aulac-theme'),simulate=$('simulate'),tabs=$('tabs'),estado=$('status');
+ const barra=document.querySelector('body>header'),simulate=$('simulate'),tabs=$('tabs'),estado=$('status');
  const almacen=make('div',document.body);almacen.hidden=true;
  const input=$('open'),pause=$('pause'),speed=$('speed'),nodes=$('nodes'),dc=$('dcValues'),labels=$('boardLabels');
  almacen.append(input,pause,speed,nodes,dc,ayudaBoton,examplesMenu,createMode,engine,practiceInfo,...Object.values(botones).filter(Boolean));
@@ -62,12 +62,12 @@ export async function crearBarra(ctx){
  const distro=menu('Distribución',menus.Distribución),bottom=make('nav',work);distro.classList.add('distribucion');bottom.className='distribuciones';bottom.setAttribute('aria-label','Distribución');
  for(const [id,label,key] of [['armar','Armar','1'],['protoboard','Protoboard','2'],['medir','Medir','3'],['analizar','Analizar','4']]){const b=make('button',bottom,label+' '+key);b.dataset.distribution=id;b.onclick=()=>distribuir(id);actions[id]=()=>distribuir(id);}
  actions.protoboard=()=>distribuir('protoboard');
- estado.className='barra-estado';work.append(estado);theme.classList.add('tema-icono');theme.title='Cambiar tema';
+ estado.className='barra-estado';work.append(estado);
  const apps=menu('AULA-C',menus['AULA-C']);apps.classList.add('cambiador-app');
  const refrescarEstado=()=>{if(!estadoFila)return;const r=resumenEstado($('aulac-state')?.textContent);estadoTexto.textContent=r.etiqueta;estadoFila.dataset.nivel=r.nivel;};
  refrescarEstado();if(typeof MutationObserver!=='undefined'&&$('aulac-state'))new MutationObserver(refrescarEstado).observe($('aulac-state'),{childList:true,characterData:true,subtree:true});
  const thermalIndicator=make('button',barra,thermalText('experimental'));thermalIndicator.id='thermalIndicator';thermalIndicator.hidden=true;thermalIndicator.onclick=()=>ctx.panelTermico?.showModal();
- barra.replaceChildren(burger,apps,menusRoot,tabs,selectorVistas,distro,simulate,thermalIndicator,theme);barra.className='lab-barra';global.remove();
+ barra.replaceChildren(burger,apps,menusRoot,tabs,selectorVistas,distro,simulate,thermalIndicator);barra.className='lab-barra';
  const fichas=make('div',work);fichas.className='lienzo-fichas';fichas.append(paletaBoton,botonCable,sondaBoton);botonCable.textContent='Cable (W)';work.append(paleta,visor.raiz);
  const handle=(parent,kind)=>{const h=make('div',parent);h.className='separador separador-'+kind;h.tabIndex=0;h.setAttribute('role','separator');h.setAttribute('aria-label',kind==='lienzos'?'Ancho de los lienzos':'Ancho del panel');h.setAttribute('aria-orientation','vertical');let drag=false;
   const value=v=>{if(kind==='lienzos'){v=proporcion(v);work.style.setProperty('--proporcion',v+'%');}else if(kind==='paleta'){v=Math.max(200,Math.min(360,v));work.style.setProperty('--paleta',v+'px');}else{v=anchoPanel(v,work.clientWidth-52);work.style.setProperty('--panel',v+'px');actualizarPanel();}h.setAttribute('aria-valuenow',String(Math.round(v)));work.dataset.modificada='true';distro.querySelector('summary').textContent=menus.Distribución.find(r=>r[0]===distribution)[1]+' • ▾';};

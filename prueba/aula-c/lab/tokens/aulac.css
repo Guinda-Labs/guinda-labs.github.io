@@ -21,3 +21,5 @@ button:disabled{opacity:1;color:var(--aulac-tenue);cursor:wait}
 .aulac-bar button{background:var(--aulac-superficie2);color:var(--aulac-texto);border:1px solid var(--aulac-linea);cursor:pointer}
 .aulac-bar [data-state=ocupado]{color:var(--aulac-aviso)}.aulac-bar [data-state=reiniciando],.aulac-bar [data-state=no-disponible]{color:var(--aulac-error)}
 [hidden]{display:none!important}
+/* Alias IPN para la barra común sincronizada con Folio. */
+:root{--ipn-fondo:var(--aulac-fondo);--ipn-superficie:var(--aulac-superficie1);--ipn-hundido:var(--aulac-superficie2);--ipn-linea:var(--aulac-linea);--ipn-borde-control:var(--aulac-linea);--ipn-texto:var(--aulac-texto);--ipn-tenue:var(--aulac-tenue);--ipn-acento:var(--aulac-acento);--ipn-acento-fuerte:var(--aulac-acento);--ipn-acento-suave:var(--aulac-superficie2);--ipn-esp-1:var(--aulac-s1);--ipn-esp-2:var(--aulac-s2);--ipn-esp-3:var(--aulac-s3);--ipn-esp-4:var(--aulac-s4);--ipn-radio:var(--aulac-radio-control);--ipn-tamano-s:var(--aulac-t2)}

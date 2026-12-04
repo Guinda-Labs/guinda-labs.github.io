@@ -1,0 +1,99 @@
+---
+aulac: 1
+plantilla: resumen
+citas: apa
+estilo: {fuente: Times New Roman, tamano: 12, interlineado: 1.5, alineacion: justificada, sangria: 1.27cm, margenes: 2.54cm}
+portada:
+  archivo: portada-trabajo.docx
+  titulo: Liderazgo y trabajo en equipo en proyectos de ingeniería
+  materia: Liderazgo y emprendimiento
+  grupo: Grupo 2XX0
+  alumno: Nombre del alumno
+  profesora: Nombre de la profesora
+  fecha: Fecha de entrega
+pie: "Resumen: Liderazgo y trabajo en equipo"
+---
+# Liderazgo y trabajo en equipo en proyectos de ingeniería
+
+## Introducción
+
+Los proyectos de ingeniería rara vez los resuelve una sola persona. Exigen que varias personas con formaciones distintas coordinen sus tareas, compartan información y respondan por un resultado común. Por eso, además de los conocimientos técnicos, el ingeniero necesita comprender cómo se dirige un grupo y cómo se participa en él [@ejemplo2023lider].
+
+Este resumen revisa tres ideas de la materia Liderazgo y emprendimiento: qué es el liderazgo dentro de un proyecto, qué condiciones permiten que un equipo trabaje bien y cómo se relacionan ambas con la iniciativa emprendedora. El texto se apoya en cinco fuentes, citadas y listadas con la norma que indica el encabezado del documento.
+
+## Desarrollo
+
+### El liderazgo en un proyecto
+
+Un líder de proyecto no es solo quien reparte tareas. La literatura revisada describe el liderazgo compartido, en inglés *shared leadership*, como una forma de distribuir las decisiones entre los integrantes que tienen más información sobre cada problema, de modo que la autoridad no dependa únicamente del cargo [@ejemplo2023lider, p. 18]. Este enfoque se opone al modelo tradicional, en el que una persona define el rumbo y las demás ejecutan.
+
+Dirigir un proyecto implica mantener visible el objetivo, ordenar las etapas y verificar que cada responsable cuente con lo necesario para cumplir. Las guías de práctica para equipos recomiendan que el líder revise el avance en fechas acordadas de antemano y que registre por escrito las decisiones, de manera que cualquier integrante pueda consultarlas después [@ejemplo2024guia].
+
+### Condiciones para el trabajo en equipo
+
+Un equipo no es un conjunto de personas que comparten un salón. Se distingue porque sus integrantes dependen unos de otros, conocen la meta y aceptan reglas comunes de trabajo. Esas reglas incluyen el reparto de funciones, el calendario de reuniones y la forma de resolver los desacuerdos [@muestra2021equipos, pp. 45-52].
+
+La literatura señala tres condiciones que se repiten en los casos estudiados. La primera es una meta clara que todos puedan explicar con sus propias palabras. La segunda es la definición de funciones, de modo que cada tarea tenga un responsable y nadie la suponga ajena. La tercera es la retroalimentación (_feedback_) frecuente, que permite corregir el rumbo antes de que el error se vuelva costoso [@muestra2021equipos; @ejemplo2024guia]. También conviene identificar desde el inicio a los interesados en el proyecto (_stakeholders_), porque sus expectativas condicionan los criterios con que se evaluará el resultado.
+
+### Comunicación, confianza e iniciativa emprendedora
+
+La comunicación es el medio por el cual el equipo reparte información y construye confianza. Cuando los integrantes pueden señalar un problema sin temor a una sanción, los errores se detectan más pronto y el grupo aprende de ellos [@prueba2022comunica, pp. 105-110]. En sentido contrario, un grupo que oculta sus dificultades suele descubrirlas cuando ya no hay tiempo de corregirlas.
+
+La iniciativa emprendedora se relaciona con este tema porque un proyecto nuevo casi siempre nace en un equipo pequeño. En el ámbito universitario, quienes proponen una idea necesitan convencer a otras personas, repartir trabajo y sostener el esfuerzo durante meses. Las investigaciones recientes encuentran que los proyectos estudiantiles que combinan liderazgo compartido con comunicación abierta alcanzan sus metas con mayor frecuencia que los dirigidos por una sola persona [@ficticio2025emprende; @ejemplo2023lider].
+
+## Conclusiones
+
+El liderazgo de un proyecto de ingeniería no se reduce a mandar. Consiste en mantener la meta a la vista, distribuir las decisiones donde está la información y cuidar las condiciones que permiten al equipo trabajar. Esas condiciones son una meta clara, funciones definidas, retroalimentación frecuente y una comunicación en la que se pueda señalar un problema a tiempo.
+
+Para un alumno de ingeniería, el aprendizaje práctico es doble. Debe desarrollar la capacidad de dirigir cuando le corresponda y la de colaborar cuando otro dirija. Ambas se ejercitan en los trabajos en grupo de la carrera, y conviene tratarlos como una oportunidad para practicar los acuerdos y la comunicación que después se exigirán en un proyecto profesional.
+
+## Referencias
+
+::: referencias
+- clave: ejemplo2023lider
+  tipo: artículo
+  autores: Ejemplo Rivas, A.; Muestra Duarte, B.
+  año: 2023
+  título: Liderazgo compartido en proyectos de ingeniería
+  revista: Revista de Ingeniería y Gestión Ficticia
+  volumen: 8
+  numero: 2
+  paginas: 14-29
+  doi: 10.0000/rigf.2023.082
+- clave: muestra2021equipos
+  tipo: libro
+  autores: Muestra Duarte, B.
+  año: 2021
+  título: Trabajo en equipo y desarrollo de proyectos
+  edición: 3
+  editorial: Editorial Ejemplo
+  ciudad: Ciudad Ficticia
+- clave: ejemplo2024guia
+  tipo: web
+  autores: Instituto Ficticio de Ingeniería
+  año: 2024
+  título: Guía de prácticas para equipos de proyecto
+  sitio: Instituto Ficticio de Ingeniería
+  url: https://www.ejemplo.org/guia-equipos
+  consultado: 2026-10-15
+- clave: prueba2022comunica
+  tipo: capítulo
+  autores: Prueba Lara, C.
+  año: 2022
+  título: Comunicación y confianza en grupos de trabajo
+  libro: Manual de liderazgo para ingenieros
+  editores: Ejemplo Rivas, A.; Muestra Duarte, B.
+  editorial: Editorial Ejemplo
+  ciudad: Ciudad Ficticia
+  paginas: 101-128
+- clave: ficticio2025emprende
+  tipo: artículo
+  autores: Ficticio Salas, D.
+  año: 2025
+  título: Emprendimiento universitario y liderazgo de proyecto
+  revista: Revista de Emprendimiento Aplicado Ficticia
+  volumen: 5
+  numero: 1
+  paginas: 3-18
+  doi: 10.0000/reaf.2025.011
+:::

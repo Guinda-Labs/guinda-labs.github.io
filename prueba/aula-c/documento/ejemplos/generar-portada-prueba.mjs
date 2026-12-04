@@ -32,28 +32,45 @@ export function pngLogo() {
   return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', deflateSync(Buffer.concat(filas))), chunk('IEND', Buffer.alloc(0))]);
 }
 
-const NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"';
+const NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape" xmlns:v="urn:schemas-microsoft-com:vml"';
 const par = (texto, { jc = 'left', b = false, sz = 24, antes = 0, despues = 120 } = {}) =>
   `<w:p><w:pPr><w:jc w:val="${jc}"/><w:spacing w:before="${antes}" w:after="${despues}"/></w:pPr>${texto === '' ? '' : `<w:r><w:rPr>${b ? '<w:b/>' : ''}<w:sz w:val="${sz}"/></w:rPr><w:t xml:space="preserve">${texto}</w:t></w:r>`}</w:p>`;
 const EMU = 64 * 9525;
-const logo = `<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:drawing><wp:inline><wp:extent cx="${EMU}" cy="${EMU}"/><a:graphic><a:graphicData><a:pic><a:blipFill><a:blip r:embed="rId1"/></a:blipFill></a:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
+const LOGO = 548640; // 0.6 in
+const imagen = '<a:graphic><a:graphicData><a:pic><a:blipFill><a:blip r:embed="rId1"/></a:blipFill></a:pic></a:graphicData></a:graphic>';
+const ancla = (offset, id) => `<wp:anchor behindDoc="0"><wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="margin"><wp:posOffset>${offset}</wp:posOffset></wp:positionH><wp:positionV relativeFrom="paragraph"><wp:posOffset>0</wp:posOffset></wp:positionV><wp:extent cx="${LOGO}" cy="${LOGO}"/><wp:docPr id="${id}" name="Logo ${id}"/>${imagen}</wp:anchor>`;
+// Dos logos juntos a la derecha; el segundo va en mc:AlternateContent con Fallback VML.
+const logos = `<w:p><w:pPr><w:jc w:val="center"/></w:pPr>` +
+  `<w:r><w:drawing>${ancla(4684395, 1)}</w:drawing></w:r>` +
+  `<w:r><mc:AlternateContent><mc:Choice Requires="wps"><w:drawing>${ancla(5284470, 2)}</w:drawing></mc:Choice>` +
+  `<mc:Fallback><w:pict><v:shape style="position:absolute;margin-left:416.1pt;width:43.2pt;height:43.2pt"><v:imagedata r:id="rId1"/></v:shape></w:pict></mc:Fallback></mc:AlternateContent></w:r></w:p>`;
+// Cuadro de texto con «Nombre de la materia» (wps:txbx en Choice y v:textbox en Fallback con el mismo texto).
+const textoCaja = `<w:txbxContent><w:p><w:r><w:t>Nombre de la materia</w:t></w:r></w:p></w:txbxContent>`;
+const cuadro = `<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><mc:AlternateContent><mc:Choice Requires="wps"><w:drawing><wp:anchor behindDoc="0"><wp:extent cx="${EMU * 4}" cy="${EMU / 2}"/><wp:docPr id="3" name="Materia"/><a:graphic><a:graphicData><wps:wsp><wps:txbx>${textoCaja}</wps:txbx></wps:wsp></a:graphicData></a:graphic></wp:anchor></w:drawing></mc:Choice>` +
+  `<mc:Fallback><w:pict><v:shape><v:textbox>${textoCaja}</v:textbox></v:shape></w:pict></mc:Fallback></mc:AlternateContent></w:r></w:p>`;
+// Todo el contenido de la portada va dentro de un control de contenido de Word (alias «portada»).
+const sdt = (x) => `<w:sdt><w:sdtPr><w:alias w:val="portada"/><w:tag w:val="portada"/></w:sdtPr><w:sdtContent>${x}</w:sdtContent></w:sdt>`;
 const celda = (t, b) => `<w:tc><w:tcPr/>${par(t, { b, sz: 22, despues: 40 })}</w:tc>`;
 const tabla = `<w:tbl><w:tblPr><w:tblBorders><w:top w:val="single"/><w:bottom w:val="single"/><w:left w:val="single"/><w:right w:val="single"/><w:insideH w:val="single"/><w:insideV w:val="single"/></w:tblBorders></w:tblPr><w:tblGrid><w:gridCol/><w:gridCol/></w:tblGrid>` +
-  `<w:tr>${celda('Materia', true)}${celda('Nombre de la materia')}</w:tr><w:tr>${celda('Profesora', true)}${celda('Nombre de la profesora')}</w:tr></w:tbl>`;
-const documento = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${NS}><w:body>` +
-  logo +
+  `<w:tr>${celda('Materia', true)}<w:tc><w:tcPr/>${cuadro}</w:tc></w:tr><w:tr>${celda('Profesora', true)}${celda('Nombre de la profesora')}</w:tr></w:tbl>`;
+// Variante «practica» (portada-prueba.docx) y «trabajo» (portada-trabajo.docx, para resumen o ensayo: sin número de práctica).
+const documentoXML = (variante = 'practica') => `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${NS}><w:body>` +
+  sdt(logos +
   par('Instituto Politécnico Nacional', { jc: 'center', b: true, sz: 40, antes: 120 }) +
   par('Unidad Profesional Interdisciplinaria en Ingeniería y Tecnologías Avanzadas', { jc: 'center', sz: 22, despues: 480 }) +
-  par('Práctica #1', { jc: 'center', b: true, sz: 56, antes: 480 }) +
-  par('Subtítulo de la práctica', { jc: 'center', sz: 32, despues: 480 }) +
+  (variante === 'trabajo'
+    ? par('Título del trabajo', { jc: 'center', b: true, sz: 44, antes: 480, despues: 480 })
+    : par('Práctica #1', { jc: 'center', b: true, sz: 56, antes: 480 }) +
+      par('Subtítulo de la práctica', { jc: 'center', sz: 32, despues: 480 })) +
   par('Nombre del alumno', { jc: 'center', sz: 28 }) +
   par('Grupo 2XX0', { jc: 'center', sz: 24, despues: 360 }) +
   tabla +
   par('', {}) +
-  par('Ciudad de México a 29 de octubre de 2026.', { jc: 'right', sz: 22, antes: 960 }) +
+  par(variante === 'trabajo' ? 'Ciudad de México a Fecha de entrega.' : 'Ciudad de México a 29 de octubre de 2026.', { jc: 'right', sz: 22, antes: 960 })) +
   `<w:sectPr/></w:body></w:document>`;
 
-export function construirDocx() {
+export function construirDocx(variante = 'practica') {
+  const documento = documentoXML(variante);
   const enc = new TextEncoder();
   return zipStore([
     ['[Content_Types].xml', enc.encode('<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="png" ContentType="image/png"/><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>')],
@@ -65,7 +82,9 @@ export function construirDocx() {
 }
 
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].replaceAll('\\', '/').split('/').pop())) {
-  const destino = new URL('./portada-prueba.docx', import.meta.url);
-  writeFileSync(destino, construirDocx());
-  console.log('Escrito', destino.pathname);
+  for (const [archivo, variante] of [['portada-prueba.docx', 'practica'], ['portada-trabajo.docx', 'trabajo']]) {
+    const destino = new URL('./' + archivo, import.meta.url);
+    writeFileSync(destino, construirDocx(variante));
+    console.log('Escrito', destino.pathname);
+  }
 }

@@ -1,0 +1,63 @@
+{
+  "id": "p3-pasa-altas",
+  "unit": "P3",
+  "title": "Filtros activos pasa altas de 1.er y 2.º orden",
+  "package": "upiita-v0",
+  "analysis": {
+    "dt": 5e-07,
+    "stop": 0.0005,
+    "start": 10,
+    "end": 1000000
+  },
+  "expected": {
+    "a_cutoff_hz": [
+      2899.65,
+      3
+    ],
+    "a_slope_db_dec": [
+      19.96,
+      0.1
+    ],
+    "b_cutoff_hz": [
+      2897.12,
+      3
+    ],
+    "b_slope_db_dec": [
+      40,
+      0.2
+    ],
+    "k2_peak_db": [
+      7.245,
+      0.05
+    ],
+    "k2_peak_hz": [
+      4094,
+      40
+    ]
+  },
+  "probes": [
+    "VIN:0",
+    "XA:0"
+  ],
+  "variants": [
+    {
+      "id": "a",
+      "title": "Pasa altas 1.er orden (Circuito A, G = 2)",
+      "file": "circuito-a.aulac.json",
+      "probes": [
+        "VIN:0",
+        "XA:0"
+      ]
+    },
+    {
+      "id": "k2",
+      "title": "Sallen-Key pasa altas con pico resonante (K = 2)",
+      "file": "k2.aulac.json",
+      "probes": [
+        "VIN:0",
+        "XA:0"
+      ]
+    }
+  ],
+  "board": false
+}

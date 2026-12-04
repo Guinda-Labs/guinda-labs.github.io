@@ -1,0 +1,67 @@
+{
+  "id": "p4-pasa-banda",
+  "unit": "P4",
+  "title": "Filtros activos pasa banda (MFB, KRC y cascada)",
+  "package": "upiita-v0",
+  "analysis": {
+    "dt": 5e-06,
+    "stop": 0.005,
+    "start": 10,
+    "end": 100000
+  },
+  "expected": {
+    "mfb_f0_hz": [
+      1000,
+      15
+    ],
+    "mfb_gain": [
+      2,
+      0.1
+    ],
+    "mfb_bw_hz": [
+      199,
+      10
+    ],
+    "cascada_fl_hz": [
+      297.8,
+      5
+    ],
+    "cascada_fh_hz": [
+      3414,
+      40
+    ],
+    "cascada_peak_db": [
+      7.96,
+      0.15
+    ],
+    "krc_f0_hz": [
+      1000,
+      30
+    ]
+  },
+  "probes": [
+    "VIN:0",
+    "XA:0"
+  ],
+  "variants": [
+    {
+      "id": "krc",
+      "title": "Pasa banda KRC / Sallen-Key (f0 = 1 kHz, Q ≈ 5)",
+      "file": "krc.aulac.json",
+      "probes": [
+        "VIN:0",
+        "XA:0"
+      ]
+    },
+    {
+      "id": "cascada",
+      "title": "Pasa banda en cascada PA 300 Hz + PB 3.4 kHz (TL082 doble)",
+      "file": "cascada.aulac.json",
+      "probes": [
+        "VIN:0",
+        "XA:6"
+      ]
+    }
+  ],
+  "board": false
+}

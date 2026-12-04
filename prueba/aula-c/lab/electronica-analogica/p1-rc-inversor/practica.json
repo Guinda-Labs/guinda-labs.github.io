@@ -1,0 +1,80 @@
+{
+  "id": "p1-rc-inversor",
+  "unit": "P1",
+  "title": "Filtro RC pasivo y activo inversor con carga",
+  "package": "upiita-v0",
+  "analysis": {
+    "dt": 0.0001,
+    "stop": 0.1,
+    "start": 1,
+    "end": 100000
+  },
+  "expected": {
+    "pasivo_fc_hz": [
+      159.15,
+      2
+    ],
+    "pasivo_gain": [
+      1,
+      0.01
+    ],
+    "cargado_fc_hz": [
+      795.8,
+      8
+    ],
+    "cargado_gain": [
+      0.2,
+      0.005
+    ],
+    "activo_gain": [
+      2,
+      0.02
+    ],
+    "activo_fc_hz": [
+      159.15,
+      2
+    ],
+    "activo_carga_gain": [
+      2,
+      0.02
+    ],
+    "activo_carga_fc_hz": [
+      159.15,
+      2
+    ]
+  },
+  "probes": [
+    "VIN:0",
+    "C1:0"
+  ],
+  "variants": [
+    {
+      "id": "cargado",
+      "title": "RC pasivo con carga (RL = 500 Ω)",
+      "file": "pasivo-carga.aulac.json",
+      "probes": [
+        "VIN:0",
+        "C1:0"
+      ]
+    },
+    {
+      "id": "activo",
+      "title": "Filtro activo inversor sin carga",
+      "file": "activo.aulac.json",
+      "probes": [
+        "VIN:0",
+        "XA:0"
+      ]
+    },
+    {
+      "id": "activo-carga",
+      "title": "Filtro activo inversor con carga (RL = 500 Ω)",
+      "file": "activo-carga.aulac.json",
+      "probes": [
+        "VIN:0",
+        "XA:0"
+      ]
+    }
+  ],
+  "board": false
+}

@@ -1,0 +1,28 @@
+{
+  "id": "p2-sallen-key-pb",
+  "unit": "P2",
+  "title": "Filtro Sallen-Key pasa bajas Butterworth",
+  "package": "upiita-v0",
+  "analysis": {
+    "dt": 1e-05,
+    "stop": 0.01,
+    "start": 10,
+    "end": 1000000
+  },
+  "expected": {
+    "cutoff_hz": [
+      2300,
+      25
+    ],
+    "gain": [
+      1.587,
+      0.01
+    ]
+  },
+  "probes": [
+    "VIN:0",
+    "XA:0"
+  ],
+  "variants": [],
+  "board": false
+}

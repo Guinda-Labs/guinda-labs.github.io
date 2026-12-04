@@ -1,0 +1,758 @@
+{
+  "version": 1,
+  "mode": "scheme",
+  "components": [
+    {
+      "id": "VIN",
+      "type": "V",
+      "value": 0,
+      "ac": 1,
+      "wave": {
+        "type": "sin",
+        "args": [
+          0,
+          1,
+          10000
+        ]
+      },
+      "x": 80,
+      "y": 349,
+      "rotation": 90,
+      "schematic": {
+        "label": [
+          -90,
+          0
+        ]
+      }
+    },
+    {
+      "id": "C1",
+      "type": "C",
+      "value": 1e-8,
+      "x": 180,
+      "y": 309,
+      "rotation": 0,
+      "schematic": {
+        "label": [
+          0,
+          -40
+        ]
+      }
+    },
+    {
+      "id": "C2",
+      "type": "C",
+      "value": 1e-8,
+      "x": 340,
+      "y": 309,
+      "rotation": 0,
+      "schematic": {
+        "label": [
+          0,
+          50
+        ]
+      }
+    },
+    {
+      "id": "R1A",
+      "type": "R",
+      "value": 5100,
+      "x": 340,
+      "y": 100,
+      "rotation": 0,
+      "schematic": {
+        "label": [
+          0,
+          -40
+        ]
+      }
+    },
+    {
+      "id": "R1B",
+      "type": "R",
+      "value": 390,
+      "x": 500,
+      "y": 100,
+      "rotation": 0,
+      "schematic": {
+        "label": [
+          0,
+          -40
+        ]
+      }
+    },
+    {
+      "id": "R2A",
+      "type": "R",
+      "value": 5100,
+      "x": 430,
+      "y": 349,
+      "rotation": 90,
+      "schematic": {
+        "label": [
+          90,
+          0
+        ]
+      }
+    },
+    {
+      "id": "R2B",
+      "type": "R",
+      "value": 390,
+      "x": 430,
+      "y": 449,
+      "rotation": 90,
+      "schematic": {
+        "label": [
+          -85,
+          0
+        ]
+      }
+    },
+    {
+      "id": "R4A",
+      "type": "R",
+      "value": 5600,
+      "x": 640,
+      "y": 180,
+      "rotation": 0,
+      "schematic": {
+        "label": [
+          0,
+          -40
+        ]
+      }
+    },
+    {
+      "id": "R4B",
+      "type": "R",
+      "value": 270,
+      "x": 740,
+      "y": 180,
+      "rotation": 0,
+      "schematic": {
+        "label": [
+          -5,
+          50
+        ]
+      }
+    },
+    {
+      "id": "R3",
+      "type": "R",
+      "value": 10000,
+      "x": 520,
+      "y": 220,
+      "rotation": 90,
+      "schematic": {
+        "label": [
+          -80,
+          0
+        ]
+      }
+    },
+    {
+      "id": "XA",
+      "type": "X",
+      "value": 0,
+      "definition": {
+        "id": "TL082",
+        "name": "TL082 · modelo simplificado",
+        "package": {
+          "id": "DIP-8-300",
+          "name": "DIP-8-300",
+          "art": "dip",
+          "drawing": {
+            "pitchMm": 2.54,
+            "count": 8,
+            "width": 3,
+            "widthInches": 0.3
+          },
+          "pins": [
+            {
+              "number": 1,
+              "name": "OUT1",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "number": 2,
+              "name": "INM1",
+              "x": 1,
+              "y": 0
+            },
+            {
+              "number": 3,
+              "name": "INP1",
+              "x": 2,
+              "y": 0
+            },
+            {
+              "number": 4,
+              "name": "VEE",
+              "x": 3,
+              "y": 0
+            },
+            {
+              "number": 5,
+              "name": "INP2",
+              "x": 3,
+              "y": 3
+            },
+            {
+              "number": 6,
+              "name": "INM2",
+              "x": 2,
+              "y": 3
+            },
+            {
+              "number": 7,
+              "name": "OUT2",
+              "x": 1,
+              "y": 3
+            },
+            {
+              "number": 8,
+              "name": "VCC",
+              "x": 0,
+              "y": 3
+            }
+          ],
+          "symbol": "box"
+        },
+        "spice": {
+          "text": "* AULA-C CC0-1.0; modelo propio, valores tipicos TL082, no derivado del modelo del fabricante\n.subckt UPIITA_TL082 OUT1 INM1 INP1 VEE INP2 INM2 OUT2 VCC params: GBW=3meg SR=13meg AOL=200k VOS=0 CMRR=86 RIN=1T CIN=3p ILIM=40m IQ=1.4m ROUT=185 HEAD=1.25 FP2=4.2meg\n.param CINT=1n ISR={SR*CINT} GM={6.28318530718*GBW*CINT}\nBMID MID 0 V={(V(VCC)+V(VEE))/2}\nBHI HI 0 V={max(V(VCC)-HEAD,V(MID))}\nBLO LO 0 V={min(V(VEE)+HEAD,V(MID))}\nIQ VCC VEE {2*IQ}\n* I/C fija SR; GM*R fija AOL; GM/(2*pi*C) fija el producto ganancia-banda dominante.\n* Segundo polo FP2: margen de fase aproximado 59 grados con carga resistiva.\nRIN1 INP1 INM1 {RIN}\nCIN1 INP1 INM1 {CIN}\nBG1 MID N1 I={max(-ISR,min(ISR,GM*(V(INP1,INM1)+VOS+((V(INP1)+V(INM1))/2-V(MID))/10**(CMRR/20))))}\nCI1 N1 MID {CINT}\nRO1 N1 MID {AOL/GM}\n* Clamps antes del polo rapido impiden integrar fuera de los rieles durante sobrecarga.\nDH1 N1 HI DCLAMP\nDL1 LO N1 DCLAMP\nEB1 B1 MID N1 MID 1\nRP1 B1 P1 100\nCP1 P1 MID {1/(6.28318530718*FP2*100)}\n* La resistencia interna conserva la dependencia de carga aun dentro del recorte.\nBO1 MID OUT1 I={max(-ILIM,min(ILIM,V(P1,OUT1)/ROUT))}\nRIN2 INP2 INM2 {RIN}\nCIN2 INP2 INM2 {CIN}\nBG2 MID N2 I={max(-ISR,min(ISR,GM*(V(INP2,INM2)+VOS+((V(INP2)+V(INM2))/2-V(MID))/10**(CMRR/20))))}\nCI2 N2 MID {CINT}\nRO2 N2 MID {AOL/GM}\n* Clamps antes del polo rapido impiden integrar fuera de los rieles durante sobrecarga.\nDH2 N2 HI DCLAMP\nDL2 LO N2 DCLAMP\nEB2 B2 MID N2 MID 1\nRP2 B2 P2 100\nCP2 P2 MID {1/(6.28318530718*FP2*100)}\n* La resistencia interna conserva la dependencia de carga aun dentro del recorte.\nBO2 MID OUT2 I={max(-ILIM,min(ILIM,V(P2,OUT2)/ROUT))}\n.model DCLAMP D(IS=1e-15 N=0.01)\n.ends UPIITA_TL082"
+        },
+        "mapping": {
+          "1": "OUT1",
+          "2": "INM1",
+          "3": "INP1",
+          "4": "VEE",
+          "5": "INP2",
+          "6": "INM2",
+          "7": "OUT2",
+          "8": "VCC"
+        },
+        "parameters": {
+          "GBW": 3000000,
+          "SR": 13000000,
+          "AOL": 200000,
+          "VOS": 0,
+          "CMRR": 86,
+          "RIN": 1000000000000,
+          "CIN": 3e-12,
+          "ILIM": 0.04,
+          "IQ": 0.0014,
+          "ROUT": 185,
+          "HEAD": 1.25,
+          "FP2": 4200000
+        },
+        "notes": "Macromodelo propio CC0-1.0 a partir de los valores típicos solicitados, sin copiar un modelo del fabricante. Dos etapas: AOL=200 V/mV, producto ganancia-banda dominante GBW=3 MHz, segundo polo FP2=4.2 MHz (margen de fase alrededor de 59 grados; GBW medido como 10*f-3dB en ganancia 10). SR simétrico 13 V/µs por I/C, Rin diferencial 1 TΩ, Cin diferencial 3 pF, CMRR DC 86 dB, VOS=0 V editable y aplicado a cada mitad. Salida con ROUT=185 Ω, HEAD=1.25 V, aproximadamente ±13.5 V con 10 kΩ y ±12.6 V con 2 kΩ a alimentación ±15 V; límite simétrico ±40 mA. Consumo en reposo constante 1.4 mA por amplificador. Sin ruido, corrientes de polarización JFET, deriva térmica, PSRR, rango de modo común, inversión de fase, protección térmica ni reparto de corriente dinámica entre rieles. No predice comportamiento fuera del rango de alimentación/entrada válido. Los límites y CMRR son aproximaciones típicas, no garantías de una unidad física.",
+        "source": "AULA-C; ecuaciones estándar SPICE, ver encapsulados/LICENCIAS.md",
+        "license": "CC0-1.0"
+      },
+      "x": 860,
+      "y": 300,
+      "rotation": 0,
+      "schematic": {
+        "label": [
+          5,
+          -45
+        ]
+      }
+    },
+    {
+      "id": "VN",
+      "type": "V",
+      "value": -12,
+      "ac": 0,
+      "x": 800,
+      "y": 400,
+      "rotation": 90,
+      "schematic": {
+        "label": [
+          -80,
+          0
+        ]
+      }
+    },
+    {
+      "id": "VP",
+      "type": "V",
+      "value": 12,
+      "ac": 0,
+      "x": 980,
+      "y": 313,
+      "rotation": 90,
+      "schematic": {
+        "label": [
+          75,
+          0
+        ]
+      }
+    },
+    {
+      "id": "G1",
+      "type": "G",
+      "value": 0,
+      "x": 80,
+      "y": 399,
+      "rotation": 0,
+      "schematic": {
+        "label": [
+          -90,
+          0
+        ]
+      }
+    },
+    {
+      "id": "GND2",
+      "type": "G",
+      "value": 0,
+      "x": 520,
+      "y": 270,
+      "rotation": 0,
+      "schematic": {
+        "label": [
+          -100,
+          0
+        ]
+      }
+    },
+    {
+      "id": "GND3",
+      "type": "G",
+      "value": 0,
+      "x": 430,
+      "y": 499,
+      "rotation": 0,
+      "schematic": {
+        "label": [
+          -100,
+          0
+        ]
+      }
+    },
+    {
+      "id": "GND4",
+      "type": "G",
+      "value": 0,
+      "x": 800,
+      "y": 450,
+      "rotation": 0,
+      "schematic": {
+        "label": [
+          -100,
+          0
+        ]
+      }
+    },
+    {
+      "id": "GND5",
+      "type": "G",
+      "value": 0,
+      "x": 980,
+      "y": 363,
+      "rotation": 0,
+      "schematic": {
+        "label": [
+          100,
+          0
+        ]
+      }
+    },
+    {
+      "id": "GND6",
+      "type": "G",
+      "value": 0,
+      "x": 930,
+      "y": 327,
+      "rotation": 0,
+      "schematic": {
+        "label": [
+          0,
+          95
+        ]
+      }
+    }
+  ],
+  "wires": [
+    {
+      "id": "w1",
+      "a": "VIN:0",
+      "b": "C1:0",
+      "points": [
+        [
+          80,
+          309
+        ],
+        [
+          140,
+          309
+        ]
+      ]
+    },
+    {
+      "id": "w2",
+      "a": "C1:1",
+      "b": "C2:0",
+      "points": [
+        [
+          220,
+          309
+        ],
+        [
+          300,
+          309
+        ]
+      ]
+    },
+    {
+      "id": "w3",
+      "a": "C2:1",
+      "b": "XA:2",
+      "points": [
+        [
+          380,
+          309
+        ],
+        [
+          820,
+          309
+        ]
+      ]
+    },
+    {
+      "id": "w4",
+      "a": "C1:1",
+      "b": "R1A:0",
+      "points": [
+        [
+          220,
+          309
+        ],
+        [
+          260,
+          309
+        ],
+        [
+          260,
+          100
+        ],
+        [
+          300,
+          100
+        ]
+      ]
+    },
+    {
+      "id": "w5",
+      "a": "R1A:1",
+      "b": "R1B:0",
+      "points": [
+        [
+          380,
+          100
+        ],
+        [
+          460,
+          100
+        ]
+      ]
+    },
+    {
+      "id": "w6",
+      "a": "R1B:1",
+      "b": "XA:0",
+      "points": [
+        [
+          540,
+          100
+        ],
+        [
+          800,
+          100
+        ],
+        [
+          800,
+          273
+        ],
+        [
+          820,
+          273
+        ]
+      ]
+    },
+    {
+      "id": "w7",
+      "a": "C2:1",
+      "b": "R2A:0",
+      "points": [
+        [
+          380,
+          309
+        ],
+        [
+          430,
+          309
+        ]
+      ]
+    },
+    {
+      "id": "w8",
+      "a": "R2A:1",
+      "b": "R2B:0",
+      "points": [
+        [
+          430,
+          389
+        ],
+        [
+          430,
+          409
+        ]
+      ]
+    },
+    {
+      "id": "w9",
+      "a": "XA:0",
+      "b": "R4B:1",
+      "points": [
+        [
+          820,
+          273
+        ],
+        [
+          800,
+          273
+        ],
+        [
+          800,
+          180
+        ],
+        [
+          780,
+          180
+        ]
+      ]
+    },
+    {
+      "id": "w10",
+      "a": "R4B:0",
+      "b": "R4A:1",
+      "points": [
+        [
+          700,
+          180
+        ],
+        [
+          680,
+          180
+        ]
+      ]
+    },
+    {
+      "id": "w11",
+      "a": "R4A:0",
+      "b": "XA:1",
+      "points": [
+        [
+          600,
+          180
+        ],
+        [
+          560,
+          180
+        ],
+        [
+          560,
+          291
+        ],
+        [
+          820,
+          291
+        ]
+      ]
+    },
+    {
+      "id": "w12",
+      "a": "R4A:0",
+      "b": "R3:0",
+      "points": [
+        [
+          600,
+          180
+        ],
+        [
+          560,
+          180
+        ],
+        [
+          520,
+          180
+        ]
+      ]
+    },
+    {
+      "id": "w13",
+      "a": "VN:0",
+      "b": "XA:3",
+      "points": [
+        [
+          800,
+          360
+        ],
+        [
+          800,
+          327
+        ],
+        [
+          820,
+          327
+        ]
+      ]
+    },
+    {
+      "id": "w14",
+      "a": "VP:0",
+      "b": "XA:7",
+      "points": [
+        [
+          980,
+          273
+        ],
+        [
+          900,
+          273
+        ]
+      ]
+    },
+    {
+      "id": "w15",
+      "a": "XA:5",
+      "b": "XA:6",
+      "points": [
+        [
+          900,
+          309
+        ],
+        [
+          920,
+          309
+        ],
+        [
+          920,
+          291
+        ],
+        [
+          900,
+          291
+        ]
+      ]
+    },
+    {
+      "id": "w16",
+      "a": "XA:4",
+      "b": "GND6:0",
+      "points": [
+        [
+          900,
+          327
+        ],
+        [
+          930,
+          327
+        ]
+      ]
+    },
+    {
+      "id": "w17",
+      "a": "VIN:1",
+      "b": "G1:0",
+      "points": [
+        [
+          80,
+          389
+        ],
+        [
+          80,
+          399
+        ]
+      ]
+    },
+    {
+      "id": "w18",
+      "a": "R3:1",
+      "b": "GND2:0",
+      "points": [
+        [
+          520,
+          260
+        ],
+        [
+          520,
+          270
+        ]
+      ]
+    },
+    {
+      "id": "w19",
+      "a": "R2B:1",
+      "b": "GND3:0",
+      "points": [
+        [
+          430,
+          489
+        ],
+        [
+          430,
+          499
+        ]
+      ]
+    },
+    {
+      "id": "w20",
+      "a": "VN:1",
+      "b": "GND4:0",
+      "points": [
+        [
+          800,
+          440
+        ],
+        [
+          800,
+          450
+        ]
+      ]
+    },
+    {
+      "id": "w21",
+      "a": "VP:1",
+      "b": "GND5:0",
+      "points": [
+        [
+          980,
+          353
+        ],
+        [
+          980,
+          363
+        ]
+      ]
+    }
+  ],
+  "b309": {
+    "package": "upiita-v0",
+    "practice": "p3-pasa-altas",
+    "probes": [
+      "VIN:0",
+      "XA:0"
+    ],
+    "analysis": {
+      "dt": 5e-7,
+      "stop": 0.0005,
+      "start": 10,
+      "end": 1000000
+    }
+  }
+}

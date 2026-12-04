@@ -1,8 +1,13 @@
-// Cálculo del documento: valores medidos desde las tablas, celdas Octave (evaluador JS) y simulación DC de los
+// Cálculo del documento: valores medidos desde las tablas, celdas Octave (evaluador JS) y simulación DC/AC/tran de los
 // circuitos (ngspice-web del lab o MNA). Sin DOM. Los motores se inyectan (ver motores.mjs).
 import { parseValor, partirEsc } from './valores.mjs';
 import { ejecutarOctave, producidas } from './octave.mjs';
 import { partirFila } from './formato.mjs';
+import { definicionTL082 } from './motores.mjs';
+import { cerca, corte, pendiente, pico, medirSeno, escalon, tilt, vpp } from '../nucleo/medidas.mjs';
+import { montecarlo, dentro } from '../nucleo/montecarlo.mjs';
+
+let tl082;
 
 const UNIDAD_ELEM = { R: 'Ω', V: 'V', I: 'A', C: 'F', L: 'H' };
 export const hhmm = (d = new Date()) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
@@ -47,9 +52,9 @@ export function medidosDeTablas(doc) {
       const nombre = nombreColumna(h, validos);
       const cel = numeroDeCelda(fila.celdas[k] || '');
       if (!nombre || !cel) return;
-      const sonda = [...doc.circuitos.flatMap((c) => c.sondas)].find((s) => s.nombre === nombre);
+      const sonda = [...doc.circuitos.flatMap((c) => [...c.sondas, ...(c.medidas || [])])].find((s) => s.nombre === nombre);
       const el = doc.circuitos.flatMap((c) => c.elementos).find((e) => e.nombre === nombre);
-      const unidad = cel.unidad || ud0 || (sonda ? (sonda.tipo === 'i' ? 'mA' : 'V') : el ? UNIDAD_ELEM[nombre[0].toUpperCase()] || '' : '');
+      const unidad = cel.unidad || ud0 || (sonda ? (sonda.unidad || (sonda.tipo === 'i' ? 'mA' : 'V')) : el ? UNIDAD_ELEM[nombre[0].toUpperCase()] || '' : '');
       vars[`${nombre}:med`] = { valor: cel.valor, unidad, origen: `Medido · ${tb.id || 'tabla'}` };
     });
   }
@@ -81,8 +86,43 @@ export function sustituciones(doc, esc) {
 /** Elementos del circuito como componentes de motor (gnd → «0»). */
 export function componentes(c, cambios = {}) {
   const nodo = (n) => (/^(gnd|0)$/i.test(n) ? '0' : n);
-  return c.elementos.map((e) => ({ id: e.nombre, type: e.nombre[0].toUpperCase(), a: nodo(e.nodos[0]), b: nodo(e.nodos[1]), value: cambios[e.nombre] ?? e.valor }));
+  return c.elementos.map((e) => e.modelo ? { id: e.nombre, type: 'X', nodes: e.nodos.map(nodo), definition: tl082 } : { id: e.nombre, type: e.nombre[0].toUpperCase(), a: nodo(e.nodos[0]), b: nodo(e.nodos[1]), value: cambios[e.nombre] ?? e.valor, ...(e.wave ? { wave: e.wave } : {}), ...('ac' in e ? { ac: e.ac } : {}) });
 }
+
+async function preparar(c) {
+  if (c.elementos.some((e) => e.modelo)) tl082 = await definicionTL082();
+}
+
+/** AC usa la fila más cercana, igual que el oráculo; no interpola su ganancia de referencia. */
+export function medir(filas, m) {
+  const nodo = /^(gnd|0)$/i.test(m.nodo) ? '0' : m.nodo, o = { ...m.opciones };
+  if (o.ref && /^(gnd|0)$/i.test(o.ref)) o.ref = '0';
+  if (o.ganancia === 'max') delete o.ganancia;
+  if (o.ganancia?.en) o.ganancia = cerca(filas, o.ganancia.en, nodo, o.ref).mag;
+  let valor;
+  if (['mag', 'db', 'fase'].includes(m.fn)) valor = cerca(filas, o.f, nodo, o.ref)[{ mag: 'mag', db: 'dB', fase: 'fase' }[m.fn]];
+  else if (m.fn === 'corte') valor = corte(filas, nodo, o);
+  else if (m.fn === 'bw') {
+    const limites = corte(filas, nodo, { ...o, tipo: 'ambos' });
+    valor = limites.inf === null || limites.sup === null ? null : limites.sup - limites.inf;
+  } else if (m.fn === 'pendiente') valor = pendiente(filas, nodo, o.f1, o.f2, o.ref);
+  else if (m.fn === 'pico' || m.fn === 'fpico') valor = pico(filas, nodo, o.ref)[m.fn === 'pico' ? 'dB' : 'f'];
+  else if (m.fn === 'desfase' || m.fn === 'dt') valor = medirSeno(filas, { f: o.f, entrada: o.ref, salida: nodo, periodos: 5 })[m.fn === 'dt' ? 'dt' : 'fase'];
+  else if (m.fn === 'vpp') valor = vpp(filas, nodo, o);
+  else if (m.fn === 'tilt') valor = tilt(filas, nodo, o).tilt_pct;
+  else {
+    if (!filas.length || o.t0 + o.ventana > filas.at(-1).t + 1e-9 * o.ventana) throw Error('la ventana excede los datos transitorios');
+    const e = escalon(filas, nodo, { ...o, tau: m.fn === 'tau' });
+    if (['subtiro', 'tsubtiro'].includes(m.fn) && e.extremo_opuesto >= 0) throw Error('sin extremo opuesto al salto en la ventana');
+    valor = e[{ subtiro: 'extremo_opuesto', tsubtiro: 't_extremo_us', tau: 'tau_us', testab: 't_establecimiento_2pct_us' }[m.fn]];
+    if (m.fn !== 'subtiro' && valor !== null) valor *= 1e-6;
+  }
+  if (!Number.isFinite(valor)) throw Error('sin dato o sin cruce en la ventana');
+  return { valor, unidad: m.unidad };
+}
+
+const correr = (motor, c, comps) => c.analisis === 'ac' ? motor.ac(comps, c.ac) : c.analisis === 'tran' ? motor.tran(comps, c.tran) : motor.dc(comps);
+const invalido = (doc, c) => doc.diagnosticos.some((d) => d.nivel === 'error' && (d.mensaje.includes(`«${c.id}»`) || d.linea >= c.linea && d.linea <= c.fin));
 
 function leerSonda(c, s, res) {
   const v = (n) => (/^(gnd|0)$/i.test(n) ? 0 : (res.voltages[n] ?? res.voltages[n.toLowerCase()] ?? [NaN])[0]);
@@ -96,11 +136,14 @@ function leerSonda(c, s, res) {
 }
 
 /**
- * Simula en DC los escenarios de un circuito. motor = {nombre, dc(componentes)}.
+ * Simula los escenarios de un circuito. motor = {nombre, dc, ac, tran}.
  * → {vars, diag:[{nivel,mensaje}], motor, hora}
  */
 export async function simularCircuito(doc, c, motor, { ahora = new Date() } = {}) {
   const vars = {}, diag = [], hora = hhmm(ahora);
+  if (invalido(doc, c)) return { vars, diag: [{ nivel: 'error', mensaje: `Circuito «${c.id}»: corrija los errores de sintaxis antes de simular` }], motor: motor.nombre, hora };
+  try { await preparar(c); } catch (e) { return { vars, diag: [{ nivel: 'error', mensaje: `Circuito «${c.id}»: ${e.message}` }], motor: motor.nombre, hora }; }
+  if (motor.aviso && c.elementos.some((e) => e.modelo)) diag.push({ nivel: 'aviso', mensaje: motor.aviso });
   const escenarios = c.escenarios.length ? c.escenarios : [{ nombre: 'nominal', sust: [] }];
   for (const esc of escenarios) {
     let cambios = {};
@@ -110,19 +153,57 @@ export async function simularCircuito(doc, c, motor, { ahora = new Date() } = {}
       if (st.faltan.length) diag.push({ nivel: 'aviso', mensaje: `Escenario «${esc.nombre}»: faltan ${st.faltan.join(', ')}; se usa el valor nominal (${st.con} de ${st.total} medidos)` });
     }
     try {
-      const res = await motor.dc(componentes(c, cambios));
+      const res = await correr(motor, c, componentes(c, cambios));
       let n = 0;
       for (const s of c.sondas) {
-        const r = leerSonda(c, s, res);
+        const r = c.analisis === 'dc' ? leerSonda(c, s, res) : null;
         if (!r || !Number.isFinite(r.valor)) { diag.push({ nivel: 'aviso', mensaje: `Sonda ${s.nombre}: sin lectura en el escenario «${esc.nombre}»` }); continue; }
         vars[`${s.nombre}@${esc.nombre}`] = { ...r, origen: `${motor.nombre} · DC ${hora} · ${esc.nombre}`, escenario: esc.nombre };
         n++;
       }
-      diag.push({ nivel: 'ok', mensaje: `${motor.nombre} · DC «${esc.nombre}» (${c.id}): ${n} sondas · ${hora}` });
+      for (const m of c.medidas) {
+        try {
+          vars[`${m.nombre}@${esc.nombre}`] = { ...medir(res, m), origen: `${motor.nombre} · ${c.analisis.toUpperCase()} ${hora} · ${esc.nombre}`, escenario: esc.nombre }; n++;
+        } catch (e) { diag.push({ nivel: 'aviso', linea: m.linea, mensaje: `Medida ${m.nombre}@${esc.nombre} (${c.id}, ${m.fn}): pendiente (${e.message})` }); }
+      }
+      diag.push({ nivel: 'ok', mensaje: `${motor.nombre} · ${c.analisis.toUpperCase()} «${esc.nombre}» (${c.id}): ${n} sondas/medidas · ${hora}` });
     } catch (e) {
-      diag.push({ nivel: 'error', mensaje: `${motor.nombre}: falló el escenario «${esc.nombre}» de ${c.id} (${e.message})` });
+      diag.push({ nivel: 'error', mensaje: `${motor.nombre}: falló el escenario «${esc.nombre}» de ${c.id}, ${c.analisis} ${JSON.stringify(c.ac || c.tran || {})} (${e.message})` });
     }
   }
+  return { vars, diag, motor: motor.nombre, hora };
+}
+
+/** MC explícito para que el visor pueda terminar todos los nominales y dibujar antes de iniciarlo. */
+export async function simularMonteCarlo(doc, c, motor, { progreso = async () => {}, cancelar = () => false } = {}) {
+  const vars = {}, diag = [], hora = hhmm();
+  if (!c.mc || invalido(doc, c)) return { vars, diag, motor: motor.nombre, hora };
+  try {
+    await preparar(c);
+    if (motor.aviso && c.elementos.some((e) => e.modelo)) diag.push({ nivel: 'aviso', mensaje: motor.aviso });
+    const { corridas, est } = await montecarlo({ componentes: componentes(c), ...c.mc, corrida: async (comps, i) => {
+      if (cancelar()) throw Error('Monte Carlo cancelado por edición del documento');
+      let filas;
+      try { filas = await correr(motor, c, comps); }
+      catch (e) { throw Error(`corrida ${i + 1}/${c.mc.n}, semilla ${c.mc.semilla}, ${c.analisis} ${JSON.stringify(c.ac || c.tran)}: ${e.message}`); }
+      const valores = {};
+      for (const m of c.medidas) {
+        try { valores[m.nombre] = medir(filas, m).valor; }
+        catch (e) { valores[m.nombre] = null; diag.push({ nivel: 'aviso', linea: m.linea, mensaje: `MC ${i + 1}/${c.mc.n} (${c.id}): medida ${m.nombre} pendiente (${e.message})` }); }
+      }
+      await progreso(i + 1, c.mc.n);
+      return valores;
+    } });
+    for (const m of c.medidas) {
+      const resumen = est[m.nombre];
+      // Nunca se publica una muestra incompleta como si fueran las n corridas pedidas.
+      if (!resumen) { diag.push({ nivel: 'aviso', mensaje: `${m.nombre}@mc: pendiente, alguna corrida carece de dato` }); continue; }
+      const spec = c.specs.find((s) => s.nombre === m.nombre);
+      if (spec) { resumen.dentro = dentro(corridas.map((x) => x[m.nombre]), spec.lim); resumen.pct = 100 * resumen.dentro / resumen.n; }
+      for (const [k, valor] of Object.entries(resumen)) vars[`${m.nombre}@mc.${k}`] = { valor, unidad: k === 'pct' ? '%' : ['n', 'dentro'].includes(k) ? '' : m.unidad, origen: `${motor.nombre} · MC ${c.mc.n} · semilla ${c.mc.semilla} · ${c.id}`, escenario: `mc.${k}` };
+    }
+    diag.push({ nivel: 'ok', mensaje: `${motor.nombre} · MC ${c.mc.n}/${c.mc.n} (${c.id}), semilla ${c.mc.semilla}` });
+  } catch (e) { diag.push({ nivel: 'error', mensaje: `${motor.nombre}: falló Monte Carlo de ${c.id} (${e.message})` }); }
   return { vars, diag, motor: motor.nombre, hora };
 }
 

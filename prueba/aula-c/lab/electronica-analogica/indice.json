@@ -1,0 +1,240 @@
+[
+  {
+    "id": "p1-rc-inversor",
+    "unit": "P1",
+    "title": "Filtro RC pasivo y activo inversor con carga",
+    "package": "upiita-v0",
+    "analysis": {
+      "dt": 0.0001,
+      "stop": 0.1,
+      "start": 1,
+      "end": 100000
+    },
+    "expected": {
+      "pasivo_fc_hz": [
+        159.15,
+        2
+      ],
+      "pasivo_gain": [
+        1,
+        0.01
+      ],
+      "cargado_fc_hz": [
+        795.8,
+        8
+      ],
+      "cargado_gain": [
+        0.2,
+        0.005
+      ],
+      "activo_gain": [
+        2,
+        0.02
+      ],
+      "activo_fc_hz": [
+        159.15,
+        2
+      ],
+      "activo_carga_gain": [
+        2,
+        0.02
+      ],
+      "activo_carga_fc_hz": [
+        159.15,
+        2
+      ]
+    },
+    "probes": [
+      "VIN:0",
+      "C1:0"
+    ],
+    "variants": [
+      {
+        "id": "cargado",
+        "title": "RC pasivo con carga (RL = 500 Ω)",
+        "file": "pasivo-carga.aulac.json",
+        "probes": [
+          "VIN:0",
+          "C1:0"
+        ]
+      },
+      {
+        "id": "activo",
+        "title": "Filtro activo inversor sin carga",
+        "file": "activo.aulac.json",
+        "probes": [
+          "VIN:0",
+          "XA:0"
+        ]
+      },
+      {
+        "id": "activo-carga",
+        "title": "Filtro activo inversor con carga (RL = 500 Ω)",
+        "file": "activo-carga.aulac.json",
+        "probes": [
+          "VIN:0",
+          "XA:0"
+        ]
+      }
+    ],
+    "board": false
+  },
+  {
+    "id": "p2-sallen-key-pb",
+    "unit": "P2",
+    "title": "Filtro Sallen-Key pasa bajas Butterworth",
+    "package": "upiita-v0",
+    "analysis": {
+      "dt": 1e-05,
+      "stop": 0.01,
+      "start": 10,
+      "end": 1000000
+    },
+    "expected": {
+      "cutoff_hz": [
+        2300,
+        25
+      ],
+      "gain": [
+        1.587,
+        0.01
+      ]
+    },
+    "probes": [
+      "VIN:0",
+      "XA:0"
+    ],
+    "variants": [],
+    "board": false
+  },
+  {
+    "id": "p3-pasa-altas",
+    "unit": "P3",
+    "title": "Filtros activos pasa altas de 1.er y 2.º orden",
+    "package": "upiita-v0",
+    "analysis": {
+      "dt": 5e-07,
+      "stop": 0.0005,
+      "start": 10,
+      "end": 1000000
+    },
+    "expected": {
+      "a_cutoff_hz": [
+        2899.65,
+        3
+      ],
+      "a_slope_db_dec": [
+        19.96,
+        0.1
+      ],
+      "b_cutoff_hz": [
+        2897.12,
+        3
+      ],
+      "b_slope_db_dec": [
+        40,
+        0.2
+      ],
+      "k2_peak_db": [
+        7.245,
+        0.05
+      ],
+      "k2_peak_hz": [
+        4094,
+        40
+      ]
+    },
+    "probes": [
+      "VIN:0",
+      "XA:0"
+    ],
+    "variants": [
+      {
+        "id": "a",
+        "title": "Pasa altas 1.er orden (Circuito A, G = 2)",
+        "file": "circuito-a.aulac.json",
+        "probes": [
+          "VIN:0",
+          "XA:0"
+        ]
+      },
+      {
+        "id": "k2",
+        "title": "Sallen-Key pasa altas con pico resonante (K = 2)",
+        "file": "k2.aulac.json",
+        "probes": [
+          "VIN:0",
+          "XA:0"
+        ]
+      }
+    ],
+    "board": false
+  },
+  {
+    "id": "p4-pasa-banda",
+    "unit": "P4",
+    "title": "Filtros activos pasa banda (MFB, KRC y cascada)",
+    "package": "upiita-v0",
+    "analysis": {
+      "dt": 5e-06,
+      "stop": 0.005,
+      "start": 10,
+      "end": 100000
+    },
+    "expected": {
+      "mfb_f0_hz": [
+        1000,
+        15
+      ],
+      "mfb_gain": [
+        2,
+        0.1
+      ],
+      "mfb_bw_hz": [
+        199,
+        10
+      ],
+      "cascada_fl_hz": [
+        297.8,
+        5
+      ],
+      "cascada_fh_hz": [
+        3414,
+        40
+      ],
+      "cascada_peak_db": [
+        7.96,
+        0.15
+      ],
+      "krc_f0_hz": [
+        1000,
+        30
+      ]
+    },
+    "probes": [
+      "VIN:0",
+      "XA:0"
+    ],
+    "variants": [
+      {
+        "id": "krc",
+        "title": "Pasa banda KRC / Sallen-Key (f0 = 1 kHz, Q ≈ 5)",
+        "file": "krc.aulac.json",
+        "probes": [
+          "VIN:0",
+          "XA:0"
+        ]
+      },
+      {
+        "id": "cascada",
+        "title": "Pasa banda en cascada PA 300 Hz + PB 3.4 kHz (TL082 doble)",
+        "file": "cascada.aulac.json",
+        "probes": [
+          "VIN:0",
+          "XA:6"
+        ]
+      }
+    ],
+    "board": false
+  }
+]

@@ -1170,7 +1170,7 @@
         "symbol": "box"
       },
       "spice": {
-        "text": "* AULA-C CC0-1.0; macromodelo propio de _TL082: un polo (GBW), slew rate y salida a 1.5 V de los rieles\n.subckt UPIITA_TL082 OUT1 INM1 INP1 VEE INP2 INM2 OUT2 VCC params: GBW=3meg SR=13meg AOL=200k\n.param CINT=1n ISR={SR*CINT} GM={6.2832*GBW*CINT}\nBMID MID 0 V={(V(VCC)+V(VEE))/2}\nBHI HI 0 V={max(V(VCC)-1.5,V(MID))}\nBLO LO 0 V={min(V(VEE)+1.5,V(MID))}\nRQ VCC VEE 10.7k\nRIN1 INP1 INM1 1e12\nBG1 MID N1 I={max(-ISR,min(ISR,GM*V(INP1,INM1)))}\nCI1 N1 MID {CINT}\nRO1 N1 MID {AOL/GM}\nDH1 N1 HI DCLAMP\nDL1 LO N1 DCLAMP\nBO1 OI1 0 V={V(N1)}\nROUT1 OI1 OUT1 75\nRIN2 INP2 INM2 1e12\nBG2 MID N2 I={max(-ISR,min(ISR,GM*V(INP2,INM2)))}\nCI2 N2 MID {CINT}\nRO2 N2 MID {AOL/GM}\nDH2 N2 HI DCLAMP\nDL2 LO N2 DCLAMP\nBO2 OI2 0 V={V(N2)}\nROUT2 OI2 OUT2 75\n.model DCLAMP D(IS=1e-15 N=0.1)\n.ends UPIITA_TL082"
+        "text": "* AULA-C CC0-1.0; modelo propio, valores tipicos TL082, no derivado del modelo del fabricante\n.subckt UPIITA_TL082 OUT1 INM1 INP1 VEE INP2 INM2 OUT2 VCC params: GBW=3meg SR=13meg AOL=200k VOS=0 CMRR=86 RIN=1T CIN=3p ILIM=40m IQ=1.4m ROUT=185 HEAD=1.25 FP2=4.2meg\n.param CINT=1n ISR={SR*CINT} GM={6.28318530718*GBW*CINT}\nBMID MID 0 V={(V(VCC)+V(VEE))/2}\nBHI HI 0 V={max(V(VCC)-HEAD,V(MID))}\nBLO LO 0 V={min(V(VEE)+HEAD,V(MID))}\nIQ VCC VEE {2*IQ}\n* I/C fija SR; GM*R fija AOL; GM/(2*pi*C) fija el producto ganancia-banda dominante.\n* Segundo polo FP2: margen de fase aproximado 59 grados con carga resistiva.\nRIN1 INP1 INM1 {RIN}\nCIN1 INP1 INM1 {CIN}\nBG1 MID N1 I={max(-ISR,min(ISR,GM*(V(INP1,INM1)+VOS+((V(INP1)+V(INM1))/2-V(MID))/10**(CMRR/20))))}\nCI1 N1 MID {CINT}\nRO1 N1 MID {AOL/GM}\n* Clamps antes del polo rapido impiden integrar fuera de los rieles durante sobrecarga.\nDH1 N1 HI DCLAMP\nDL1 LO N1 DCLAMP\nEB1 B1 MID N1 MID 1\nRP1 B1 P1 100\nCP1 P1 MID {1/(6.28318530718*FP2*100)}\n* La resistencia interna conserva la dependencia de carga aun dentro del recorte.\nBO1 MID OUT1 I={max(-ILIM,min(ILIM,V(P1,OUT1)/ROUT))}\nRIN2 INP2 INM2 {RIN}\nCIN2 INP2 INM2 {CIN}\nBG2 MID N2 I={max(-ISR,min(ISR,GM*(V(INP2,INM2)+VOS+((V(INP2)+V(INM2))/2-V(MID))/10**(CMRR/20))))}\nCI2 N2 MID {CINT}\nRO2 N2 MID {AOL/GM}\n* Clamps antes del polo rapido impiden integrar fuera de los rieles durante sobrecarga.\nDH2 N2 HI DCLAMP\nDL2 LO N2 DCLAMP\nEB2 B2 MID N2 MID 1\nRP2 B2 P2 100\nCP2 P2 MID {1/(6.28318530718*FP2*100)}\n* La resistencia interna conserva la dependencia de carga aun dentro del recorte.\nBO2 MID OUT2 I={max(-ILIM,min(ILIM,V(P2,OUT2)/ROUT))}\n.model DCLAMP D(IS=1e-15 N=0.01)\n.ends UPIITA_TL082"
       },
       "mapping": {
         "1": "OUT1",
@@ -1185,190 +1185,19 @@
       "parameters": {
         "GBW": 3000000.0,
         "SR": 13000000.0,
-        "AOL": 200000
+        "AOL": 200000,
+        "VOS": 0,
+        "CMRR": 86,
+        "RIN": 1000000000000.0,
+        "CIN": 3e-12,
+        "ILIM": 0.04,
+        "IQ": 0.0014,
+        "ROUT": 185,
+        "HEAD": 1.25,
+        "FP2": 4200000.0
       },
-      "notes": "Macromodelo propio CC0-1.0 con valores típicos de hoja de datos (no del fabricante): entrada JFET de 1 TΩ, ganancia 200 V/mV, GBW 3 MHz y slew rate 13 V/µs (editables), salida hasta 1.5 V de cada riel y 75 Ω de salida, consumo aproximado de 1.4 mA por amplificador a ±15 V. Sin offset, ruido, límite de corriente de salida, rango de modo común ni inversión de fase.",
+      "notes": "Macromodelo propio CC0-1.0 a partir de los valores típicos solicitados, sin copiar un modelo del fabricante. Dos etapas: AOL=200 V/mV, producto ganancia-banda dominante GBW=3 MHz, segundo polo FP2=4.2 MHz (margen de fase alrededor de 59 grados; GBW medido como 10*f-3dB en ganancia 10). SR simétrico 13 V/µs por I/C, Rin diferencial 1 TΩ, Cin diferencial 3 pF, CMRR DC 86 dB, VOS=0 V editable y aplicado a cada mitad. Salida con ROUT=185 Ω, HEAD=1.25 V, aproximadamente ±13.5 V con 10 kΩ y ±12.6 V con 2 kΩ a alimentación ±15 V; límite simétrico ±40 mA. Consumo en reposo constante 1.4 mA por amplificador. Sin ruido, corrientes de polarización JFET, deriva térmica, PSRR, rango de modo común, inversión de fase, protección térmica ni reparto de corriente dinámica entre rieles. No predice comportamiento fuera del rango de alimentación/entrada válido. Los límites y CMRR son aproximaciones típicas, no garantías de una unidad física.",
       "source": "AULA-C; ecuaciones estándar SPICE, ver encapsulados/LICENCIAS.md",
-      "license": "CC0-1.0"
-    },
-    {
-      "id": "LM741",
-      "name": "LM741 · macromodelo simplificado",
-      "package": {
-        "id": "DIP-8-300",
-        "name": "DIP-8-300",
-        "art": "dip",
-        "drawing": {
-          "pitchMm": 2.54,
-          "count": 8,
-          "width": 3,
-          "widthInches": 0.3
-        },
-        "pins": [
-          {
-            "number": 1,
-            "name": "NULL1",
-            "x": 0,
-            "y": 0
-          },
-          {
-            "number": 2,
-            "name": "INM",
-            "x": 1,
-            "y": 0
-          },
-          {
-            "number": 3,
-            "name": "INP",
-            "x": 2,
-            "y": 0
-          },
-          {
-            "number": 4,
-            "name": "VEE",
-            "x": 3,
-            "y": 0
-          },
-          {
-            "number": 5,
-            "name": "NULL2",
-            "x": 3,
-            "y": 3
-          },
-          {
-            "number": 6,
-            "name": "OUT",
-            "x": 2,
-            "y": 3
-          },
-          {
-            "number": 7,
-            "name": "VCC",
-            "x": 1,
-            "y": 3
-          },
-          {
-            "number": 8,
-            "name": "NC",
-            "x": 0,
-            "y": 3
-          }
-        ],
-        "symbol": "box"
-      },
-      "spice": {
-        "text": "* AULA-C CC0-1.0; macromodelo propio\n.subckt UPIITA_LM741 NULL1 INM INP VEE NULL2 OUT VCC NC params: GBW=1e6 SR=0.5e6 AOL=200e3 CMRR_DB=90 IB=80e-9 IOS=20e-9 RIN=2e6 HR=1.0 RQ=17.6e3\n.param CINT=1n ISR={SR*CINT} GM={6.2832*GBW*CINT} KCM={10**(-CMRR_DB/20)}\nBMID MID 0 V={(V(VCC)+V(VEE))/2}\nBHI HI 0 V={max(V(VCC)-HR,V(MID))}\nBLO LO 0 V={min(V(VEE)+HR,V(MID))}\nRQ1 VCC VEE {RQ}\nRD INP INM {RIN}\nIBP INP MID DC {IB+IOS/2}\nIBN INM MID DC {IB-IOS/2}\nBCM ECM 0 V={KCM*((V(INP)+V(INM))/2-V(MID))}\nBG MID N1 I={max(-ISR,min(ISR,GM*(V(INP,INM)+V(ECM))))}\nCI N1 MID {CINT}\nRO N1 MID {AOL/GM}\nDH N1 HI DCLAMP\nDL LO N1 DCLAMP\nBO OI 0 V={V(N1)}\nROUT OI OUT 75\nRN1 NULL1 0 1e12\nRN2 NULL2 0 1e12\nRNC NC 0 1e12\n.model DCLAMP D(IS=1e-15 N=0.1)\n.ends UPIITA_LM741"
-      },
-      "mapping": {
-        "1": "NULL1",
-        "2": "INM",
-        "3": "INP",
-        "4": "VEE",
-        "5": "NULL2",
-        "6": "OUT",
-        "7": "VCC",
-        "8": "NC"
-      },
-      "parameters": {
-        "GBW": 1000000.0,
-        "SR": 500000.0,
-        "AOL": 200000.0,
-        "CMRR_DB": 90.0,
-        "IB": 8e-08,
-        "IOS": 2e-08
-      },
-      "notes": "Macromodelo propio CC0-1.0; cifras típicas de hoja de datos (LM741C: TI). CMRR plano (no modela la caída en frecuencia). Sin Vos.",
-      "source": "AULA-C; macromodelo conductual propio a partir de cifras típicas de hoja de datos",
-      "license": "CC0-1.0"
-    },
-    {
-      "id": "TL081",
-      "name": "TL081 · macromodelo simplificado",
-      "package": {
-        "id": "DIP-8-300",
-        "name": "DIP-8-300",
-        "art": "dip",
-        "drawing": {
-          "pitchMm": 2.54,
-          "count": 8,
-          "width": 3,
-          "widthInches": 0.3
-        },
-        "pins": [
-          {
-            "number": 1,
-            "name": "NULL1",
-            "x": 0,
-            "y": 0
-          },
-          {
-            "number": 2,
-            "name": "INM",
-            "x": 1,
-            "y": 0
-          },
-          {
-            "number": 3,
-            "name": "INP",
-            "x": 2,
-            "y": 0
-          },
-          {
-            "number": 4,
-            "name": "VEE",
-            "x": 3,
-            "y": 0
-          },
-          {
-            "number": 5,
-            "name": "NULL2",
-            "x": 3,
-            "y": 3
-          },
-          {
-            "number": 6,
-            "name": "OUT",
-            "x": 2,
-            "y": 3
-          },
-          {
-            "number": 7,
-            "name": "VCC",
-            "x": 1,
-            "y": 3
-          },
-          {
-            "number": 8,
-            "name": "NC",
-            "x": 0,
-            "y": 3
-          }
-        ],
-        "symbol": "box"
-      },
-      "spice": {
-        "text": "* AULA-C CC0-1.0; macromodelo propio\n.subckt UPIITA_TL081 NULL1 INM INP VEE NULL2 OUT VCC NC params: GBW=5250000 SR=20000000 AOL=200e3 CMRR_DB=100 IB=65e-12 IOS=5e-12 RIN=1e12 HR=1.5 RQ=21.4e3\n.param CINT=1n ISR={SR*CINT} GM={6.2832*GBW*CINT} KCM={10**(-CMRR_DB/20)}\nBMID MID 0 V={(V(VCC)+V(VEE))/2}\nBHI HI 0 V={max(V(VCC)-HR,V(MID))}\nBLO LO 0 V={min(V(VEE)+HR,V(MID))}\nRQ1 VCC VEE {RQ}\nRD INP INM {RIN}\nIBP INP MID DC {IB+IOS/2}\nIBN INM MID DC {IB-IOS/2}\nBCM ECM 0 V={KCM*((V(INP)+V(INM))/2-V(MID))}\nBG MID N1 I={max(-ISR,min(ISR,GM*(V(INP,INM)+V(ECM))))}\nCI N1 MID {CINT}\nRO N1 MID {AOL/GM}\nDH N1 HI DCLAMP\nDL LO N1 DCLAMP\nBO OI 0 V={V(N1)}\nROUT OI OUT 75\nRN1 NULL1 0 1e12\nRN2 NULL2 0 1e12\nRNC NC 0 1e12\n.model DCLAMP D(IS=1e-15 N=0.1)\n.ends UPIITA_TL081"
-      },
-      "mapping": {
-        "1": "NULL1",
-        "2": "INM",
-        "3": "INP",
-        "4": "VEE",
-        "5": "NULL2",
-        "6": "OUT",
-        "7": "VCC",
-        "8": "NC"
-      },
-      "parameters": {
-        "GBW": 5250000.0,
-        "SR": 20000000.0,
-        "AOL": 200000.0,
-        "CMRR_DB": 100,
-        "IB": 6.5e-11,
-        "IOS": 5e-12
-      },
-      "notes": "Macromodelo propio CC0-1.0; cifras típicas de hoja de datos (TL081C: TI). CMRR plano (no modela la caída en frecuencia). Sin Vos.",
-      "source": "AULA-C; macromodelo conductual propio a partir de cifras típicas de hoja de datos",
       "license": "CC0-1.0"
     },
     {
@@ -1473,7 +1302,7 @@
         "symbol": "box"
       },
       "spice": {
-        "text": "* AULA-C CC0-1.0; macromodelo propio de _TL084: un polo (GBW), slew rate y salida a 1.5 V de los rieles\n.subckt UPIITA_TL084 OUT1 INM1 INP1 VCC INP2 INM2 OUT2 OUT3 INM3 INP3 VEE INP4 INM4 OUT4 params: GBW=3meg SR=13meg AOL=200k\n.param CINT=1n ISR={SR*CINT} GM={6.2832*GBW*CINT}\nBMID MID 0 V={(V(VCC)+V(VEE))/2}\nBHI HI 0 V={max(V(VCC)-1.5,V(MID))}\nBLO LO 0 V={min(V(VEE)+1.5,V(MID))}\nRQ VCC VEE 5.36k\nRIN1 INP1 INM1 1e12\nBG1 MID N1 I={max(-ISR,min(ISR,GM*V(INP1,INM1)))}\nCI1 N1 MID {CINT}\nRO1 N1 MID {AOL/GM}\nDH1 N1 HI DCLAMP\nDL1 LO N1 DCLAMP\nBO1 OI1 0 V={V(N1)}\nROUT1 OI1 OUT1 75\nRIN2 INP2 INM2 1e12\nBG2 MID N2 I={max(-ISR,min(ISR,GM*V(INP2,INM2)))}\nCI2 N2 MID {CINT}\nRO2 N2 MID {AOL/GM}\nDH2 N2 HI DCLAMP\nDL2 LO N2 DCLAMP\nBO2 OI2 0 V={V(N2)}\nROUT2 OI2 OUT2 75\nRIN3 INP3 INM3 1e12\nBG3 MID N3 I={max(-ISR,min(ISR,GM*V(INP3,INM3)))}\nCI3 N3 MID {CINT}\nRO3 N3 MID {AOL/GM}\nDH3 N3 HI DCLAMP\nDL3 LO N3 DCLAMP\nBO3 OI3 0 V={V(N3)}\nROUT3 OI3 OUT3 75\nRIN4 INP4 INM4 1e12\nBG4 MID N4 I={max(-ISR,min(ISR,GM*V(INP4,INM4)))}\nCI4 N4 MID {CINT}\nRO4 N4 MID {AOL/GM}\nDH4 N4 HI DCLAMP\nDL4 LO N4 DCLAMP\nBO4 OI4 0 V={V(N4)}\nROUT4 OI4 OUT4 75\n.model DCLAMP D(IS=1e-15 N=0.1)\n.ends UPIITA_TL084"
+        "text": "* AULA-C CC0-1.0; modelo propio, valores tipicos TL084, no derivado del modelo del fabricante\n.subckt UPIITA_TL084 OUT1 INM1 INP1 VCC INP2 INM2 OUT2 OUT3 INM3 INP3 VEE INP4 INM4 OUT4 params: GBW=3meg SR=13meg AOL=200k VOS=0 CMRR=86 RIN=1T CIN=3p ILIM=40m IQ=1.4m ROUT=185 HEAD=1.25 FP2=4.2meg\n.param CINT=1n ISR={SR*CINT} GM={6.28318530718*GBW*CINT}\nBMID MID 0 V={(V(VCC)+V(VEE))/2}\nBHI HI 0 V={max(V(VCC)-HEAD,V(MID))}\nBLO LO 0 V={min(V(VEE)+HEAD,V(MID))}\nIQ VCC VEE {4*IQ}\n* I/C fija SR; GM*R fija AOL; GM/(2*pi*C) fija el producto ganancia-banda dominante.\n* Segundo polo FP2: margen de fase aproximado 59 grados con carga resistiva.\nRIN1 INP1 INM1 {RIN}\nCIN1 INP1 INM1 {CIN}\nBG1 MID N1 I={max(-ISR,min(ISR,GM*(V(INP1,INM1)+VOS+((V(INP1)+V(INM1))/2-V(MID))/10**(CMRR/20))))}\nCI1 N1 MID {CINT}\nRO1 N1 MID {AOL/GM}\n* Clamps antes del polo rapido impiden integrar fuera de los rieles durante sobrecarga.\nDH1 N1 HI DCLAMP\nDL1 LO N1 DCLAMP\nEB1 B1 MID N1 MID 1\nRP1 B1 P1 100\nCP1 P1 MID {1/(6.28318530718*FP2*100)}\n* La resistencia interna conserva la dependencia de carga aun dentro del recorte.\nBO1 MID OUT1 I={max(-ILIM,min(ILIM,V(P1,OUT1)/ROUT))}\nRIN2 INP2 INM2 {RIN}\nCIN2 INP2 INM2 {CIN}\nBG2 MID N2 I={max(-ISR,min(ISR,GM*(V(INP2,INM2)+VOS+((V(INP2)+V(INM2))/2-V(MID))/10**(CMRR/20))))}\nCI2 N2 MID {CINT}\nRO2 N2 MID {AOL/GM}\n* Clamps antes del polo rapido impiden integrar fuera de los rieles durante sobrecarga.\nDH2 N2 HI DCLAMP\nDL2 LO N2 DCLAMP\nEB2 B2 MID N2 MID 1\nRP2 B2 P2 100\nCP2 P2 MID {1/(6.28318530718*FP2*100)}\n* La resistencia interna conserva la dependencia de carga aun dentro del recorte.\nBO2 MID OUT2 I={max(-ILIM,min(ILIM,V(P2,OUT2)/ROUT))}\nRIN3 INP3 INM3 {RIN}\nCIN3 INP3 INM3 {CIN}\nBG3 MID N3 I={max(-ISR,min(ISR,GM*(V(INP3,INM3)+VOS+((V(INP3)+V(INM3))/2-V(MID))/10**(CMRR/20))))}\nCI3 N3 MID {CINT}\nRO3 N3 MID {AOL/GM}\n* Clamps antes del polo rapido impiden integrar fuera de los rieles durante sobrecarga.\nDH3 N3 HI DCLAMP\nDL3 LO N3 DCLAMP\nEB3 B3 MID N3 MID 1\nRP3 B3 P3 100\nCP3 P3 MID {1/(6.28318530718*FP2*100)}\n* La resistencia interna conserva la dependencia de carga aun dentro del recorte.\nBO3 MID OUT3 I={max(-ILIM,min(ILIM,V(P3,OUT3)/ROUT))}\nRIN4 INP4 INM4 {RIN}\nCIN4 INP4 INM4 {CIN}\nBG4 MID N4 I={max(-ISR,min(ISR,GM*(V(INP4,INM4)+VOS+((V(INP4)+V(INM4))/2-V(MID))/10**(CMRR/20))))}\nCI4 N4 MID {CINT}\nRO4 N4 MID {AOL/GM}\n* Clamps antes del polo rapido impiden integrar fuera de los rieles durante sobrecarga.\nDH4 N4 HI DCLAMP\nDL4 LO N4 DCLAMP\nEB4 B4 MID N4 MID 1\nRP4 B4 P4 100\nCP4 P4 MID {1/(6.28318530718*FP2*100)}\n* La resistencia interna conserva la dependencia de carga aun dentro del recorte.\nBO4 MID OUT4 I={max(-ILIM,min(ILIM,V(P4,OUT4)/ROUT))}\n.model DCLAMP D(IS=1e-15 N=0.01)\n.ends UPIITA_TL084"
       },
       "mapping": {
         "1": "OUT1",
@@ -1494,9 +1323,18 @@
       "parameters": {
         "GBW": 3000000.0,
         "SR": 13000000.0,
-        "AOL": 200000
+        "AOL": 200000,
+        "VOS": 0,
+        "CMRR": 86,
+        "RIN": 1000000000000.0,
+        "CIN": 3e-12,
+        "ILIM": 0.04,
+        "IQ": 0.0014,
+        "ROUT": 185,
+        "HEAD": 1.25,
+        "FP2": 4200000.0
       },
-      "notes": "Macromodelo propio CC0-1.0 con valores típicos de hoja de datos (no del fabricante): entrada JFET de 1 TΩ, ganancia 200 V/mV, GBW 3 MHz y slew rate 13 V/µs (editables), salida hasta 1.5 V de cada riel y 75 Ω de salida, consumo aproximado de 1.4 mA por amplificador a ±15 V. Sin offset, ruido, límite de corriente de salida, rango de modo común ni inversión de fase.",
+      "notes": "Macromodelo propio CC0-1.0 a partir de los valores típicos solicitados, sin copiar un modelo del fabricante. Dos etapas: AOL=200 V/mV, producto ganancia-banda dominante GBW=3 MHz, segundo polo FP2=4.2 MHz (margen de fase alrededor de 59 grados; GBW medido como 10*f-3dB en ganancia 10). SR simétrico 13 V/µs por I/C, Rin diferencial 1 TΩ, Cin diferencial 3 pF, CMRR DC 86 dB, VOS=0 V editable y aplicado a cada uno de los cuatro canales. Salida con ROUT=185 Ω, HEAD=1.25 V, aproximadamente ±13.5 V con 10 kΩ y ±12.6 V con 2 kΩ a alimentación ±15 V; límite simétrico ±40 mA. Consumo en reposo constante 1.4 mA por amplificador. Sin ruido, corrientes de polarización JFET, deriva térmica, PSRR, rango de modo común, inversión de fase, protección térmica ni reparto de corriente dinámica entre rieles. No predice comportamiento fuera del rango de alimentación/entrada válido. Los límites y CMRR son aproximaciones típicas, no garantías de una unidad física. DIP-14: VCC en patilla 4 y VEE en patilla 11; los cuatro canales usan el mismo macromodelo del TL082.",
       "source": "AULA-C; ecuaciones estándar SPICE, ver encapsulados/LICENCIAS.md",
       "license": "CC0-1.0"
     },

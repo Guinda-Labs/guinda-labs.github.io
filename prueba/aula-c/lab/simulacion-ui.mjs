@@ -1,7 +1,7 @@
 import {compilar,validar} from './circuito.mjs';
 import {avisos} from './protoboard.mjs';
 import {MNA,valor} from './motor/mna.mjs';
-import {alimentar,autoescala,canal,pasos125} from './instrumentos.mjs';
+import {alimentar,autoescala,canal} from './instrumentos.mjs';
 
 // Sondas ideales: observan el resultado sin insertar impedancias en el circuito.
 export function lecturasSondas(c,dc){
@@ -20,10 +20,24 @@ export function autoescalaPractica(c,result,controls,option){
   asignarDivision(controls[i===1?'vdiv':'vdiv2'],autoescala(canal(result.tran,node,probes.coupling),[node],true),option);
   controls['position'+i].value='0';
  }
- const frequency=frecuenciaPractica(c),span=result.tran.at(-1).t-result.tran[0].t;
- const candidates=pasos125.filter(v=>v*10<=span*(1+1e-9)&&v*10*frequency>=2&&v*10*frequency<=4);
- const duration=frequency?Math.min(span,3/frequency):span;
- asignarDivision(controls.tdiv,candidates.length?candidates.reduce((a,b)=>Math.abs(b*10-duration)<Math.abs(a*10-duration)?b:a):duration/10,option);
+ // tdiv define stop: autoescala no debe cambiar la siguiente adquisición.
+}
+
+// Se publican hasta 20000 filas uniformes, con ambos extremos. El visor retiene
+// la adquisición completa; el diezmado no garantiza picos ni cruces intermedios.
+export const MAX_FILAS_PUBLICADAS=20000;
+export const MAX_BYTES_PUBLICADOS=32*1024*1024;
+export function peticionSimulacion(result,input,output){
+ const rows=result.tran||[];let factor=Math.max(1,Math.ceil((rows.length-1)/(MAX_FILAS_PUBLICADAS-1))),tran,body;
+ for(;;){
+  tran=rows.filter((row,i)=>i%factor===0||i===rows.length-1).map(({t,voltages,currents})=>({t,voltages,currents}));
+  body=JSON.stringify({result:{dc:result.dc,tran,ac:result.ac},input,output});
+  if(new TextEncoder().encode(body).length<=MAX_BYTES_PUBLICADOS)break;
+  if(tran.length<=2)throw Error('Publicación excede 32 MiB aun conservando solo los extremos; reduzca señales o barrido AC.');
+  factor=Math.min(rows.length,2*factor);
+ }
+ const aviso=factor>1?`Transitorio publicado: diezmado ×${factor} (${tran.length}/${rows.length} filas; muestreo uniforme con extremos).`:'';
+ return {method:'POST',headers:{'Content-Type':'application/json'},body,aviso};
 }
 
 // Un select descarta silenciosamente valores que no pertenecen a sus opciones.
@@ -62,7 +76,6 @@ export async function simularDocumento(c,settings,{engine='ngspice',request=fetc
 }
 
 export function sondasPractica(c){
- if(c.classLab&&c.components.some(p=>p.definition)){const model=compilar(c),source=c.components.find(p=>p.type==='V'&&p.wave)||c.components.find(p=>p.type==='V'||p.type==='I'),chip=c.components.find(p=>p.id==='X2')||c.components.find(p=>p.id==='X1')||c.components.find(p=>p.definition),pin=Math.max(0,chip.definition?.package.pins.findIndex(p=>/^OUT1?$/.test(p.name))??0);return {input:model.node(source.id+':0'),output:model.node(chip.id+':'+pin),instrument:'scope',coupling:'DC'};}
  if(!c.b309){const model=compilar(c),pins=c.probes?.find(p=>p.kind==='voltage'),input=pins?model.node(pins.plus):(model.components.find(p=>p.type==='V')?.a??model.components[0]?.a??'0'),output=pins?model.node(pins.plus):(model.components.find(p=>p.type==='C')?.a??model.components.find(p=>p.type==='R')?.b??input),dc=c.analysis?.type==='dc'||(!c.components.some(p=>p.wave||['C','L'].includes(p.type))&&c.analysis?.type!=='ac');return {input,output,instrument:dc?'meter':'scope',coupling:'DC'};}
  const model=compilar(c),[input,output]=c.b309.probes.map(pin=>model.node(pin));
  return {input,output,instrument:c.b309.practice==='i-aislamiento'?'meter':c.b309.practice==='v-sallen-key'?'bode':'scope',coupling:['iii-emisor-comun','iv-fuente-comun','v-instrumentacion'].includes(c.b309.practice)?'AC':'DC'};
