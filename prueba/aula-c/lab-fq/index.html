@@ -25,7 +25,7 @@
     <div id="vista-gases"><header class="subtitulo"><h1>Gases: ideal frente a real</h1></header>
     <section class="instrumento instruments" aria-label="Instrumento interactivo de gases">
       <section class="controls panel aux-panel" aria-label="Controles del estado"><div class="panel-head"><h2>Modelo <button class="info-button" type="button" title="Supuestos, rangos y fuentes" aria-label="Supuestos, rangos y fuentes">i</button></h2><span id="estado" role="status" aria-live="polite">Equilibrio inicial</span></div>
-        <label for="gas">Gas</label><input id="gas" type="search" list="lista-gases" autocomplete="off" aria-describedby="fuente-gas"><datalist id="lista-gases"></datalist>
+        <label for="gas">Gas</label><select id="gas" aria-describedby="fuente-gas"></select>
         <label for="temperatura">Temperatura <output id="temperatura-valor"></output></label><input id="temperatura" type="range" step="1">
         <label for="volumen">Volumen <output id="volumen-valor"></output></label><input id="volumen" type="range" step="0.001">
         <p class="cantidad">Cantidad fija: <strong>1.00 mol</strong></p>

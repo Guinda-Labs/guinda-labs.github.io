@@ -65,13 +65,12 @@ for (let i = 0; i <= 10; i++) {
   $('eq-marcas').append(mark);
   const label = document.createElementNS(ns, 'text');
   label.setAttribute('x', String(100 + Math.cos(angle) * 55)); label.setAttribute('y', String(108 + Math.sin(angle) * 55));
-  label.setAttribute('text-anchor', 'middle'); label.setAttribute('fill', 'var(--ipn-texto)'); label.setAttribute('font-size', '11'); label.textContent = String(i * 2);
+  label.setAttribute('text-anchor', 'middle'); label.setAttribute('fill', 'var(--ipn-texto)'); label.setAttribute('font-size', '11'); label.textContent = String(i * 2); label.style.visibility = i % 2 ? 'hidden' : 'visible';
   manometer.append(label);
 }
 meter.append(realNotice);
-meter.insertBefore(fractionLabel, $('eq-direccion'));
-meter.insertBefore(fractionInput, $('eq-direccion'));
-meter.insertBefore(reset, $('eq-direccion'));
+const eqControls = document.querySelector('#vista-equilibrio .controls');
+eqControls.append(fractionLabel, fractionInput, reset);
 const help = document.querySelector('.instrument-rail .help');
 help.lastChild.textContent = '';
 const shortcutList = document.createElement('ul');
@@ -91,19 +90,25 @@ document.addEventListener('keydown', (event) => {
 function dibujarGrafica() {
   const svg = $('eq-plot'), W = 520, H = 280, l = 48, r = 12, t = 12, b = 34;
   const eixo = $('eq-eje').value;
-  const values = lecturas.map((item) => eixo === 'presion' ? item.presionBar : item.temperaturaK);
-  const minX = values.length ? Math.min(...values) : (eixo === 'presion' ? .05 : 250);
-  const maxX = values.length ? Math.max(...values) : (eixo === 'presion' ? 20 : 500);
-  const lo = minX === maxX ? minX * .9 : minX, hi = minX === maxX ? maxX * 1.1 : maxX;
+  const lo = eixo === 'presion' ? .05 : 250, hi = eixo === 'presion' ? 20 : 500;
   const x = (v) => l + (v - lo) / (hi - lo || 1) * (W - l - r);
   const y = (v) => H - b - v * (H - t - b);
   const parts = [`<path d="M${l} ${t}V${H-b}H${W-r}" fill="none" stroke="var(--ipn-texto)"/>`,
     `<text x="${(l+W-r)/2}" y="${H-5}" text-anchor="middle" fill="var(--ipn-texto)" font-size="12">${eixo === 'presion' ? 'Presión (bar)' : 'Temperatura (K)'}</text>`,
-    `<text transform="translate(14 ${(H-b+t)/2}) rotate(-90)" text-anchor="middle" fill="var(--ipn-texto)" font-size="12">x(NO₂)</text>`];
+    `<text transform="translate(4 ${(H-b+t)/2}) rotate(-90)" text-anchor="middle" fill="var(--ipn-texto)" font-size="12">x(NO₂)</text>`];
   for (let i = 0; i <= 4; i++) {
     const fy = i / 4;
-    parts.push(`<path d="M${l} ${y(fy)}H${W-r}" stroke="var(--ipn-linea)" stroke-opacity=".45"/><text x="${l-7}" y="${y(fy)+4}" text-anchor="end" fill="var(--ipn-tenue)" font-size="11">${fy.toFixed(2)}</text>`);
+    parts.push(`<path d="M${l} ${y(fy)}H${W-r}" stroke="var(--ipn-linea)" stroke-opacity=".45"/><text x="${l+8}" y="${y(fy)+4}" text-anchor="end" fill="var(--ipn-tenue)" font-size="11">${fy.toFixed(2)}</text>`);
   }
+  const curva = [];
+  for (let i = 0; i <= 120; i++) {
+    const value = lo + (hi - lo) * i / 120;
+    const fraccion = eixo === 'presion'
+      ? fraccionNO2({ temperaturaK: Number(T.value), presionBar: value })
+      : fraccionNO2({ temperaturaK: value, presionBar: Number(P.value) });
+    curva.push(`${i ? 'L' : 'M'}${x(value).toFixed(1)} ${y(fraccion).toFixed(1)}`);
+  }
+  parts.push(`<path d="${curva.join(' ')}" fill="none" stroke="var(--ipn-acento)" stroke-width="2.5"/><circle class="eq-current-point" cx="${x(eixo === 'presion' ? Number(P.value) : Number(T.value))}" cy="${y(fraccionNO2({ temperaturaK: Number(T.value), presionBar: Number(P.value) }))}" r="6" fill="var(--aulac-canal2)" stroke="var(--ipn-superficie)" stroke-width="2"/>`);
   for (const item of lecturas) {
     const value = eixo === 'presion' ? item.presionBar : item.temperaturaK;
     parts.push(`<circle cx="${x(value)}" cy="${y(item.fraccion)}" r="5" fill="var(--ipn-acento)"/><text x="${x(value)+7}" y="${y(item.fraccion)-7}" fill="var(--ipn-texto)" font-size="10">${lecturas.indexOf(item)+1}</text>`);
@@ -113,7 +118,7 @@ function dibujarGrafica() {
 
 function render() {
   const temperaturaK = Number(T.value), presionBar = Number(P.value);
-  const K = kp(temperaturaK), xEq = fraccionNO2({ temperaturaK, presionBar });
+  const K = kp(temperaturaK);
   const Q = cocienteReaccion({ temperaturaK, presionBar, fraccion: fraccionActual });
   $('eq-temperatura-valor').value = `${temperaturaK} K`;
   $('eq-presion-valor').value = `${fmt(presionBar, 2)} bar`;
@@ -121,7 +126,7 @@ function render() {
   $('eq-kp').textContent = fmt(K);
   $('eq-q').textContent = fmt(Q);
   $('eq-direccion').textContent = Math.abs(Q-K) <= Math.max(1e-8, K*1e-4) ? 'Q ≈ K: equilibrio' : Q < K ? 'Q < K: avanza hacia NO₂' : 'Q > K: avanza hacia N₂O₄';
-  $('eq-estado').textContent = `x_eq = ${fmt(xEq, 4)} · T = ${temperaturaK} K`;
+  $('eq-estado').textContent = `T = ${temperaturaK} K`;
   $('eq-composicion-valor').value = fmt(fraccionActual, 4);
   fractionInput.value = fraccionActual;
   const color = `rgba(142, 69, 30, ${Math.min(.92, .08 + .82 * fraccionActual)})`;

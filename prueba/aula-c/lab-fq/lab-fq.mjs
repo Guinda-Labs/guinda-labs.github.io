@@ -33,11 +33,11 @@ const [tMin, tMax] = datos.rangoTemperaturaK;
 const [vMin, vMax] = datos.rangoVolumenVisibleL;
 tempInput.min = tMin; tempInput.max = tMax; tempInput.value = datos.temperaturaInicialK;
 volInput.min = vMin; volInput.max = vMax; volInput.value = datos.volumenInicialL;
-gasInput.value = datos.gases.find((gas) => gas.id === datos.gasInicial).formula;
+gasInput.value = datos.gasInicial;
 $('supuesto-ideal').textContent = `Ideal: ${datos.ficha.ideal} Rango mostrado: ${tMin}\u2013${tMax} K y ${vMin}\u2013${vMax} L.`;
 $('supuesto-real').textContent = `Van der Waals: ${datos.ficha.real} Dominio: V > n\u00b7b.`;
-const gasPorEntrada = (value) => datos.gases.find((gas) => [gas.formula, gas.nombre, gas.id].some((term) => term.toLocaleLowerCase('es').includes(value.trim().toLocaleLowerCase('es')) || value.trim().toLocaleLowerCase('es').includes(term.toLocaleLowerCase('es'))));
-for (const gas of datos.gases) { const option = document.createElement('option'); option.value = gas.formula; option.label = gas.nombre; $('lista-gases').append(option); }
+const gasPorEntrada = (value) => datos.gases.find((gas) => gas.id === value);
+for (const gas of datos.gases) { const option = document.createElement('option'); option.value = gas.id; option.textContent = `${gas.nombre} (${gas.formula})`; gasInput.append(option); }
 
 function estado() {
   const gas = gasPorEntrada(gasInput.value);
@@ -116,7 +116,7 @@ function drawPlot(gas) {
   const readings = lecturas.filter((item) => item.gasId === gas.id);
   const currentT = Number(tempInput.value);
   const sampled = [];
-  if (modelosVisibles) for (const model of ['ideal', 'real']) for (let i = 0; i <= 160; i++) {
+  for (const model of ['ideal', 'real']) for (let i = 0; i <= 160; i++) {
     const v = Math.max(vMin + (vMax - vMin) * i / 160, gas.b + 0.003);
     sampled.push(presion({ modelo: model, gasId: gas.id, temperaturaK: currentT, volumenL: v }));
   }
@@ -127,10 +127,10 @@ function drawPlot(gas) {
   const x = (v) => left + (v - xMin) / (vMax - xMin) * (W - left - right);
   const y = (p) => H - bottom - Math.max(0, p) / pMax * (H - top - bottom);
   const parts = [`<rect width="${W}" height="${H}" fill="transparent"/>`];
-  for (let p = 0; p <= pMax; p += pStep) parts.push(`<path d="M${left} ${y(p)}H${W-right}" stroke="var(--ipn-linea)" stroke-opacity=".55"/><text x="${left-8}" y="${y(p)+4}" text-anchor="end" fill="var(--ipn-tenue)" font-size="11">${Number(p.toPrecision(3))}</text>`);
-  for (let v = 0; v <= vMax; v += 1) parts.push(`<path d="M${x(v)} ${top}V${H-bottom}" stroke="var(--ipn-linea)" stroke-opacity=".3"/><text x="${x(v)}" y="${H-10}" text-anchor="middle" fill="var(--ipn-tenue)" font-size="11">${v}</text>`);
-  parts.push(`<path d="M${left} ${top}V${H-bottom}H${W-right}" fill="none" stroke="var(--ipn-texto)"/><text x="${(left+W-right)/2}" y="${H-1}" text-anchor="middle" fill="var(--ipn-texto)" font-size="12">Volumen (L)</text><text transform="translate(13 ${(H-bottom+top)/2}) rotate(-90)" text-anchor="middle" fill="var(--ipn-texto)" font-size="12">Presión (bar)</text>`);
-  if (modelosVisibles) {
+  for (let p = 0; p <= pMax; p += pStep) parts.push(`<path d="M${left} ${y(p)}H${W-right}" stroke="var(--ipn-linea)" stroke-opacity=".55"/>${Math.round(p/pStep)%2===0?`<text x="${left-8}" y="${y(p)+4}" text-anchor="end" fill="var(--ipn-tenue)" font-size="11">${Number(p.toPrecision(3))}</text>`:''}`);
+  for (let v = 0; v <= vMax; v += 1) parts.push(`<path d="M${x(v)} ${top}V${H-bottom}" stroke="var(--ipn-linea)" stroke-opacity=".3"/><text x="${x(v)}" y="${H-30}" text-anchor="middle" fill="var(--ipn-tenue)" font-size="11">${v}</text>`);
+  parts.push(`<path d="M${left} ${top}V${H-bottom}H${W-right}" fill="none" stroke="var(--ipn-texto)"/><text x="${(left+W-right)/2}" y="${H-1}" text-anchor="middle" fill="var(--ipn-texto)" font-size="12">Volumen (L)</text><text transform="translate(-10 ${(H-bottom+top)/2}) rotate(-90)" text-anchor="middle" fill="var(--ipn-texto)" font-size="12">Presión (bar)</text>`);
+  {
     const curves = {};
     for (const model of ['ideal', 'real']) {
       curves[model] = [];
@@ -152,8 +152,14 @@ function drawPlot(gas) {
       parts.push(`<path d="${path}" fill="none" stroke="${color}" stroke-width="2.5"/>`);
     }
   }
+  const current = estadoPlotState(gas, currentT);
+  parts.push(`<circle class="gas-current-point" cx="${x(current.volumenL)}" cy="${y(current.ideal)}" r="5" fill="var(--ipn-acento)" stroke="var(--ipn-superficie)" stroke-width="2"/><circle class="gas-current-point" cx="${x(current.volumenL)}" cy="${y(current.real)}" r="5" fill="var(--aulac-canal2)" stroke="var(--ipn-superficie)" stroke-width="2"/>`);
   for (const item of readings) parts.push(`<circle cx="${x(item.volumenL)}" cy="${y(item.ideal)}" r="4" fill="var(--ipn-acento)" stroke="var(--ipn-superficie)" stroke-width="1"/><circle cx="${x(item.volumenL)}" cy="${y(item.real)}" r="4" fill="var(--aulac-canal2)" stroke="var(--ipn-superficie)" stroke-width="1"/>`);
   plot.innerHTML = parts.join('');
+}
+
+function estadoPlotState(gas, temperaturaK) {
+  return { volumenL: Number(volInput.value), ideal: presion({ modelo: 'ideal', gasId: gas.id, temperaturaK, volumenL: Number(volInput.value) }), real: presion({ modelo: 'real', gasId: gas.id, temperaturaK, volumenL: Number(volInput.value) }) };
 }
 
 function makeGaugeMarks() {
@@ -170,7 +176,7 @@ function makeGaugeMarks() {
 }
 
 function updateGaugeLabels(max) {
-  $('marcas').querySelectorAll('.gauge-label').forEach((label) => { const value = Number(label.dataset.step) * max / 10; label.textContent = Number.isInteger(value) ? value : value.toFixed(1); });
+  $('marcas').querySelectorAll('.gauge-label').forEach((label) => { const step = Number(label.dataset.step); const value = step * max / 10; label.textContent = Number.isInteger(value) ? value : value.toFixed(1); label.style.visibility = step > 0 && step < 10 && step % 4 === 0 ? 'visible' : 'hidden'; });
 }
 
 for (const input of [gasInput, tempInput, volInput]) input.addEventListener('input', estado);
@@ -209,6 +215,8 @@ piston.addEventListener('pointermove', (event) => {
 });
 for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) piston.addEventListener(event, () => { dragging = false; });
 makeGaugeMarks(); makeGraduation();
+$('gauge-value').setAttribute('y', '145');
+$('gauge-max').setAttribute('x', '188'); $('gauge-max').setAttribute('y', '180');
 const inicial = estado();
 lecturas.push({ gasId: inicial.gas.id, temperaturaK: inicial.temperaturaK, volumenL: inicial.volumenL, ideal: inicial.ideal, real: inicial.real });
 drawPlot(inicial.gas);

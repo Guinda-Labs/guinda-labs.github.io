@@ -19,7 +19,7 @@ function pintar() {
   const lambdaNm = Number($('lambda').value), metal = metales[$('metal').value];
   const voltage = Number(knob.getAttribute('aria-valuenow')), intensity = Number($('intensidad').value) / 100;
   const cut = v0(), amps = corriente({ lambdaNm, phiEv: metal.phiEv, intensidad: intensity, voltaje: voltage, modelo });
-  $('phi').innerHTML = `φ ≈ ${metal.phiEv.toFixed(2)} eV · ${metal.estado}. Fuente orientativa: <a href="https://www.hyperphysics.phy-astr.gsu.edu/hbase/Tables/photoelec.html" target="_blank" rel="noreferrer">HyperPhysics, Work Functions for Photoelectric Effect</a>; confirmar superficie real.`;
+  $('phi').textContent = `φ = ${metal.phiEv.toFixed(2)} eV`;
   $('metal-dibujo').textContent = metal.nombre;
   $('filtro-dibujo').textContent = `${lambdaNm} nm`;
   $('v0').textContent = `${Math.max(0, cut).toFixed(3)} V`;
@@ -28,7 +28,7 @@ function pintar() {
   $('v-knob').textContent = `${voltage.toFixed(2)} V`;
   $('intensidad-valor').textContent = `${Math.round(intensity * 100)} %`;
   knob.setAttribute('aria-valuenow', voltage.toFixed(2));
-  $('perilla').setAttribute('transform', `rotate(${Math.min(135, voltage / 3 * 270) - 135} 485 90)`);
+  $('perilla').setAttribute('transform', `rotate(${Math.min(135, voltage / 3 * 270) - 135} 650 350)`);
 
   const wavelengthColor = ({365:'#8b78b8',405:'#7865c4',436:'#4169d8',546:'#279b55',578:'#d5a500'})[lambdaNm];
   for (const id of ['haz-entrada', 'haz-salida']) {
@@ -49,7 +49,7 @@ function pintar() {
 }
 
 function drawPlot() {
-  const svg = $('plot'), W = 520, H = 280, l = 58, r = 12, top = 16, b = 42;
+  const svg = $('plot'), W = 520, H = 280, l = 58, r = 12, top = 16, b = 54;
   const points = lecturas, xmin = 5e14, xmax = 9e14;
   const ys = points.map((p) => p.v0), ymin = Math.min(0, ...ys), ymax = Math.max(1, ...ys) * 1.12;
   const x = (v) => l + (v - xmin) / (xmax - xmin) * (W - l - r);
@@ -62,12 +62,17 @@ function drawPlot() {
   }
   for (let i = 0; i <= 4; i++) {
     const xx = l + i * (W - l - r) / 4;
-    parts.push(`<path d="M${xx} ${top}V${H-b}" stroke="var(--ipn-linea)" stroke-opacity=".35"/><text x="${xx}" y="${H-19}" text-anchor="middle" fill="var(--ipn-tenue)">${5+i}</text>`);
+    parts.push(`<path d="M${xx} ${top}V${H-b}" stroke="var(--ipn-linea)" stroke-opacity=".35"/><text x="${xx}" y="${H-b+18}" text-anchor="middle" fill="var(--ipn-tenue)">${5+i}</text>`);
   }
-  parts.push(`<path d="M${l} ${top}V${H-b}H${W-r}" fill="none" stroke="var(--ipn-texto)"/><text x="${(l+W-r)/2}" y="${H-3}" text-anchor="middle" fill="var(--ipn-texto)">f (10¹⁴ Hz)</text><text transform="translate(14 ${(H-b+top)/2}) rotate(-90)" text-anchor="middle" fill="var(--ipn-texto)">eV₀ (eV)</text>`);
+  parts.push(`<path d="M${l} ${top}V${H-b}H${W-r}" fill="none" stroke="var(--ipn-texto)"/><text x="${(l+W-r)/2}" y="${H-6}" text-anchor="middle" fill="var(--ipn-texto)">f (10¹⁴ Hz)</text><text transform="translate(14 ${(H-b+top)/2}) rotate(-90)" text-anchor="middle" fill="var(--ipn-texto)">eV₀ (eV)</text>`);
   if (points.length > 1) {
     const fit = ajuste(points), y1 = (fit.h*xmin-fit.phi*e)/e, y2 = (fit.h*xmax-fit.phi*e)/e;
     parts.push(`<path d="M${x(xmin)} ${y(y1)}L${x(xmax)} ${y(y2)}" stroke="var(--aulac-canal2)" stroke-width="2.5"/>`);
+  }
+  const mercury = [365, 405, 436, 546, 578].map((lambdaNm) => ({ lambdaNm, frequency: frecuencia(lambdaNm) }));
+  for (const line of mercury) {
+    const xx = x(line.frequency);
+    parts.push(`<path class="hg-mark" data-lambda="${line.lambdaNm}" d="M${xx} ${H-b-8}v8" stroke="var(--ipn-acento-fuerte)" stroke-opacity=".48" stroke-width="2"><title>${line.lambdaNm} nm · Hg</title></path>`);
   }
   for (const p of points) parts.push(`<circle cx="${x(p.frecuencia)}" cy="${y(p.v0)}" r="5" fill="var(--ipn-acento)"/>`);
   svg.innerHTML = parts.join('');
@@ -90,8 +95,10 @@ function setVoltage(value) {
 }
 let dragging = false;
 function pointerVoltage(event) {
-  const rect = $('montaje').getBoundingClientRect(), sx = 600 / rect.width, sy = 390 / rect.height;
-  const dx = (event.clientX - rect.left) * sx - 485, dy = (event.clientY - rect.top) * sy - 90;
+  const svg = $('montaje'), point = svg.createSVGPoint();
+  point.x = event.clientX; point.y = event.clientY;
+  const position = point.matrixTransform(svg.getScreenCTM().inverse());
+  const dx = position.x - 650, dy = position.y - 350;
   const angle = Math.max(-135, Math.min(135, Math.atan2(dx, -dy) * 180 / Math.PI));
   setVoltage((angle + 135) / 270 * 3);
 }

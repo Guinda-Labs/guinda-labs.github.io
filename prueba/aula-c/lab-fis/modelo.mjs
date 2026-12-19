@@ -3,9 +3,9 @@ export const c = 299792458;
 export const e = 1.602176634e-19;
 export const longitudesNm = [365, 405, 436, 546, 578];
 export const metales = {
-  potasio: { nombre: 'Potasio', phiEv: 2.30, estado: 'por verificar' },
-  sodio: { nombre: 'Sodio', phiEv: 2.28, estado: 'por verificar' },
-  cesio: { nombre: 'Cesio', phiEv: 2.10, estado: 'por verificar' }
+  potasio: { nombre: 'Potasio', phiEv: 2.30 },
+  sodio: { nombre: 'Sodio', phiEv: 2.75 },
+  cesio: { nombre: 'Cesio', phiEv: 2.14 }
 };
 export function frecuencia(lambdaNm) { return c / (lambdaNm * 1e-9); }
 export function corte(lambdaNm, phiEv) { return h * frecuencia(lambdaNm) / e - phiEv; }

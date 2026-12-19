@@ -53,12 +53,13 @@ function draw() {
   const posteriores=readings.filter(q=>q.t>0);
   const ajuste=posteriores.length>=2?(()=>{const mt=posteriores.reduce((a,q)=>a+q.t,0)/posteriores.length,mT=posteriores.reduce((a,q)=>a+q.T,0)/posteriores.length,s=posteriores.reduce((a,q)=>a+(q.t-mt)*(q.T-mT),0)/posteriores.reduce((a,q)=>a+(q.t-mt)**2,0);return{cero:mT-s*mt,pendiente:s};})():null;
   const extrap=ajuste?.cero??null;
-  const svg=$('cal-plot'), W=520,H=280,l=50,r=12,top=18,b=40,valores=[...readings.map(q=>q.T),...(extrap===null?[]:[extrap,initial])],maxT=Math.max(30,...valores)+1,minT=Math.min(15,...valores)-1,maxX=Math.max(10,...readings.map(x=>x.t));
-  const x=t=>l+t/maxX*(W-l-r), y=v=>H-b-(v-minT)/(maxT-minT)*(H-top-b);
+  const svg=$('cal-plot'), W=520,H=280,l=50,r=12,top=18,b=40,modelo=Array.from({length:71},(_,i)=>{const t=i-10;return{t,T:t<0?final+(initial-final)*Math.exp(-(t+10)/1.5):mixed?temp(t):initial}}),valores=[...modelo.map(q=>q.T),...readings.map(q=>q.T),...(extrap===null?[]:[extrap,initial])],maxT=Math.max(30,...valores)+1,minT=Math.min(15,...valores)-1,maxX=Math.max(60,...readings.map(x=>x.t)),minX=-10;
+  const x=t=>l+(t-minX)/(maxX-minX)*(W-l-r), y=v=>H-b-(v-minT)/(maxT-minT)*(H-top-b);
   let p=[`<path d="M${l} ${top}V${H-b}H${W-r}" fill="none" stroke="var(--ipn-texto)"/>`];
   for(let i=0;i<=4;i++){const v=minT+(maxT-minT)*i/4;p.push(`<path d="M${l} ${y(v)}H${W-r}" stroke="var(--ipn-linea)"/><text x="${l-5}" y="${y(v)+4}" text-anchor="end" fill="var(--ipn-tenue)" font-size="10">${v.toFixed(0)}</text>`)}
   p.push(`<text x="${W/2}" y="${H-5}" text-anchor="middle" fill="var(--ipn-texto)" font-size="11">Tiempo (s)</text><text transform="translate(12 ${H/2}) rotate(-90)" text-anchor="middle" fill="var(--ipn-texto)" font-size="11">Temperatura (°C)</text>`);
-  if(readings.length) p.push(`<path d="${readings.map((q,i)=>`${i?'L':'M'}${x(q.t)} ${y(q.T)}`).join(' ')}" fill="none" stroke="var(--ipn-acento)" stroke-width="2"/>`,...readings.map(q=>`<circle cx="${x(q.t)}" cy="${y(q.T)}" r="4" fill="var(--ipn-acento)"/>`));
+  p.push(`<path class="cal-model-curve" d="${modelo.map((q,i)=>`${i?'L':'M'}${x(q.t)} ${y(q.T)}`).join(' ')}" fill="none" stroke="var(--aulac-canal2)" stroke-width="2.5"/>`);
+  if(readings.length) p.push(...readings.map(q=>`<circle class="cal-student-reading" cx="${x(q.t)}" cy="${y(q.T)}" r="4.5" fill="var(--ipn-acento)" stroke="var(--ipn-superficie)" stroke-width="1.5"/>`));
   if(ajuste) p.push(`<path d="M${x(0)} ${y(extrap)}L${x(maxX)} ${y(extrap+ajuste.pendiente*maxX)}" fill="none" stroke="var(--aulac-canal2)" stroke-width="2" stroke-dasharray="6 4"/><path d="M${x(0)+8} ${y(initial)}h8M${x(0)+16} ${y(initial)}V${y(extrap)}M${x(0)+8} ${y(extrap)}h8" fill="none" stroke="var(--ipn-acento-fuerte)" stroke-width="2"/><text x="${x(0)+20}" y="${(y(initial)+y(extrap))/2}" fill="var(--ipn-acento-fuerte)" font-size="11">ΔT ${(extrap-initial).toFixed(1)} °C</text><text x="${x(0)+4}" y="${y(extrap)-6}" fill="var(--aulac-canal2)" font-size="10">T mezcla ${extrap.toFixed(1)} °C</text>`);
   svg.innerHTML=p.join('');
   const mezclaObservada = Math.round((extrap ?? final) * 2) / 2;
