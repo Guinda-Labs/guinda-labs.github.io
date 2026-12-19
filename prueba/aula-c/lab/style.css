@@ -401,6 +401,7 @@ body>header.lab-barra{z-index:80;overflow:visible}
 .menu-estado[data-nivel=ok] i{background:var(--aulac-exito)}
 .menu-estado[data-nivel=espera] i{background:#d8a13a}
 .menu-estado[data-nivel=error] i{background:var(--aulac-error)}
+.pieza-culpable{filter:drop-shadow(0 0 4px var(--aulac-error))}
 .dialogo-nuevo .nuevo-lista{display:grid;gap:8px;min-width:240px}
 /* Lienzo en blanco: una sola línea discreta. */
 .lienzo-vacio{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);margin:0;color:var(--aulac-tenue);font-size:var(--aulac-t1);pointer-events:none;z-index:2}

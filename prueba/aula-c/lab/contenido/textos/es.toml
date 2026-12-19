@@ -1,5 +1,9 @@
 # Entrega 1. Cada fila: acción, texto y atajo visible. Sin submenús.
 [lab]
+lab.diagnostico.sin-tierra = "Falta la tierra: conecta el símbolo de tierra a un nodo del circuito."
+lab.diagnostico.fuente-en-corto = "{pieza} está en corto: sus dos terminales están en el mismo nodo."
+lab.diagnostico.nodo-flotante = "El nodo de {pieza} está suelto: conéctalo o borra el cable."
+lab.diagnostico.lazo-fuentes-distintas = "{pieza} están en paralelo con valores distintos."
 Archivo = [["nuevo", "Nuevo", "Alt+N"], ["abrir", "Abrir…", "Ctrl+O"], ["ejemplo", "Abrir ejemplo…", ""], ["practica", "Abrir práctica…", ""], ["save", "Guardar", "Ctrl+S"], ["netlist", "Exportar netlist SPICE…", ""], ["octave", "Llevar a Octave", ""]]
 Editar = [["undo", "Deshacer", "Ctrl+Z"], ["redo", "Rehacer", "Ctrl+Y"], ["edit", "Propiedades…", "Enter"], ["delete", "Borrar", "Supr"], ["rotate", "Girar", "R"], ["mover", "Seleccionar y mover", "M"], ["izquierda", "Girar a la izquierda", "Mayús+R"], ["copiar", "Copiar", "Ctrl+C"], ["pegar", "Pegar", "Ctrl+V"], ["duplicar", "Duplicar", "Ctrl+D"], ["todo", "Seleccionar todo", "Ctrl+A"]]
 Insertar = [["componentes", "Componente…", "A"], ["cable", "Cable", "W"], ["sonda", "Sonda", "S"], ["tabla830", "Protoboard 830", ""], ["tabla400", "Protoboard 400", ""], ["referencia", "Referencia 0…", ""]]

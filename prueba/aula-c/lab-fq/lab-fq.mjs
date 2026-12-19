@@ -1,5 +1,6 @@
 import { datos, presion } from './modelo.mjs';
 import './equilibrio-ui.mjs';
+import './espectrofotometria-ui.mjs';
 
 const $ = (id) => document.getElementById(id);
 const gasInput = $('gas'), tempInput = $('temperatura'), volInput = $('volumen');
@@ -179,6 +180,7 @@ document.querySelectorAll('[data-model]').forEach((button) => button.addEventLis
 }));
 $('tomar').addEventListener('click', () => {
   if ($('instrumento-selector').value === 'calorimetria') { document.dispatchEvent(new Event('fq-tomar-calorimetria')); return; }
+  if ($('instrumento-selector').value === 'espectrofotometria') { document.dispatchEvent(new Event('fq-tomar-espectro')); return; }
   if ($('instrumento-selector').value === 'equilibrio') { document.dispatchEvent(new Event('fq-tomar-equilibrio')); return; }
   const current = estado(); if (!current) return;
   lecturas.push({ gasId: current.gas.id, temperaturaK: current.temperaturaK, volumenL: current.volumenL, ideal: current.ideal, real: current.real });
