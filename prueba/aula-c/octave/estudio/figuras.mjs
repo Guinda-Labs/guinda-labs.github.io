@@ -36,8 +36,8 @@ export function analizarEje(source) {
       else if(campo[2]==='label') lado.rotulo=c[0] || '';
       else lado.rejilla=c[0]==='on';
     } else if(tipo==='square') eje.cuadrado=true;
-    else if(tipo==='line') eje.objetos.push({tipo,x:lista(c[0]),y:lista(c[1]),color:lista(c[2]),grosor:Number(c[3]),estilo:c[4],marca:c[5]});
-    else if(tipo==='patch') eje.objetos.push({tipo,x:lista(c[0]),y:lista(c[1]),relleno:lista(c[2]),borde:lista(c[3])});
+    else if(tipo==='line') eje.objetos.push({tipo,x:lista(c[0]),y:lista(c[1]),color:lista(c[2]),grosor:Number(c[3]),estilo:c[4],marca:c[5],colorAutomatico:c[6]==='auto'});
+    else if(tipo==='patch') eje.objetos.push({tipo,x:lista(c[0]),y:lista(c[1]),relleno:lista(c[2]),borde:lista(c[3]),rellenoAutomatico:c[4]==='auto'});
     else if(tipo==='text') eje.objetos.push({tipo,pos:lista(c[0]),color:lista(c[1]),texto:c[2] || ''});
   }
   for(const lado of [eje.x,eje.y]) if(lado.lim?.length!==2 || !lado.lim.every(Number.isFinite)) throw Error('FIGURES_PLOT');
@@ -52,7 +52,7 @@ export const texPlano=texto=>texto.replace(/\^\\circ\b|\^\{\\circ\}/g,'°').repl
 export const rotuloSVG=texto=>escapar(texPlano(texto)).replace(/([_^])(?:\{([^}]*)\}|([^\s{}]))/g,
   (_,signo,grupo,uno)=>`<tspan baseline-shift="${signo==='_' ? 'sub' : 'super'}" font-size="75%">${grupo ?? uno}</tspan>`);
 // El negro por omisión sigue al color del texto para leerse en ambos temas.
-const tinta=rgb=>rgb.length!==3 ? 'none' : rgb.every(v=>v===0) ? 'currentColor' : `rgb(${rgb.map(v=>Math.round(255*v)).join(',')})`;
+const tinta=(rgb,automatico=false)=>automatico || (rgb.length===3 && rgb.every(v=>v===0)) ? 'currentColor' : rgb.length!==3 ? 'none' : `rgb(${rgb.map(v=>Math.round(255*v)).join(',')})`;
 let recortes=0;
 export function dibujarEje(eje,titulo='') {
   const H=240,L=62,R=14,T=12,B=44,W=eje.cuadrado ? L+R+H-T-B : 480,id=`aulac-recorte-${++recortes}`;
@@ -85,9 +85,9 @@ export function dibujarEje(eje,titulo='') {
   for(const o of eje.objetos) {
     if(o.tipo==='patch') {
       const borde=tinta(o.borde);
-      partes.push(`<path d="M${o.x.map((v,i)=>`${px(v)} ${py(o.y[i])}`).join('L')}Z" fill="${tinta(o.relleno)}" stroke="${borde}"/>`);
+      partes.push(`<path d="M${o.x.map((v,i)=>`${px(v)} ${py(o.y[i])}`).join('L')}Z" fill="${tinta(o.relleno,o.rellenoAutomatico)}" stroke="${borde}"/>`);
     } else if(o.tipo==='line') {
-      const color=tinta(o.color); let d='', abierto=false;
+      const color=tinta(o.color,o.colorAutomatico); let d='', abierto=false;
       for(let i=0;i<o.x.length;i++) {
         const x=X(o.x[i]), y=Y(o.y[i]);
         if(!Number.isFinite(x) || !Number.isFinite(y)) {abierto=false;continue;}

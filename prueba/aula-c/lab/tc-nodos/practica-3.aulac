@@ -1,0 +1,128 @@
+---
+aulac: 1
+plantilla: reporte-practica
+portada:
+  plantilla: duenio
+  numero: 3
+  subtitulo: Aplicación del método de nodos
+  grupo: Grupo 2XX0
+  curso: Teoría de los Circuitos
+  alumno: Nombre del alumno
+  profesora: Nombre de la profesora
+  carrera: Ingeniería Biónica
+  unidad: Unidad Profesional Interdisciplinaria en Ingeniería y Tecnologías Avanzadas
+  fecha: Fecha de entrega
+pie: "Práctica: Método de nodos con BJT"
+---
+# Práctica 3: Aplicación del método de nodos
+Teoría de los Circuitos · Ingeniería Biónica · Transistor BJT polarizado por divisor de voltaje
+
+## 1. Objetivos
+General. Aplicar el método de voltajes de nodo, con supernodos y fuentes dependientes, para analizar un transistor BJT polarizado por divisor de voltaje, y comprobar experimentalmente los resultados con el multímetro.
+
+Específicos:
+1. Plantear y resolver las ecuaciones de nodo del circuito de la figura 1, formando el supernodo base–emisor e incluyendo la fuente dependiente $I_C=\beta I_B$.
+2. Medir los voltajes de nodo y las corrientes de rama, y comprobar la Ley de Corrientes de Kirchhoff en cada nodo y en el supernodo.
+3. Determinar la β real del transistor, repetir el análisis con ella y explicar las diferencias entre lo calculado, lo simulado y lo medido.
+
+## 2. Marco teórico
+El análisis nodal toma como incógnitas los potenciales respecto a tierra y aplica LCK. Una fuente ideal de voltaje entre dos nodos no de referencia agrupa ambos en un supernodo: se escribe una LCK para su frontera y una ecuación de restricción para la fuente.
+
+Para el modelo de CD de región activa usado en esta guía, la unión base–emisor se aproxima como $V_{BE}=0.7\,\mathrm{V}$ y el colector como una fuente dependiente $I_C=\beta I_B$. La corriente de emisor es $I_E=I_B+I_C=(\beta+1)I_B$. La región activa exige unión base–emisor en directa y base–colector en inversa; en el modelo de silicio esto se verifica con $V_B>V_E$ y $V_C>V_B$.
+
+## 3. Material y equipo
+R1=187 Ω, R2=4.5 kΩ, RC=470 Ω (2 W), RE=10 Ω, fuente de 30 V, transistor NPN 2N2222A, multímetro, protoboard y cables. La guía advierte disipación cercana a 1 W en RC y 0.37 W en el transistor; una resistencia RC de ½ W no es adecuada.
+
+## 4. Circuito de trabajo
+La topología de la guía es un divisor R2–R1 en base, RC entre VCC y colector, RE entre emisor y tierra; el transistor NPN conecta C, B y E.
+
+![Figura 1](../practicas/tc-nodos/esquema.svg "Circuito de polarización por divisor de voltaje; P1–P8 identifican los puntos de prueba de la guía.")
+
+La guía nombra los nodos VC, VB y VE. P1 mide VC; P2, IC desde VCC al colector; P3, VE; P4, VB; P5, IB hacia la base; P6, IR2 desde VCC a base; P7, IR1 de base a tierra; P8, IE de emisor a tierra. El laboratorio visual y las tablas simuladas usan el modelo local 2N2222 con BF=200; el cálculo manual mantiene β=200 como indica la guía.
+
+## 5. Desarrollo: sistema nodal
+Tierra es la referencia. La fuente VCC conecta a la parte superior de R2 y RC. Se agrupan B y E en el supernodo por la restricción $V_B-V_E=V_{BE}$. Las corrientes que entran a la base y al colector son positivas según las flechas de la guía.
+
+LCK del supernodo B–E:
+$$\frac{V_{CC}-V_B}{R_2}+I_C-\frac{V_B}{R_1}-\frac{V_E}{R_E}=0$$
+
+Nodo de colector:
+$$\frac{V_{CC}-V_C}{R_C}=I_C$$
+
+Control y restricción:
+$$I_B=\frac{V_{CC}-V_B}{R_2}-\frac{V_B}{R_1},\quad I_C=\beta I_B,\quad V_E=V_B-V_{BE},\quad I_E=\frac{V_E}{R_E}=(\beta+1)I_B$$
+
+Sustituyendo $V_E=V_B-V_{BE}$ y $I_C=\beta I_B$ en la LCK, y agrupando términos:
+$$\left(\frac1{R_E}+(\beta+1)\left(\frac1{R_1}+\frac1{R_2}\right)\right)V_B=\frac{V_{BE}}{R_E}+\frac{(\beta+1)V_{CC}}{R_2}$$
+
+Con los valores nominales se obtiene, en orden: $V_B={{VB:calc:V:4}}$; $V_E={{VE:calc:V:4}}$; $V_C={{VC:calc:V:4}}$; $I_B={{IB:calc:mA:5}}$; $I_C={{IC:calc:mA:4}}$; $I_E={{IE:calc:mA:4}}$; $I_{R2}={{IR2:calc:mA:4}}$; $I_{R1}={{IR1:calc:mA:4}}$; $V_{CE}={{VCE:calc:V:4}}$.
+
+La verificación de Thévenin del divisor da $V_{TH}=V_{CC}R_1/(R_1+R_2)$ y $R_{TH}=R_1\parallel R_2$. Así, $I_B=(V_{TH}-V_{BE})/[R_{TH}+(\beta+1)R_E]$, que debe coincidir con el despeje nodal.
+
+La celda de cálculo Octave deriva las magnitudes de las ecuaciones anteriores. El laboratorio y la columna simulada usan el modelo local BF=200 con ngspice WASM para cotejar con la guía.
+```octave nombre=calc produce="VB VE VC VBE VCE IR2 IR1 IB IC IE" pliega ejecuta
+VCC=30; R1=187; R2=4500; RC=470; RE=10; beta=200; VBE=0.7;
+a=1/R1+1/R2+(beta+1)*RE/(R1*R2);
+b=VCC/R2+(beta+1)*RE*VBE/(R1*R2);
+VB=b/a; VE=VB-VBE; IB=(VCC-VB)/R2-VB/R1; IC=beta*IB;
+IE=(beta+1)*IB; VC=VCC-RC*IC; VCE=VC-VE;
+IR2=(VCC-VB)/R2; IR1=VB/R1;
+```
+
+## 6. Resultados calculados, simulados y medidos
+| Magnitud | Calculado | Simulado | Medido |
+|---|---:|---:|---:|
+| VB (V) | {{VB:calc:V:4}} | 1.1562 | ? |
+| VE (V) | {{VE:calc:V:4}} | 0.4560 | ? |
+| VC (V) | {{VC:calc:V:4}} | 8.6768 | ? |
+| VBE (V) | {{VBE:calc:V:4}} | 0.7002 | ? |
+| VCE (V) | {{VCE:calc:V:4}} | 8.2208 | ? |
+| IR2 (mA) | {{IR2:calc:mA:4}} | 6.40973 | ? |
+| IR1 (mA) | {{IR1:calc:mA:4}} | 6.18290 | ? |
+| IB (mA) | {{IB:calc:mA:5}} | 0.2268 | ? |
+| IC (mA) | {{IC:calc:mA:4}} | 45.37 | ? |
+| IE (mA) | {{IE:calc:mA:4}} | 45.59580 | ? |
+: Tabla 1. Punto de operación nominal. Los campos medidos se llenan durante la sesión.
+
+La columna simulada corresponde al modelo local `.model AULAC_2N2222 NPN(IS=8e-14 BF=200 VAF=100000)` de `modelo-2n2222a.lib`, sustituido en la definición de catálogo del encapsulado. El pinout utilizado es E-B-C y `instanciaSpice` lo ordena como C-B-E para ngspice. Para el modelo BF=100 original del catálogo se obtuvieron VB=1.13468 V, VE=0.38763 V, VC=11.94423 V, VBE=0.74705 V, VCE=11.55660 V, IB=0.346690 mA, IC=38.41653 mA e IE=38.76322 mA. Este segundo juego muestra el efecto de no usar el mismo BF que la guía.
+
+Comprobaciones para las lecturas: $I_{R2}-I_{R1}-I_B=0$; $I_B+I_C-I_E=0$; $I_{R2}+I_C-I_{R1}-I_E=0$; $V_B-V_E=V_{BE}$; $V_E/R_E=I_E$.
+
+## 7. Potencias con convención pasiva
+Para cada elemento se toma positiva la corriente que entra por su terminal de referencia positiva. Entonces $P_{R1}=V_BI_{R1}$, $P_{R2}=(V_{CC}-V_B)I_{R2}$, $P_{RC}=(V_{CC}-V_C)I_C$, $P_{RE}=V_EI_E$, $P_{Q1}=V_{CE}I_C+V_{BE}I_B$ y la fuente entrega $P_{VCC}=-V_{CC}(I_{R2}+I_C)$. El balance ideal es suma de potencias igual a cero, dentro del redondeo.
+
+## 8. Preguntas de investigación
+1. ¿Qué es un supernodo, cuándo se forma y qué ecuaciones se plantean? ¿Por qué la unión base–emisor forma uno en este modelo?
+::: respuesta :::
+Se forma al quedar una fuente ideal de voltaje entre dos nodos no de referencia. Se plantea la LCK de su frontera y la diferencia de potencial impuesta por la fuente. La aproximación $V_{BE}=0.7$ V se modela como esa fuente entre B y E.
+:::
+2. ¿Cómo se incluye una fuente dependiente en nodos?
+::: respuesta :::
+Se incluye su corriente o voltaje con el sentido de referencia en la LCK y se agrega la ecuación de control. Aquí $I_C=\beta I_B$ y $I_B=(V_{CC}-V_B)/R_2-V_B/R_1$.
+:::
+3. Compare nodos y mallas para este circuito. ¿Qué complicación introduce β·IB en mallas?
+::: respuesta :::
+Con nodos se obtienen tres ecuaciones independientes: supernodo B–E, colector y control $I_C=\beta I_B$, además de la restricción que elimina una incógnita al sustituir. Sin agrupar B y E se escribe LCK en cada nodo no de referencia y la relación VBE. En mallas, la fuente dependiente puede quedar entre ramas de mallas y obliga a formar supermalla y añadir una ecuación de control; el número final depende del grafo del circuito.
+:::
+4. ¿Qué condiciones verifican región activa?
+::: respuesta :::
+La unión base–emisor debe estar en directa y base–colector en inversa. Para NPN de silicio, el modelo de voltajes debe mostrar $V_B>V_E$ y $V_C>V_B$; también se comprueba que $V_{CE}$ supere la caída de saturación.
+:::
+5. ¿Qué es la aproximación de divisor de voltaje y cuándo es válida? Dé una aplicación biomédica.
+::: respuesta :::
+Se desprecia la carga de base y se estima $V_B\approx V_{TH}$ cuando $R_{TH}$ es mucho menor que $(\beta+1)R_E$ (equivalentemente, la corriente del divisor es mucho mayor que $I_B$). Un BJT polarizado puede actuar como excitador de corriente de un LED de oxímetro, aunque el diseño real debe verificar corriente, disipación, seguridad y especificaciones del sensor. La guía cita Webster (2010) para instrumentación médica.
+:::
+
+## 9. Conclusiones provisionales
+::: respuesta alto=3in :::
+El análisis nodal y el modelo local SPICE BF=200 concuerdan dentro de 0.13 % en las magnitudes de la tabla. El modelo del catálogo BF=100 reduce IC a 38.4165 mA y desplaza VC a 11.9442 V; por eso no representa el parámetro β de la guía. Las mediciones físicas y el cálculo con la β real del transistor quedan para la sesión de laboratorio.
+:::
+
+## Referencias
+Alexander, C. K. y Sadiku, M. N. O. (2013). *Fundamentos de circuitos eléctricos* (5.ª ed.), cap. 3. McGraw-Hill.
+
+Boylestad, R. L. y Nashelsky, L. (2009). *Electrónica: teoría de circuitos y dispositivos electrónicos* (10.ª ed.), cap. 4. Pearson.
+
+Webster, J. G. (ed.) (2010). *Medical instrumentation: Application and design* (4.ª ed.). Wiley.
+
+Guía del curso: *Práctica 3: Aplicación del método de nodos*, formato alumno, pp. 1–9, Google Classroom, Teoría de los Circuitos.

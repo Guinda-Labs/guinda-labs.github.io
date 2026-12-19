@@ -6,6 +6,7 @@ export const INSTRUMENTOS=[
  {id:'multimetro',nombre:'Multímetro',selectores:['.aux-panel','.aux-panel details:nth-of-type(1)']},
  {id:'bode',nombre:'Bode',selectores:['.aux-panel','.aux-panel details:nth-of-type(2)']},
  {id:'barrido',nombre:'Barrido',selectores:['#parameterSweep']}
+ ,{id:'fasores',nombre:'Fasores',selectores:['.fasores-panel']}
 ];
 export function mostrarPuntas({hayMultimetro=false,panelAbierto=false,positiva='',negativa=''}){return (hayMultimetro||panelAbierto)&&Boolean(positiva)&&Boolean(negativa);}
 export function selectorUno(lista=INSTRUMENTOS,alCambiar=()=>{}){

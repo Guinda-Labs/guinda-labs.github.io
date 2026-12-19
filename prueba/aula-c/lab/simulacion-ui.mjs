@@ -6,7 +6,7 @@ import {alimentar,autoescala,canal} from './instrumentos.mjs';
 // Sondas ideales: observan el resultado sin insertar impedancias en el circuito.
 export function lecturasSondas(c,dc){
  const model=compilar(c);
- return (c.probes||[]).map(p=>({...p,unit:p.kind==='current'?'A':'V',value:!dc?null:p.kind==='current'?dc.currents[p.component][0]:dc.voltages[model.node(p.plus)][0]-dc.voltages[model.node(p.minus)][0]}));
+   return (c.probes||[]).map(p=>({...p,unit:p.kind==='current'?'A':'V',value:!dc?null:p.kind==='current'?(p.reverse?-1:1)*dc.currents[p.component][0]:dc.voltages[model.node(p.plus)][0]-dc.voltages[model.node(p.minus)][0]}));
 }
 
 // La excitación lenta es la señal de interés, aunque el modo común sea mayor.
@@ -53,6 +53,7 @@ export function numeroControl(name,value){
 export function configurarAnalisis(controls,analysis,option){
  controls.dt.value=String(analysis.dt);asignarDivision(controls.tdiv,analysis.stop/10,option);
  controls.fstart.value=String(analysis.start);controls.fstop.value=String(analysis.end);
+ if(controls.retardo)controls.retardo.value=String(analysis.delay??0);
 }
 // Ruta del botón: documento → validación → compilación → motor inyectado.
 export async function simularDocumento(c,settings,{engine='ngspice',request=fetch,componentesPreparados}={}){
@@ -62,20 +63,26 @@ export async function simularDocumento(c,settings,{engine='ngspice',request=fetc
  }
  validar(c);const warnings=avisos(c);if(warnings.length)throw Error(warnings.join('; '));
  if(!c.components.length)throw Error('Agregue componentes');
+ if(engine==='mna'&&c.components.some(p=>p.type==='O')){console.info('[AULA-C motor]',{motivo:'op-amp ideal requiere una fuente E',siguiente:'ngspice'});engine='ngspice';}
  if(engine==='mna'&&c.components.some(p=>p.definition))throw Error('Los componentes SPICE requieren seleccionar ngspice.');
  let components=componentesPreparados??compilar(c).components,supply=null;
  if(settings.psuEnabled){
   if(components.some(p=>p.definition))throw Error('Para componentes SPICE use una fuente V en el circuito; desconecte el límite de banco MNA.');
   supply=alimentar(components,settings.psuSource,numeroControl('Fuente V',settings.psuVoltage),numeroControl('Límite A',settings.psuLimit),MNA);components=supply.components;
  }
- const dt=numeroControl('Paso (s)',settings.dt),stop=10*numeroControl('s/div',settings.tdiv),ac={start:numeroControl('Desde Hz',settings.fstart),stop:numeroControl('Hasta Hz',settings.fstop)};
+ // Retardo: se simula y se descarta el asentamiento; el osciloscopio dispara después, como en el banco.
+ // Con retardo se adquieren dos pantallas para que, tras el disparo, la pantalla quede llena.
+ const retardo=settings.retardo==null||settings.retardo===''?0:numeroControl('Retardo (s)',settings.retardo);if(retardo<0)throw Error('Retardo (s): debe ser ≥ 0');
+ const dt=numeroControl('Paso (s)',settings.dt),stop=retardo+(retardo>0?20:10)*numeroControl('s/div',settings.tdiv),ac={start:numeroControl('Desde Hz',settings.fstart),stop:numeroControl('Hasta Hz',settings.fstop)};
  let result;
  if(engine==='mna'){const motor=new MNA(components);result={dc:motor.dc(),tran:motor.transitorio({dt,stop}),ac:motor.ac(ac)};}
  else{const response=await request('./simular',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({components,dt,stop,ac})});if(!response.ok)throw Error(await response.text());result=await response.json();}
+ if(retardo>0)result.tran=result.tran.filter(r=>r.t>=retardo-dt/2).map(r=>({...r,t:r.t-retardo}));
  return {result,supply};
 }
 
 export function sondasPractica(c){
+ if(c.classLab&&c.components.some(p=>p.definition)){const model=compilar(c),source=c.components.find(p=>p.type==='V'&&p.wave)||c.components.find(p=>p.type==='V'||p.type==='I'),chip=c.components.find(p=>p.id==='X2')||c.components.find(p=>p.id==='X1')||c.components.find(p=>p.definition),pin=Math.max(0,chip.definition?.package.pins.findIndex(p=>/^OUT1?$/.test(p.name))??0);return {input:model.node(source.id+':0'),output:model.node(chip.id+':'+pin),instrument:'scope',coupling:'DC'};}
  if(!c.b309){const model=compilar(c),pins=c.probes?.find(p=>p.kind==='voltage'),input=pins?model.node(pins.plus):(model.components.find(p=>p.type==='V')?.a??model.components[0]?.a??'0'),output=pins?model.node(pins.plus):(model.components.find(p=>p.type==='C')?.a??model.components.find(p=>p.type==='R')?.b??input),dc=c.analysis?.type==='dc'||(!c.components.some(p=>p.wave||['C','L'].includes(p.type))&&c.analysis?.type!=='ac');return {input,output,instrument:dc?'meter':'scope',coupling:'DC'};}
  const model=compilar(c),[input,output]=c.b309.probes.map(pin=>model.node(pin));
  return {input,output,instrument:c.b309.practice==='i-aislamiento'?'meter':c.b309.practice==='v-sallen-key'?'bode':'scope',coupling:['iii-emisor-comun','iv-fuente-comun','v-instrumentacion'].includes(c.b309.practice)?'AC':'DC'};

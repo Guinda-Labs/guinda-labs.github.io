@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="245" viewBox="0 0 640 245">
+  <rect width="640" height="245" fill="white"/>
+  <g fill="none" stroke="#25232a" stroke-width="2">
+    <path d="M100 80V45H175l8 -9 12 18 12 -18 12 18 12 -18 12 18 8 -9H510V85M100 130V205H510V170M330 45V105M330 121V205"/>
+    <circle cx="100" cy="105" r="25"/>
+    <path d="M330 105H310M310 105H350M310 121H350M510 85l-9 8 18 12 -18 12 18 12 -9 8V145"/>
+    <circle cx="510" cy="157" r="22"/>
+    <path d="M95 95H105M100 90V100M95 115H105M505 148H515M510 143V153M505 167H515"/>
+    <path d="M330 205V218M315 218H345M320 224H340M326 230H334"/>
+  </g>
+  <g fill="#25232a" font-family="Arial,sans-serif" font-size="17">
+    <text x="200" y="24">Rs</text><text x="354" y="117">Cm</text>
+    <text x="534" y="111">Rm</text><text x="540" y="163">Em</text>
+    <text x="45" y="110">Vs</text><text x="342" y="37">Vm</text>
+    <text x="153" y="166">ia ↻</text><text x="394" y="166">ib ↻</text>
+  </g>
+  <g fill="#25232a"><circle cx="330" cy="45" r="3"/><circle cx="330" cy="205" r="3"/></g>
+</svg>

@@ -1,0 +1,285 @@
+<svg viewBox="0 0 400 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diorama low poly de un lago de natrón con una costra blanca en la orilla">
+  <defs>
+    <radialGradient id="sh" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0.16"/>
+      <stop offset="70%" stop-color="#000000" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Sombra elíptica suave bajo el bloque -->
+  <ellipse cx="200" cy="318" rx="150" ry="32" fill="#000000" opacity="0.12"/>
+  <ellipse cx="200" cy="318" rx="115" ry="22" fill="url(#sh)"/>
+
+  <!-- CARA LATERAL IZQUIERDA (iluminada desde arriba-izquierda) -->
+  <!-- Vértices base superior: (50,175) -> (200,255) | fondo: (50,245) -> (200,325) -->
+  <g id="corte-izq" stroke-width="0.6" stroke-linejoin="round">
+    <!-- Estrato 1: Arena (y offset 0..14) -->
+    <polygon points="50,175 100,202 50,189" fill="#E6D3AE" stroke="#E6D3AE"/>
+    <polygon points="100,202 50,189 100,216" fill="#D9C29A" stroke="#D9C29A"/>
+    <polygon points="100,202 150,228 100,216" fill="#E6D3AE" stroke="#E6D3AE"/>
+    <polygon points="150,228 100,216 150,242" fill="#CDB283" stroke="#CDB283"/>
+    <polygon points="150,228 200,255 150,242" fill="#D9C29A" stroke="#D9C29A"/>
+    <polygon points="200,255 150,242 200,269" fill="#CDB283" stroke="#CDB283"/>
+
+    <!-- Estrato 2: Capa blanca de sal / natrón (offset 14..24) -->
+    <polygon points="50,189 100,216 50,199" fill="#FFFFFF" stroke="#FFFFFF"/>
+    <polygon points="100,216 50,199 100,226" fill="#EEF0F0" stroke="#EEF0F0"/>
+    <polygon points="100,216 150,242 100,226" fill="#FFFFFF" stroke="#FFFFFF"/>
+    <polygon points="150,242 100,226 150,252" fill="#DCE0E0" stroke="#DCE0E0"/>
+    <polygon points="150,242 200,269 150,252" fill="#EEF0F0" stroke="#EEF0F0"/>
+    <polygon points="200,269 150,252 200,279" fill="#DCE0E0" stroke="#DCE0E0"/>
+
+    <!-- Estrato 3: Arcilla rojiza/ocre (offset 24..44) -->
+    <polygon points="50,199 100,226 50,219" fill="#B98462" stroke="#B98462"/>
+    <polygon points="100,226 50,219 100,246" fill="#A67252" stroke="#A67252"/>
+    <polygon points="100,226 150,252 100,246" fill="#B98462" stroke="#B98462"/>
+    <polygon points="150,252 100,246 150,272" fill="#966345" stroke="#966345"/>
+    <polygon points="150,252 200,279 150,272" fill="#A67252" stroke="#A67252"/>
+    <polygon points="200,279 150,272 200,299" fill="#966345" stroke="#966345"/>
+
+    <!-- Estrato 4: Roca basal (offset 44..70) -->
+    <polygon points="50,219 100,246 50,245" fill="#7D756D" stroke="#7D756D"/>
+    <polygon points="100,246 50,245 100,272" fill="#6E665F" stroke="#6E665F"/>
+    <polygon points="100,246 150,272 100,272" fill="#7D756D" stroke="#7D756D"/>
+    <polygon points="150,272 100,272 150,298" fill="#5F5852" stroke="#5F5852"/>
+    <polygon points="150,272 200,299 150,298" fill="#6E665F" stroke="#6E665F"/>
+    <polygon points="200,299 150,298 200,325" fill="#5F5852" stroke="#5F5852"/>
+  </g>
+
+  <!-- CARA LATERAL DERECHA (en sombra respecto a luz arriba-izquierda) -->
+  <!-- Vértices base superior: (200,255) -> (350,175) | fondo: (200,325) -> (350,245) -->
+  <g id="corte-der" stroke-width="0.6" stroke-linejoin="round">
+    <!-- Estrato 1: Arena en sombra -->
+    <polygon points="200,255 250,228 200,269" fill="#BDA375" stroke="#BDA375"/>
+    <polygon points="250,228 200,269 250,242" fill="#AE9467" stroke="#AE9467"/>
+    <polygon points="250,228 300,202 250,242" fill="#BDA375" stroke="#BDA375"/>
+    <polygon points="300,202 250,242 300,216" fill="#9E855A" stroke="#9E855A"/>
+    <polygon points="300,202 350,175 300,216" fill="#AE9467" stroke="#AE9467"/>
+    <polygon points="350,175 300,216 350,189" fill="#9E855A" stroke="#9E855A"/>
+
+    <!-- Estrato 2: Capa de sal / natrón en sombra -->
+    <polygon points="200,269 250,242 200,279" fill="#DCE0E0" stroke="#DCE0E0"/>
+    <polygon points="250,242 200,279 250,252" fill="#CBD0D0" stroke="#CBD0D0"/>
+    <polygon points="250,242 300,216 250,252" fill="#DCE0E0" stroke="#DCE0E0"/>
+    <polygon points="300,216 250,252 300,226" fill="#BCC2C2" stroke="#BCC2C2"/>
+    <polygon points="300,216 350,189 300,226" fill="#CBD0D0" stroke="#CBD0D0"/>
+    <polygon points="350,189 300,226 350,199" fill="#BCC2C2" stroke="#BCC2C2"/>
+
+    <!-- Estrato 3: Arcilla en sombra -->
+    <polygon points="200,279 250,252 200,299" fill="#8A5A3E" stroke="#8A5A3E"/>
+    <polygon points="250,252 200,299 250,272" fill="#7A4E35" stroke="#7A4E35"/>
+    <polygon points="250,252 300,226 250,272" fill="#8A5A3E" stroke="#8A5A3E"/>
+    <polygon points="300,226 250,272 300,246" fill="#6B432C" stroke="#6B432C"/>
+    <polygon points="300,226 350,199 300,246" fill="#7A4E35" stroke="#7A4E35"/>
+    <polygon points="350,199 300,246 350,219" fill="#6B432C" stroke="#6B432C"/>
+
+    <!-- Estrato 4: Roca basal en sombra -->
+    <polygon points="200,299 250,272 200,325" fill="#524C46" stroke="#524C46"/>
+    <polygon points="250,272 200,325 250,298" fill="#46413C" stroke="#46413C"/>
+    <polygon points="250,272 300,246 250,298" fill="#524C46" stroke="#524C46"/>
+    <polygon points="300,246 250,298 300,272" fill="#3B3632" stroke="#3B3632"/>
+    <polygon points="300,246 350,219 300,272" fill="#46413C" stroke="#46413C"/>
+    <polygon points="350,219 300,272 350,245" fill="#3B3632" stroke="#3B3632"/>
+  </g>
+
+  <!-- CARA SUPERIOR: Rombo isométrico (200,95) - (350,175) - (200,255) - (50,175) -->
+  <g id="terreno-arena" stroke-width="0.6" stroke-linejoin="round">
+    <!-- Dunas al fondo (cerca del vértice norte 200,95 y noreste) -->
+    <polygon points="200,95 250,122 195,118" fill="#E6D3AE" stroke="#E6D3AE"/>
+    <polygon points="200,95 195,118 150,122" fill="#EFE0C2" stroke="#EFE0C2"/>
+    <polygon points="150,122 195,118 175,104" fill="#F3E6CC" stroke="#F3E6CC"/>
+    <polygon points="195,118 250,122 225,102" fill="#CDB283" stroke="#CDB283"/>
+    <polygon points="200,95 225,102 250,122" fill="#D9C29A" stroke="#D9C29A"/>
+
+    <!-- Segunda cresta de dunas -->
+    <polygon points="150,122 195,118 160,142" fill="#E6D3AE" stroke="#E6D3AE"/>
+    <polygon points="195,118 232,135 160,142" fill="#D9C29A" stroke="#D9C29A"/>
+    <polygon points="195,118 250,122 232,135" fill="#CDB283" stroke="#CDB283"/>
+    <polygon points="250,122 288,128 265,144" fill="#E6D3AE" stroke="#E6D3AE"/>
+    <polygon points="250,122 265,144 232,135" fill="#D9C29A" stroke="#D9C29A"/>
+    <polygon points="288,128 302,149 265,144" fill="#CDB283" stroke="#CDB283"/>
+    <polygon points="250,122 302,149 288,128" fill="#CDB283" stroke="#CDB283"/>
+
+    <!-- Orilla oeste y noroeste (iluminada) -->
+    <polygon points="150,122 160,142 105,146" fill="#EFE0C2" stroke="#EFE0C2"/>
+    <polygon points="105,146 160,142 128,162" fill="#E6D3AE" stroke="#E6D3AE"/>
+    <polygon points="50,175 105,146 112,175" fill="#E6D3AE" stroke="#E6D3AE"/>
+    <polygon points="105,146 128,162 112,175" fill="#D9C29A" stroke="#D9C29A"/>
+    <polygon points="50,175 112,175 100,202" fill="#D9C29A" stroke="#D9C29A"/>
+    <polygon points="112,175 130,194 100,202" fill="#CDB283" stroke="#CDB283"/>
+
+    <!-- Orilla este (hacia 350,175) -->
+    <polygon points="302,149 350,175 296,174" fill="#E6D3AE" stroke="#E6D3AE"/>
+    <polygon points="265,144 302,149 282,162" fill="#D9C29A" stroke="#D9C29A"/>
+    <polygon points="302,149 296,174 282,162" fill="#CDB283" stroke="#CDB283"/>
+    <polygon points="350,175 300,202 296,174" fill="#CDB283" stroke="#CDB283"/>
+    <polygon points="296,174 300,202 270,195" fill="#D9C29A" stroke="#D9C29A"/>
+
+    <!-- Orilla sur y primer plano (hacia 200,255) -->
+    <polygon points="100,202 130,194 150,228" fill="#E6D3AE" stroke="#E6D3AE"/>
+    <polygon points="130,194 168,214 150,228" fill="#D9C29A" stroke="#D9C29A"/>
+    <polygon points="150,228 168,214 200,255" fill="#E6D3AE" stroke="#E6D3AE"/>
+    <polygon points="168,214 212,218 200,255" fill="#D9C29A" stroke="#D9C29A"/>
+    <polygon points="212,218 250,228 200,255" fill="#CDB283" stroke="#CDB283"/>
+    <polygon points="212,218 246,206 250,228" fill="#D9C29A" stroke="#D9C29A"/>
+    <polygon points="246,206 270,195 250,228" fill="#E6D3AE" stroke="#E6D3AE"/>
+    <polygon points="270,195 300,202 250,228" fill="#CDB283" stroke="#CDB283"/>
+  </g>
+
+  <!-- EL LAGO DE NATRÓN (azul verdoso grisáceo #7FA7A6 / #93B9B5 / #6C9493) -->
+  <!-- Polígono de cuenca aprox: (160,142)-(232,135)-(265,144)-(282,162)-(296,174)-(270,195)-(246,206)-(212,218)-(168,214)-(130,194)-(112,175)-(128,162) -->
+  <g id="lago" stroke-width="0.6" stroke-linejoin="round">
+    <!-- Anillo exterior / aguas someras -->
+    <polygon points="160,142 198,148 166,162" fill="#93B9B5" stroke="#93B9B5"/>
+    <polygon points="160,142 232,135 198,148" fill="#7FA7A6" stroke="#7FA7A6"/>
+    <polygon points="232,135 265,144 236,154" fill="#93B9B5" stroke="#93B9B5"/>
+    <polygon points="232,135 236,154 198,148" fill="#93B9B5" stroke="#93B9B5"/>
+    <polygon points="265,144 282,162 256,168" fill="#7FA7A6" stroke="#7FA7A6"/>
+    <polygon points="265,144 256,168 236,154" fill="#7FA7A6" stroke="#7FA7A6"/>
+    <polygon points="282,162 296,174 268,180" fill="#93B9B5" stroke="#93B9B5"/>
+    <polygon points="282,162 268,180 256,168" fill="#6C9493" stroke="#6C9493"/>
+    <polygon points="296,174 270,195 268,180" fill="#7FA7A6" stroke="#7FA7A6"/>
+    <polygon points="270,195 246,206 242,190" fill="#93B9B5" stroke="#93B9B5"/>
+    <polygon points="270,195 242,190 268,180" fill="#6C9493" stroke="#6C9493"/>
+    <polygon points="246,206 212,218 208,198" fill="#7FA7A6" stroke="#7FA7A6"/>
+    <polygon points="246,206 208,198 242,190" fill="#93B9B5" stroke="#93B9B5"/>
+    <polygon points="212,218 168,214 176,196" fill="#93B9B5" stroke="#93B9B5"/>
+    <polygon points="212,218 176,196 208,198" fill="#7FA7A6" stroke="#7FA7A6"/>
+    <polygon points="168,214 130,194 152,184" fill="#7FA7A6" stroke="#7FA7A6"/>
+    <polygon points="168,214 152,184 176,196" fill="#6C9493" stroke="#6C9493"/>
+    <polygon points="130,194 112,175 140,172" fill="#93B9B5" stroke="#93B9B5"/>
+    <polygon points="130,194 140,172 152,184" fill="#7FA7A6" stroke="#7FA7A6"/>
+    <polygon points="112,175 128,162 140,172" fill="#7FA7A6" stroke="#7FA7A6"/>
+    <polygon points="128,162 160,142 166,162" fill="#7FA7A6" stroke="#7FA7A6"/>
+    <polygon points="128,162 166,162 140,172" fill="#93B9B5" stroke="#93B9B5"/>
+
+    <!-- Centro del lago (más profundo) -->
+    <polygon points="166,162 198,148 202,172" fill="#7FA7A6" stroke="#7FA7A6"/>
+    <polygon points="198,148 236,154 202,172" fill="#6C9493" stroke="#6C9493"/>
+    <polygon points="236,154 256,168 230,176" fill="#93B9B5" stroke="#93B9B5"/>
+    <polygon points="236,154 230,176 202,172" fill="#7FA7A6" stroke="#7FA7A6"/>
+    <polygon points="256,168 268,180 242,190" fill="#7FA7A6" stroke="#7FA7A6"/>
+    <polygon points="256,168 242,190 230,176" fill="#6C9493" stroke="#6C9493"/>
+    <polygon points="230,176 242,190 208,198" fill="#7FA7A6" stroke="#7FA7A6"/>
+    <polygon points="230,176 208,198 202,172" fill="#6C9493" stroke="#6C9493"/>
+    <polygon points="202,172 208,198 176,196" fill="#93B9B5" stroke="#93B9B5"/>
+    <polygon points="202,172 176,196 152,184" fill="#6C9493" stroke="#6C9493"/>
+    <polygon points="202,172 152,184 166,162" fill="#7FA7A6" stroke="#7FA7A6"/>
+    <polygon points="166,162 152,184 140,172" fill="#6C9493" stroke="#6C9493"/>
+  </g>
+
+  <!-- COSTRA DE NATRÓN (animable mediante #crustclip) -->
+  <g>
+    <g class="cristales" stroke-width="0.6" stroke-linejoin="round">
+      <!-- Borde Oeste-Noroeste -->
+      <polygon points="110,175 122,164 126,174" fill="#FFFFFF" stroke="#FFFFFF"/>
+      <polygon points="122,164 134,154 136,165" fill="#EEF0F0" stroke="#EEF0F0"/>
+      <polygon points="122,164 136,165 126,174" fill="#DCE0E0" stroke="#DCE0E0"/>
+      <polygon points="134,154 152,143 150,154" fill="#FFFFFF" stroke="#FFFFFF"/>
+      <polygon points="134,154 150,154 136,165" fill="#EEF0F0" stroke="#EEF0F0"/>
+      <polygon points="152,143 172,139 166,149" fill="#FFFFFF" stroke="#FFFFFF"/>
+      <polygon points="152,143 166,149 150,154" fill="#DCE0E0" stroke="#DCE0E0"/>
+
+      <!-- Borde Norte-Noreste -->
+      <polygon points="172,139 198,136 188,146" fill="#EEF0F0" stroke="#EEF0F0"/>
+      <polygon points="172,139 188,146 166,149" fill="#FFFFFF" stroke="#FFFFFF"/>
+      <polygon points="198,136 228,134 216,144" fill="#FFFFFF" stroke="#FFFFFF"/>
+      <polygon points="198,136 216,144 188,146" fill="#DCE0E0" stroke="#DCE0E0"/>
+      <polygon points="228,134 256,141 244,149" fill="#EEF0F0" stroke="#EEF0F0"/>
+      <polygon points="228,134 244,149 216,144" fill="#FFFFFF" stroke="#FFFFFF"/>
+      <polygon points="256,141 278,155 264,159" fill="#FFFFFF" stroke="#FFFFFF"/>
+      <polygon points="256,141 264,159 244,149" fill="#DCE0E0" stroke="#DCE0E0"/>
+
+      <!-- Borde Este -->
+      <polygon points="278,155 297,173 280,174" fill="#EEF0F0" stroke="#EEF0F0"/>
+      <polygon points="278,155 280,174 264,159" fill="#DCE0E0" stroke="#DCE0E0"/>
+      <polygon points="297,173 282,190 274,181" fill="#FFFFFF" stroke="#FFFFFF"/>
+      <polygon points="297,173 274,181 280,174" fill="#DCE0E0" stroke="#DCE0E0"/>
+
+      <!-- Borde Sur y Suroeste (más ancho y cristalino en primer plano) -->
+      <polygon points="282,190 260,204 256,192" fill="#EEF0F0" stroke="#EEF0F0"/>
+      <polygon points="282,190 256,192 274,181" fill="#DCE0E0" stroke="#DCE0E0"/>
+      <polygon points="260,204 236,214 232,201" fill="#FFFFFF" stroke="#FFFFFF"/>
+      <polygon points="260,204 232,201 256,192" fill="#EEF0F0" stroke="#EEF0F0"/>
+      <polygon points="236,214 208,221 206,206" fill="#EEF0F0" stroke="#EEF0F0"/>
+      <polygon points="236,214 206,206 232,201" fill="#DCE0E0" stroke="#DCE0E0"/>
+      <polygon points="208,221 182,219 186,205" fill="#FFFFFF" stroke="#FFFFFF"/>
+      <polygon points="208,221 186,205 206,206" fill="#EEF0F0" stroke="#EEF0F0"/>
+      <polygon points="182,219 158,212 166,199" fill="#FFFFFF" stroke="#FFFFFF"/>
+      <polygon points="182,219 166,199 186,205" fill="#DCE0E0" stroke="#DCE0E0"/>
+      <polygon points="158,212 134,198 146,190" fill="#EEF0F0" stroke="#EEF0F0"/>
+      <polygon points="158,212 146,190 166,199" fill="#FFFFFF" stroke="#FFFFFF"/>
+      <polygon points="134,198 110,175 126,174" fill="#FFFFFF" stroke="#FFFFFF"/>
+      <polygon points="134,198 126,174 146,190" fill="#DCE0E0" stroke="#DCE0E0"/>
+
+      <!-- Cristales salinos sobresalientes en la orilla sur -->
+      <polygon points="174,218 182,210 190,220" fill="#FFFFFF" stroke="#FFFFFF"/>
+      <polygon points="190,220 182,210 196,213" fill="#DCE0E0" stroke="#DCE0E0"/>
+      <polygon points="214,219 222,209 228,217" fill="#FFFFFF" stroke="#FFFFFF"/>
+      <polygon points="142,204 150,196 155,208" fill="#FFFFFF" stroke="#FFFFFF"/>
+    </g>
+  </g>
+
+  <!-- ROCAS LOW POLY (orilla derecha y suroeste) -->
+  <g id="rocas" stroke-width="0.6" stroke-linejoin="round">
+    <!-- Grupo roca este -->
+    <polygon points="304,178 316,170 318,184" fill="#9C9286" stroke="#9C9286"/>
+    <polygon points="316,170 328,177 318,184" fill="#7A7167" stroke="#7A7167"/>
+    <polygon points="304,178 318,184 310,189" fill="#8A8075" stroke="#8A8075"/>
+    <polygon points="318,184 328,177 324,188" fill="#635B53" stroke="#635B53"/>
+    <!-- Roca pequeña junto a ella -->
+    <polygon points="295,187 303,182 305,191" fill="#9C9286" stroke="#9C9286"/>
+    <polygon points="303,182 310,188 305,191" fill="#6E665D" stroke="#6E665D"/>
+
+    <!-- Roca suroeste -->
+    <polygon points="84,180 95,172 96,185" fill="#A69B8E" stroke="#A69B8E"/>
+    <polygon points="95,172 105,179 96,185" fill="#7A7167" stroke="#7A7167"/>
+    <polygon points="84,180 96,185 90,190" fill="#8A8075" stroke="#8A8075"/>
+  </g>
+
+  <!-- DOS PALMERAS LOW POLY (orilla izquierda/noroeste) -->
+  <g id="palmeras" stroke-width="0.6" stroke-linejoin="round">
+    <!-- Palmera 1 (más alta, en x≈96, y≈156) -->
+    <!-- Tronco facetado (#8A6B4A y sombra #6F5438) -->
+    <polygon points="93,158 99,158 95,140" fill="#8A6B4A" stroke="#8A6B4A"/>
+    <polygon points="99,158 98,140 95,140" fill="#6F5438" stroke="#6F5438"/>
+    <polygon points="95,140 98,140 92,122" fill="#8A6B4A" stroke="#8A6B4A"/>
+    <polygon points="98,140 96,122 92,122" fill="#6F5438" stroke="#6F5438"/>
+    <polygon points="92,122 96,122 90,105" fill="#9B7A56" stroke="#9B7A56"/>
+    <polygon points="96,122 94,105 90,105" fill="#6F5438" stroke="#6F5438"/>
+    <!-- Hojas Palmera 1 (#6E8B4E iluminadas / #56733C sombra) -->
+    <polygon points="92,105 72,98 62,108" fill="#7D9B5B" stroke="#7D9B5B"/>
+    <polygon points="92,105 62,108 76,108" fill="#6E8B4E" stroke="#6E8B4E"/>
+    <polygon points="92,105 74,88 84,86" fill="#7D9B5B" stroke="#7D9B5B"/>
+    <polygon points="92,105 84,86 92,94" fill="#6E8B4E" stroke="#6E8B4E"/>
+    <polygon points="92,105 98,85 110,89" fill="#6E8B4E" stroke="#6E8B4E"/>
+    <polygon points="92,105 110,89 102,97" fill="#56733C" stroke="#56733C"/>
+    <polygon points="92,105 114,98 122,109" fill="#6E8B4E" stroke="#6E8B4E"/>
+    <polygon points="92,105 122,109 106,107" fill="#56733C" stroke="#56733C"/>
+    <polygon points="92,105 78,114 68,122" fill="#6E8B4E" stroke="#6E8B4E"/>
+    <polygon points="92,105 106,114 114,123" fill="#56733C" stroke="#56733C"/>
+
+    <!-- Palmera 2 (más baja e inclinada, en x≈114, y≈150) -->
+    <!-- Tronco -->
+    <polygon points="112,151 117,151 116,136" fill="#8A6B4A" stroke="#8A6B4A"/>
+    <polygon points="117,151 120,136 116,136" fill="#6F5438" stroke="#6F5438"/>
+    <polygon points="116,136 120,136 121,121" fill="#8A6B4A" stroke="#8A6B4A"/>
+    <polygon points="120,136 124,122 121,121" fill="#6F5438" stroke="#6F5438"/>
+    <!-- Hojas Palmera 2 -->
+    <polygon points="122,121 105,113 98,121" fill="#7D9B5B" stroke="#7D9B5B"/>
+    <polygon points="122,121 114,106 124,105" fill="#6E8B4E" stroke="#6E8B4E"/>
+    <polygon points="122,121 136,109 145,116" fill="#6E8B4E" stroke="#6E8B4E"/>
+    <polygon points="122,121 145,116 134,121" fill="#56733C" stroke="#56733C"/>
+    <polygon points="122,121 138,125 144,134" fill="#56733C" stroke="#56733C"/>
+    <polygon points="122,121 110,126 104,134" fill="#6E8B4E" stroke="#6E8B4E"/>
+  </g>
+
+  <!-- RÓTULO «natrón» sobre zona despejada arriba-izquierda con línea guía a la costra -->
+  <g id="rotulo">
+    <polyline points="82,66 138,66 175,138" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <polyline points="82,66 138,66 175,138" fill="none" stroke="#2A2228" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="175" cy="138" r="2.2" fill="#2A2228" stroke="#FFFFFF" stroke-width="1.2"/>
+    <text x="77" y="70" text-anchor="end" font-family="Noto Sans, sans-serif" font-size="14" font-weight="600" fill="#2A2228" paint-order="stroke" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round">natrón</text>
+  </g>
+</svg>

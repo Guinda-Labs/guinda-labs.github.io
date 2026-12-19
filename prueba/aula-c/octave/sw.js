@@ -19,14 +19,15 @@ async function virtualRequest(request,url) {
     driveChannel.postMessage(payload);
   });
 }
-async function precache() {
+async function precache(client) {
   const cache=await caches.open(CACHE), root=new URL('./',self.location.href);
   const manifest=await (await fetch(new URL('recursos.json',root),{cache:'no-store'})).json();
   const previous=await cache.match(new URL('recursos.json',root));
   const previousManifest=previous ? await previous.json() : {};
   const refresh=previous && previousManifest.revision!==manifest.revision;
   // Secuencial para no multiplicar el pico de memoria del paquete de Octave.
-  for(const path of manifest.files) {
+  for(let i=0;i<manifest.files.length;i++) {
+    const path=manifest.files[i];
     const url=new URL(path,root);
     if(url.origin!==root.origin || !url.pathname.startsWith(root.pathname)) throw Error('CACHE_SCOPE');
     // Una revisión de la interfaz no obliga a releer los 136 MB del runtime.
@@ -37,12 +38,13 @@ async function precache() {
       if(!response.ok) throw Error(`${response.status} ${path}`);
       await cache.put(url,response);
     }
+    client?.postMessage({type:'aulac-cache-progress',completed:i+1,total:manifest.files.length});
   }
   await cache.put(new URL('recursos.json',root),new Response(JSON.stringify(manifest),{headers:{'Content-Type':'application/json'}}));
 }
 self.addEventListener('message',event=>{
   if(event.data?.type!=='aulac-cache')return;
-  caching??=precache().finally(()=>{caching=null;});
+  caching??=precache(event.source).finally(()=>{caching=null;});
   event.waitUntil(caching.then(()=>event.source?.postMessage({type:'aulac-offline',ok:true}),error=>{
     console.error(error);event.source?.postMessage({type:'aulac-offline',ok:false});
   }));

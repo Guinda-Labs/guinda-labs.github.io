@@ -9,9 +9,20 @@ import { motorNgspice, elegirMotor } from './motores.mjs';
 import { MotorNgspiceWeb } from '../lab/motor/ngspice-web.mjs';
 import { exportarTex } from './exportar-tex.mjs';
 import { crearProyectoLatex } from '../nucleo/proyectos-latex.mjs';
+import { motorMNA } from './motores.mjs';
+import { instalarPasos } from './pasos.mjs';
 
 const $ = (s) => document.querySelector(s);
 const fuente = $('#fuente'), lista = $('#verif'), hoja = $('#doc'), estado = $('#estado'), resumen = $('#resumen'), der = $('.der');
+let manifiestoClase = null;
+const parametrosInicio = new URLSearchParams(location.search);
+if (parametrosInicio.has('clase')) document.body.classList.add('modo-clase');
+$('#toggle-paneles').addEventListener('click', (e) => {
+  const mostrar = !document.body.classList.contains('paneles-visibles');
+  document.body.classList.toggle('paneles-visibles', mostrar);
+  e.currentTarget.setAttribute('aria-expanded', String(mostrar));
+  e.currentTarget.textContent = mostrar ? 'Ocultar fuente y verificación' : 'Mostrar fuente y verificación';
+});
 const VER = 3; // sube al cambiar los ejemplos para no restaurar copias viejas
 const CLAVE = 'aulac-documento', CLAVE_ZOOM = 'aulac-zoom', CLAVE_PORTADAS = 'aulac-portadas';
 let baseVars = {}, esquemas = {}, adjuntos = { circuitos: {}, capturas: {} }, nombre = 'sin-titulo.aulac', origen = 'archivo', temporizador = 0;
@@ -159,7 +170,9 @@ function dibujar(simular = true) {
   const variables = { ...base, ...propuestos(doc), ...medidosDeTablas(doc), ...oct.vars, ...simVars };
   const items = verificar(doc, variables, { ejecutadas: oct.ejecutadas, extra: [...oct.diag, ...simDiag], portadas });
   const y = der.scrollTop;
-  hoja.innerHTML = renderDocumento(doc, { variables, esquemas, salidas: oct.salidas, simulacion: simEstado, portadas });
+  hoja.innerHTML = renderDocumento(doc, { variables, esquemas, salidas: oct.salidas, simulacion: simEstado, portadas, modoClase: document.body.classList.contains('modo-clase') });
+  instalarPasos(hoja);
+  instalarIntegraciones();
   requestAnimationFrame(() => { ajustarPaginas(hoja); aplicarZoom(); der.scrollTop = y; });
   const cuenta = (n) => items.filter((x) => x.nivel === n).length;
   const pl = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
@@ -179,6 +192,14 @@ function dibujar(simular = true) {
   estado.textContent = `${doc.bloques.length} bloques · ${Object.keys(variables).length} variables${falta ? ` · Falta la portada «${pedida}»: use «Importar mi portada (.docx)»` : ''}`;
   almacen.guardar(CLAVE, { ver: VER, origen, nombre, texto: fuente.value, vars: origen === 'ejemplo' ? undefined : baseVars });
   if (simular && doc.circuitos.length) simularPendientes(doc);
+}
+
+function instalarIntegraciones(){
+ hoja.querySelectorAll('.indice-unidades,.navegacion-unidad').forEach(n=>n.remove());
+ const q=new URLSearchParams(location.search),clase=q.get('clase');
+ if(clase&&manifiestoClase){const unidades=manifiestoClase.unidades||[],actual=unidades.findIndex(u=>String(u.id)===q.get('unidad'));const nav=document.createElement('nav');nav.className='indice-unidades';nav.setAttribute('aria-label','Índice de unidades');for(const u of unidades){const a=document.createElement('a');a.href=`?clase=${encodeURIComponent(clase)}&unidad=${encodeURIComponent(u.id)}`;a.textContent=`${u.id} · ${u.titulo}`;if(String(u.id)===q.get('unidad'))a.setAttribute('aria-current','page');nav.append(a)}if((manifiestoClase.documentos||[]).some(d=>typeof d==='object'&&String(d.unidad)==='interactiva')){const a=document.createElement('a');a.href='?clase=opamps&unidad=interactiva';a.textContent='Lección interactiva: inversor';nav.append(a)}hoja.prepend(nav);const pie=document.createElement('nav');pie.className='navegacion-unidad';pie.setAttribute('aria-label','Navegación entre unidades');if(actual>0){const a=document.createElement('a');a.href=`?clase=${encodeURIComponent(clase)}&unidad=${encodeURIComponent(unidades[actual-1].id)}`;a.textContent='Anterior';pie.append(a)}if(actual>=0&&actual<unidades.length-1){const a=document.createElement('a');a.href=`?clase=${encodeURIComponent(clase)}&unidad=${encodeURIComponent(unidades[actual+1].id)}`;a.textContent='Siguiente';pie.append(a)}if(pie.childElementCount)hoja.append(pie);}
+ hoja.querySelectorAll('[data-abrir-laboratorio]').forEach(b=>b.onclick=()=>{if(!['127.0.0.1','localhost'].includes(location.hostname)){b.nextElementSibling.textContent='Este bloque requiere el escritorio AULA-C.';return}location.href=`../lab/?clase=${encodeURIComponent(clase||'opamps')}&lab=${encodeURIComponent(b.dataset.abrirLaboratorio)}`});
+ hoja.querySelectorAll('.bloque-estudio').forEach(async box=>{if(location.hostname!=='127.0.0.1'&&location.hostname!=='localhost'){box.querySelector('.estudio-aviso').textContent='Este bloque de estudio requiere el escritorio AULA-C.';return}const target=box.querySelector('.estudio-contenido');try{for(const id of (box.dataset.preguntas||'').split(',').filter(Boolean)){const p=await fetch(`/api/clase-estudio/${encodeURIComponent(clase||'opamps')}/preguntas/${id}`).then(r=>{if(!r.ok)throw Error();return r.json()});const article=document.createElement('article');article.innerHTML=`<h3>${p.objetivo}</h3><button type="button">Generar pregunta</button><p class="enunciado"></p><label>Respuesta <input aria-label="Respuesta"></label><button type="button" class="responder">Calificar</button><p role="status"></p><details><summary>Procedimiento</summary><ol></ol></details>`;const [gen,statement,input,answer,status,list]=[article.querySelector('button'),article.querySelector('.enunciado'),article.querySelector('input'),article.querySelector('.responder'),article.querySelector('[role=status]'),article.querySelector('ol')];gen.onclick=async()=>{const inst=await fetch(`/api/clase-estudio/${clase}/preguntas/${id}/generar`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({semilla:Date.now()>>>0})}).then(r=>r.json());statement.textContent=inst.enunciado;article.dataset.semilla=inst.semilla;list.replaceChildren(...inst.procedimiento.map(x=>Object.assign(document.createElement('li'),{textContent:x})));};answer.onclick=async()=>{const result=await fetch(`/api/clase-estudio/${clase}/preguntas/${id}/responder`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({semilla:Number(article.dataset.semilla),respuesta:input.value})}).then(r=>r.json());status.textContent=result.correcta?'Correcta.':result.diagnostico;};target.append(article)}for(const id of (box.dataset.tarjetas||'').split(',').filter(Boolean)){const card=await fetch(`/api/clase-estudio/${clase}/tarjetas/${id}`).then(r=>{if(!r.ok)throw Error();return r.json()});const a=document.createElement('article');a.innerHTML=`<h3>Tarjeta de repaso</h3><p></p><button>Mostrar respuesta</button><div hidden></div><label>Calificación <select><option>otra vez</option><option>bien</option><option>fácil</option></select></label><button class="calificar">Guardar</button><p role="status"></p>`;a.querySelector('p').textContent=card.pregunta;a.querySelector('button').onclick=()=>{a.querySelector('div').hidden=false;a.querySelector('div').textContent=card.respuesta};a.querySelector('.calificar').onclick=async()=>{await fetch(`/api/clase-estudio/${clase}/tarjetas/${id}/repasar`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({valor:a.querySelector('select').value})});a.querySelector('[role=status]').textContent='Calificación guardada.'};target.append(a)}}catch{box.querySelector('.estudio-aviso').textContent='No se pudo cargar la actividad de estudio.'}});
 }
 
 function irALinea(n) {
@@ -209,7 +230,7 @@ hoja.addEventListener('click', (e) => {
   if (!b) return;
   const doc = parse(fuente.value);
   for (const c of doc.circuitos) cache.delete(claveCircuito(doc, c));
-  motorElegido = null; // reintenta ngspice-web
+  motorElegido = null;
   simularPendientes(doc);
 });
 
@@ -291,7 +312,23 @@ async function cargarEjemplo(conTexto = true) {
 const previo = almacen.leer(CLAVE);
 aplicarZoom();
 dibujarGaleria();
-if (previo && previo.ver === VER && typeof previo.texto === 'string' && previo.texto.trim()) {
+const claseSolicitada = parametrosInicio.get('clase');
+const practicaSolicitada = parametrosInicio.get('practica');
+if (practicaSolicitada === 'tc-p1' || practicaSolicitada === 'tc-p2' || practicaSolicitada === 'tc-p3') {
+  (async () => {
+    const base = practicaSolicitada === 'tc-p1' ? '../lab/tc-kirchhoff/' : practicaSolicitada === 'tc-p2' ? '../lab/tc-mallas/' : '../lab/tc-nodos/';
+    const documento = practicaSolicitada === 'tc-p1' ? 'practica-1.aulac' : practicaSolicitada === 'tc-p2' ? 'practica-2.aulac' : 'practica-3.aulac';
+    const [respuesta, svg] = await Promise.all([fetch(base + documento), fetch(base + 'esquema.svg')]);
+    if (!respuesta.ok || !svg.ok) throw Error('No se pudo cargar la práctica o su esquema');
+    fuente.value = await respuesta.text();
+    esquemas = { circ1: await svg.text() };
+    nombre = practicaSolicitada === 'tc-p1' ? 'TC · Práctica 1 · Leyes de Kirchhoff' : practicaSolicitada === 'tc-p2' ? 'TC · Práctica 2 · Método de mallas' : 'TC · Práctica 3 · Método de nodos';
+    origen = 'archivo';
+    dibujar();
+  })().catch(e => { estado.textContent = e.message; });
+} else if (claseSolicitada) {
+  (async()=>{const base=`../clases/${encodeURIComponent(claseSolicitada)}/`;const m=await fetch(base+'manifiesto.json').then(r=>{if(!r.ok)throw Error('No se pudo leer el manifiesto de la clase');return r.json()});manifiestoClase=m;const unit=parametrosInicio.get('unidad');const docs=m.documentos||[];const doc=unit===null?docs[0]:docs.find(d=>typeof d==='object'&&String(d.unidad)===String(unit));const file=typeof doc==='string'?doc:doc?.archivo;if(!file)throw Error('La unidad solicitada no está declarada en el manifiesto');const r=await fetch(base+file);if(!r.ok)throw Error('No se pudo abrir el documento de clase');fuente.value=await r.text();nombre=`${claseSolicitada}.aulac`;origen='archivo';dibujar()})().catch(e=>{estado.textContent=e.message});
+} else if (previo && previo.ver === VER && typeof previo.texto === 'string' && previo.texto.trim()) {
   fuente.value = previo.texto; nombre = previo.nombre || nombre; origen = previo.origen || 'archivo';
   if (origen === 'ejemplo') cargarEjemplo(false); else { baseVars = previo.vars || {}; dibujar(); }
 } else cargarEjemplo(true);

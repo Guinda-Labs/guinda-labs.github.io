@@ -5,8 +5,8 @@ import { errorLatex } from './mathml.mjs';
 import { parseValor, unidadValida, evaluar, partirEsc, nombreVivo } from './valores.mjs';
 import { NORMAS, RE_CITA, leerCita, parseReferencias, prepararCitas, revisarCitas } from './citas.mjs';
 
-export const CAMPOS_PORTADA = ['numero', 'titulo', 'subtitulo', 'grupo', 'curso', 'materia', 'alumno', 'profesora', 'carrera', 'unidad', 'fecha'];
-export const PLANTILLAS_PORTADA = ['clasica-upiita', 'institucional', 'minima'];
+export const CAMPOS_PORTADA = ['numero', 'titulo', 'subtitulo', 'grupo', 'curso', 'materia', 'alumno', 'profesora', 'profesor', 'carrera', 'unidad', 'fecha'];
+export const PLANTILLAS_PORTADA = ['clasica-upiita', 'duenio', 'institucional', 'minima'];
 export const PLANTILLAS_DOCUMENTO = ['reporte-practica', 'resumen', 'ensayo', 'reporte'];
 
 // ---------- estilo de página (front matter «estilo:») ----------
@@ -243,6 +243,14 @@ function parseCircuito(cuerpo, l0, attrs, err, av) {
         if (tk.length !== 10) { err(linea, `Circuito «${c.id}»: ${tk[0]} requiere 8 nodos y modelo TL082`); return; }
         if (tk[9] !== 'TL082') { err(linea, `Circuito «${c.id}»: modelo desconocido «${tk[9]}» (solo TL082)`); return; }
         c.elementos.push({ nombre: tk[0], nodos: tk.slice(1, 9), modelo: tk[9], linea }); return;
+      }
+      const opamp = /^O/i.test(tk[0]);
+      if (opamp) {
+        const attrsOp = atributos(tk.slice(4).join(' '));
+        const ganancia = Number(attrsOp.ganancia ?? attrsOp.a ?? 1e9);
+        if (!Number.isFinite(ganancia) || ganancia <= 0) { err(linea, `Ganancia inválida en ${tk[0]}`); return; }
+        c.elementos.push({ nombre: tk[0], nodos: [tk[1], tk[2], tk[3]], valor: ganancia, valorTexto: String(ganancia), linea });
+        return;
       }
       if (tk.length < 4) { err(linea, `Elemento incompleto «${t}»: se espera NOMBRE nodo nodo valor`); return; }
       let wave, ac, textoValor = tk[3];
@@ -514,6 +522,17 @@ export function parse(texto) {
         const items = parseDesarrollo(cuerpo, linea + 1, err);
         for (const it of items) { if (it.ecuacion) registrar(it.ecuacion, it.linea, 'desarrollo'); }
         doc.bloques.push({ tipo: 'desarrollo', n: parseInt(attrs.n, 10) || 1, circuito: attrs.circuito || '', items, linea });
+      } else if (['laboratorio', 'estudio'].includes(m[1])) {
+        doc.bloques.push({ tipo: m[1], nombre: m[1], atributos: attrs, texto: cuerpo.join('\n').trim(), linea });
+      } else if (m[1] === 'paso') {
+        const tipo = attrs.tipo;
+        if (!['grafica', 'mover', 'predecir', 'derivar', 'falla'].includes(tipo)) err(linea, `Paso interactivo: tipo no válido «${tipo || ''}»`);
+        const campos = {};
+        for (const raw of cuerpo) {
+          const campo = raw.match(/^\s{0,2}([\w-]+):\s*(.*?)\s*$/);
+          if (campo) campos[campo[1]] = escalar(campo[2]);
+        }
+        doc.bloques.push({ tipo: 'paso', paso: tipo, atributos: attrs, campos, linea });
       } else {
         const txt = cuerpo.join('\n').trim();
         registrar(txt, linea + 1, m[1]);
@@ -570,13 +589,14 @@ export function parse(texto) {
     }
 
     if (/^(?:[-*]|\d+\.)\s+/.test(t)) { // lista
-      const ordenada = /^\d+\./.test(t); const items = [];
+      const ordenada = /^\d+\./.test(t); const inicio = ordenada ? parseInt(t, 10) : 1; const items = [];
       while (i < L.length && /^\s*(?:[-*]|\d+\.)\s+/.test(L[i])) {
         let txt = L[i].replace(/^\s*(?:[-*]|\d+\.)\s+/, ''); const l0 = i + 1; i++;
         while (i < L.length && L[i].trim() && /^\s{2,}\S/.test(L[i]) && !/^\s*(?:[-*]|\d+\.)\s+/.test(L[i])) txt += ' ' + L[i++].trim();
         registrar(txt, l0, 'lista', !enReferencias); items.push({ texto: txt, linea: l0 });
       }
       const lb = { tipo: 'lista', ordenada, items, linea };
+      if (ordenada) lb.inicio = inicio;
       if (enReferencias) lb.manual = items.some((x) => /^\[\d+\]\s/.test(x.texto)) ? 'ieee' : 'apa';
       doc.bloques.push(lb); continue;
     }

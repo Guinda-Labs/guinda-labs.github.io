@@ -1,5 +1,5 @@
 {
-  "bytes": 136833628,
+  "bytes": 136835524,
   "files": [
     "estudio/app.mjs",
     "estudio/archivos.mjs",
@@ -583,7 +583,7 @@
     "sw.js"
   ],
   "hashes": {
-    "estudio/app.mjs": "9331cfecefaa960acff034bfef391fbb0748f1128e2e390f8792830747de11c7",
+    "estudio/app.mjs": "dcd56ad7749a0b86a8f256fe962c6c7dff5e42d34da95e49bf09b0aebebd14f8",
     "estudio/archivos.mjs": "1e2dc6d004470b3ff274f4c8cbfe76f6537e8191f4d1c8cb9d7abef4909f8897",
     "estudio/contenido/textos/es.toml": "9c52791866f37626f904d55333554ad884db5fcac9481ebe426a1122f645ca5d",
     "estudio/editor.css": "367cd71b7c6120689e8c789be0ab8ada276a80f21080f2e3f9b9665dbe93788c",
@@ -606,11 +606,11 @@
     "estudio/ejemplos/pdi/2026_12_03/plot_histogram_test.m": "17c75efe8fd2fd3121397b77220f119824e8b2fe31b1a9e1c91be2b6634cad4b",
     "estudio/ejemplos/pdi/manifiesto.json": "84092bc25534031a20c082c1919b3fbf990dc5c4d8745a5e7517c0bc9a1df218",
     "estudio/entrada.mjs": "9359c4854f598967b61c9039b749c8d58ea9ca20b6a72d41f554e52cc0e63d76",
-    "estudio/figuras.mjs": "6bc8a5708d88cb5185d18eb77a5a068b523eb0ce9c5c81df2c26f521e93530dd",
+    "estudio/figuras.mjs": "696459364e5b406d97c932b7c1a2a84f65704baa9fd20d7bcfc9a08b862638ce",
     "estudio/GPL-3.0.txt": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
-    "estudio/index.html": "7c4d553fd4fb4e13fa95a36bbacd85f9345d022565c57fd7f856d396a0487e42",
+    "estudio/index.html": "52f3ba28dd4ca087b544441e21a777c58eed99c21922951b0c0f8d5a44c3d8dc",
     "estudio/nucleo.mjs": "90ddfa67c3ef408d8b88f0661fa12b80a30833ec4b8f35788e74347ea5ba5130",
-    "estudio/octave/aulac_figuras.m": "89f9f5c5ae16285b42e8c025973b382cc32fa30f908b173b639e92a3b00e327c",
+    "estudio/octave/aulac_figuras.m": "bb6b71b27f422461c77d4dc74e4940dac14cc9e0e77f0cc944bbd35c164c37fd",
     "estudio/octave/aulac_native.m": "f519c67e3e80170f0d123e4647f23b8181d4822de469e8651716375897a916a6",
     "estudio/octave/aulac_rawread.m": "386de78c59a58e86db45168cb4b702b93772b22c7710fd2db5cbb61ba727b5c3",
     "estudio/octave/aulac_rawwrite.m": "2da47e387db764c134a64845b45763e5031ba31b19fdc80fadb68ef45b16d754",
@@ -626,7 +626,7 @@
     "estudio/octave/uiresume.m": "9dc2da291489a50ca62cc075104136c7ee8ab34bc19a75f717e60deaf97ca768",
     "estudio/octave/uiwait.m": "9797357ed9775ab8ceec076339e94b2dcb4451dc033f0358f96bd49a3ae65b54",
     "estudio/octave/waitfor.m": "b3088e2d3b48e211f782cfd35a073d43204db375e1686d65c924f7c9dc715523",
-    "estudio/style.css": "b3c9b3557746898e468b3dd736608c067d951f74a78603dbbda1d35e311de29b",
+    "estudio/style.css": "8107b271a6b973790d57ebe3cd015e8741c5340b71196d8004123a032fabd284",
     "estudio/textos.mjs": "0ebde7e416de997616e72a7a70b3584dba9a2f82b4f8f33113d59c2d3e019bc1",
     "estudio/tokens.css": "59e66bb6d4077371a7e6633a5ae2f471d893b1e7c8eb6df46cd6c4c1c91cd0c5",
     "estudio/variables.mjs": "e73a8989530f0304f447153c9233ba39c8d0bc707dacab3ba06691991d757195",
@@ -1161,8 +1161,8 @@
     "salida/xeus/xeus-octave/xoctave/libz.so": "0a352b624f18df3368964b8b06c03db36bd342cfb872defebb975a7a3f5c10e1",
     "salida/xeus/xeus-octave/xoctave/logo-32x32.png": "286b2e012548db4fa0d5da59f6e0cc89e4de0469834702845316ec818d43e440",
     "salida/xeus/xeus-octave/xoctave/logo-64x64.png": "f5f12ca112cb731c91ba4c4afb8f08593074ab9bdc53aec379c68a189bf38c6f",
-    "index.html": "4ea598ada09f815e16fb7dc8f9d43498a47401ebbc3ad529bd8929c168b31956",
-    "sw.js": "a53b0cd9c7420f58d7cd9db7f317f638a3c9edfdeeb55f8b088d944312865e83"
+    "index.html": "3f61b063a3c325dca7882a4f36a06ff52ab6f5a2f3ac68b11e38d26a7952f131",
+    "sw.js": "956150844d2ee6be2ff96d5223602182d2297e3a76410bf30e58b2548126b0eb"
   },
-  "revision": "902d5ae65a9d46dee9f9b5a6cae413a8377fdcf6f4495fc57e8d006ba9837759"
+  "revision": "84af6a59c886c37f36922ecb6fd1e0dc484abb2c72a76aa579f75c4f797bd3ae"
 }

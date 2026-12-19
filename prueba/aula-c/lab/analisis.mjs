@@ -1,6 +1,32 @@
 import {MNA} from './motor/mna.mjs';
 import {compilar,ruta,terminal} from './circuito.mjs';
 
+// MNA estampa fuentes senoidales en pico, como SPICE. La lectura docente inicia en RMS.
+export const FASORES_RMS_POR_OMISION=true;
+const cadd=(a,b)=>[a[0]+b[0],a[1]+b[1]],cneg=a=>[-a[0],-a[1]],cmul=(a,b)=>[a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]],cdiv=(a,b)=>{const d=b[0]*b[0]+b[1]*b[1];return [(a[0]*b[0]+a[1]*b[1])/d,(a[1]*b[0]-a[0]*b[1])/d];};
+const polar=z=>({re:z[0],im:z[1],modulo:Math.hypot(...z),angulo:Math.atan2(z[1],z[0])*180/Math.PI});
+export function analizarFasores(circuito,f,{rms=FASORES_RMS_POR_OMISION}={}){
+ if(!(Number.isFinite(f)&&f>0))throw Error('La frecuencia debe ser positiva.');
+ const components=Array.isArray(circuito)?circuito:compilar(circuito).components;
+ const r=new MNA(components).step('ac',{f}),scale=rms?1/Math.SQRT2:1;
+ const elements=components.map(p=>{
+  const voltage=cadd(r.voltages[p.a]||[0,0],cneg(r.voltages[p.b]||[0,0])).map(x=>x*scale),current=(r.currents[p.id]||[0,0]).map(x=>x*scale);
+  const w=2*Math.PI*f,z=p.type==='V'?[0,0]:p.type==='I'?[Infinity,0]:p.type==='R'?[p.value,0]:p.type==='L'?[0,w*p.value]:p.type==='C'?[0,-1/(w*p.value)]:current[0]||current[1]?cdiv(voltage,current):[NaN,NaN];
+  const power=cmul(voltage,[current[0],-current[1]]),S={re:power[0],im:power[1],modulo:Math.hypot(...power)};
+  return {id:p.id,type:p.type,V:polar(voltage),I:polar(current),Z:polar(z),impedancia:z,P:power[0],Q:power[1],S,FP:S.modulo?power[0]/S.modulo:NaN};
+ });
+ const passive=elements.filter(p=>['R','L','C'].includes(p.type)),power=passive.reduce((s,p)=>[s[0]+p.P,s[1]+p.Q],[0,0]),modulo=Math.hypot(...power);
+ return {f,rms,voltages:r.voltages,currents:r.currents,elements,total:{S:{re:power[0],im:power[1],modulo},P:power[0],Q:power[1],FP:modulo?power[0]/modulo:NaN}};
+}
+export function theveninAC(circuito,f,A,B){
+ const components=Array.isArray(circuito)?circuito:compilar(circuito).components;
+ if(A===B||!components.some(p=>p.a===A||p.b===A)||!components.some(p=>p.a===B||p.b===B))throw Error('Elige dos nodos existentes y distintos.');
+ const open=new MNA(components),voc=open.step('ac',{f}),Vth=cadd(voc.voltages[A]||[0,0],cneg(voc.voltages[B]||[0,0])).map(x=>x/Math.SQRT2);
+ const off=components.map(p=>p.type==='V'||p.type==='I'?{...p,ac:0}:p),probe={id:'I_AC_TEST',type:'I',a:B,b:A,value:0,ac:1};
+ const test=new MNA([...off,probe]).step('ac',{f}),Zth=cadd(test.voltages[A]||[0,0],cneg(test.voltages[B]||[0,0]));
+ return {Vth:polar(Vth),Zth:polar(Zth),impedancia:Zth,f};
+}
+
 // Las caras se recorren sobre segmentos partidos en sus uniones. Los cruces
 // entre redes distintas no son uniones eléctricas y no admiten este recorrido.
 export function analizarMallas(esquema,simulacion=null,componentes=null){

@@ -1,0 +1,3 @@
+* Modelo didáctico local para cotejar con el modelo nodal de la guía.
+* No corresponde a parámetros garantizados de un fabricante.
+.model AULAC_2N2222 NPN(IS=8e-14 BF=200 VAF=100000)

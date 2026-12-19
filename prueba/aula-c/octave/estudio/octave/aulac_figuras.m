@@ -138,13 +138,19 @@ function objetos (fid, ax, handles)
       case 'line'
         x = get(h,'xdata'); y = get(h,'ydata');
         step = max(1,ceil(numel(x)/4000));
-        fprintf(fid,'line\t%s\t%s\t%s\t%g\t%s\t%s\n',numeros(x(1:step:end)),numeros(y(1:step:end)), ...
-                numeros(get(h,'color')),get(h,'linewidth'),get(h,'linestyle'),get(h,'marker'));
+        order = get(ax,'colororder'); color = get(h,'color'); automatic = any(all(abs(order-color) < 1e-12,2));
+        fprintf(fid,'line\t%s\t%s\t%s\t%g\t%s\t%s\t%s\n',numeros(x(1:step:end)),numeros(y(1:step:end)), ...
+                numeros(color),get(h,'linewidth'),get(h,'linestyle'),get(h,'marker'),ifelse(automatic,'auto','manual'));
       case 'patch'
         x = get(h,'xdata'); y = get(h,'ydata');
         if isempty(x), continue; endif
         if isvector(x), x = x(:); y = y(:); endif
         fill = get(h,'facecolor'); map = []; index = ones(1,columns(x));
+        automatic = ischar(fill) && strcmp(fill,'flat');
+        if isnumeric(fill) && numel(fill) == 3
+          order = get(ax,'colororder');
+          automatic = any(all(abs(order-fill) < 1e-12,2));
+        endif
         if ischar(fill) && !strcmp(fill,'none')
           map = colormap(ax); c = double(get(h,'cdata'));
           if isequal(size(c),[columns(x),3]), map = c; index = 1:columns(x);
@@ -165,7 +171,7 @@ function objetos (fid, ax, handles)
         for k = find(max(y,[],1) > min(y,[],1))
           color = [];
           if !isempty(map), color = map(index(k),:); endif
-          fprintf(fid,'patch\t%s\t%s\t%s\t%s\n',numeros(x(:,k)),numeros(y(:,k)),numeros(color),numeros(edge));
+          fprintf(fid,'patch\t%s\t%s\t%s\t%s\t%s\n',numeros(x(:,k)),numeros(y(:,k)),numeros(color),numeros(edge),ifelse(automatic,'auto','manual'));
         endfor
       case 'text'
         p = get(h,'position');

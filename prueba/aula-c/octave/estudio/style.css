@@ -155,3 +155,11 @@ button,summary,.tema-icono{min-height:44px;min-width:44px}
 #ui-controls input,#ui-controls select{background:var(--aulac-superficie1);color:var(--aulac-texto);border:1px solid var(--aulac-linea);border-radius:var(--aulac-radio-control)}
 #ui-controls button{background:var(--aulac-superficie2);color:var(--aulac-texto)}
 #ui-dialog .ui-heading h2{background:transparent;padding:0 var(--aulac-s1);color:var(--aulac-texto);font-size:var(--aulac-t2);font-weight:600}
+.bar-mount{width:100%}.bar-mount .bar-host{width:100%}
+.herramienta{min-height:44px;padding:0 var(--aulac-s4);border-bottom:1px solid var(--aulac-linea)}
+.herramienta #state{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--aulac-tenue);font-size:var(--aulac-t1)}
+.herramienta #run{margin-left:auto}
+.bar-mount .bar-host,.bar-mount .barra-comun{font-family:var(--aulac-sans)}
+.review-tools button,#command-form button{border:0;background:transparent;color:var(--aulac-texto)}
+.review-tools button:hover,#command-form button:hover{background:var(--aulac-superficie2)}
+.review-tools button:disabled,#command-form button:disabled{opacity:.5}

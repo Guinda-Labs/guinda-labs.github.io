@@ -5,6 +5,12 @@ import { evaluar, formatear, bandasColor, parseValor } from './valores.mjs';
 import { latexAMathML } from './mathml.mjs';
 import { portadaImportada, llenarPortada, camposDePortada } from './portada-docx.mjs';
 import { tablasDeEscenarios, filaMedida, numeroDeCelda } from './simulacion.mjs';
+import textosEs from './textos/es.json' with { type: 'json' };
+import textosEn from './textos/en.json' with { type: 'json' };
+
+const idiomaDe = (doc) => String(doc.meta?.idioma ?? doc.meta?.portada?.idioma ?? '').toLowerCase().startsWith('en');
+const textosDe = (doc) => idiomaDe(doc) ? textosEn : textosEs;
+const texto = (dic, clave, variables = {}) => Object.entries(variables).reduce((s, [k, v]) => s.replaceAll(`{${k}}`, String(v)), dic[clave]);
 
 const esc = (s) => String(s ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const neg = (t) => t.replace(/(^|[\s(])-(?=\d)/g, '$1−');
@@ -29,6 +35,7 @@ export const ESTILOS = `
 .documento .ident td{min-height:26px}
 .documento .req{background:var(--req);border:1px solid var(--grid);padding:9px 14px;margin:14px 0 6px;border-radius:var(--aulac-radio-superficie)}
 .documento .req b:first-child{color:var(--blue-d)}
+.documento .respuesta-texto{margin:6px 0 14px;line-height:1.45}.documento .respuesta-texto b:first-child{margin-right:.25em}
 .documento table.grid{width:100%;border-collapse:collapse;margin:6px 0 2px;font-size:10pt;break-inside:avoid;page-break-inside:avoid;table-layout:auto}
 .documento table.grid th,.documento table.grid td{border:1px solid var(--grid);padding:5px 7px;text-align:center;vertical-align:middle}
 .documento table.grid thead th{background:var(--th);color:var(--blue-d);font-weight:700}
@@ -48,6 +55,19 @@ export const ESTILOS = `
 .documento .tol{font-size:8.5pt;color:var(--gray)}
 .documento .pend{color:var(--pend);font-style:italic;font-size:9pt}
 .documento .pendv{color:var(--pend);background:#eceef1;border-radius:var(--aulac-radio-control);padding:0 6px;font-style:italic;font-size:9pt}
+.documento .paso-interactivo{margin:var(--ipn-espacio-4,var(--aulac-s4,20px)) 0;padding:var(--ipn-espacio-4,var(--aulac-s4,20px));border:1px solid var(--ipn-borde,var(--aulac-linea,#cbd2dc));border-radius:var(--ipn-radio-superficie,var(--aulac-radio-superficie,12px));background:var(--ipn-superficie,var(--aulac-superficie1,#fff));break-inside:avoid;min-width:0;overflow-wrap:anywhere}
+.documento .page{--ipn-fondo:#fff;--ipn-superficie:#fff;--ipn-superficie1:#fff;--ipn-superficie2:#f3f5f8;--ipn-superficie3:#e9edf2;--ipn-texto:#182536;--ipn-tenue:#465365;--ipn-borde:#aeb8c5;--ipn-acento:#62304c;color:#182536;background:#fff;color-scheme:light}
+.documento .paso-modos .btn{color:#182536;background:#fff;border:1px solid #687587;border-radius:var(--aulac-radio-control);}
+.documento .paso-modos .btn:hover{background:#f0f2f5}
+.documento .paso-modos .btn:disabled{color:#465365;opacity:1;background:#e9edf2}
+.documento .paso-interactivo{color:#182536;background:#fff;border-color:#aeb8c5}
+.documento .paso-interactivo button{color:#182536;background:#fff;border:1px solid #687587;border-radius:var(--aulac-radio-control)}
+.documento .paso-interactivo button:hover{background:#f0f2f5}
+.documento .paso-interactivo button:disabled{color:#465365;opacity:1;background:#e9edf2}
+.documento .paso-interactivo h3{color:#263d5b}
+.documento .paso-circuito{background:#fff;border-radius:var(--ipn-radio-control,var(--aulac-radio-control,8px))}
+.documento .paso-modos{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.documento .paso-modos button{font:inherit}.documento.modo-guiado .paso-interactivo[hidden]{display:none}.documento.modo-referencia .paso-interactivo{break-inside:auto}.documento .paso-medicion{overflow-wrap:anywhere}
+.documento .paso-interactivo h3{margin-top:0}.documento .paso-circuito{display:block;width:min(100%,680px);height:auto;margin:12px auto}.documento .paso-controles{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.documento .paso-controles label{display:grid;gap:5px}.documento .paso-controles input,.documento .paso-controles select{max-width:100%;min-height:38px}.documento .paso-controles input[type=range]{width:min(420px,80vw)}.documento .paso-estado{min-height:1.5em}.documento .paso-controles math-field{display:block;min-width:min(100%,340px);padding:8px;border:1px solid var(--aulac-linea,#cbd2dc);border-radius:var(--aulac-radio-control,8px)}.documento .paso-grafica{min-height:240px;max-width:100%;overflow:hidden}
 .documento .med{color:var(--ink)}
 .documento .v{position:relative;cursor:default;border-bottom:1px dotted transparent}
 .documento .v:hover,.documento .v:focus-visible{border-bottom-color:#7f93b0}
@@ -100,7 +120,7 @@ export const ESTILOS = `
 .documento .sl{padding:8px 9px;font-size:9pt;font-weight:700;color:var(--blue-d);border-right:1px solid var(--grid);background:#f6f9fc;line-height:1.3}
 .documento .sl small{display:block;font-weight:400;color:var(--gray);font-size:8pt;margin-top:2px}
 .documento .sc{padding:6px 10px;min-width:0;overflow-x:auto}
-.documento .eqc{padding:8px 14px}
+.documento .eqc{padding:8px 14px;text-align:center;overflow-x:auto}
 .documento .cols2,.documento .cols3,.documento .cols6{display:grid;padding:0!important}
 .documento .cols2{grid-template-columns:repeat(2,1fr)}.documento .cols3{grid-template-columns:repeat(3,1fr)}.documento .cols6{grid-template-columns:repeat(6,1fr)}
 .documento .c3,.documento .c4,.documento .c6{padding:7px 9px;border-left:1px solid var(--grid);min-width:0;font-size:9.5pt}
@@ -116,6 +136,38 @@ export const ESTILOS = `
 .documento .sol{font-size:9.5pt;color:var(--gray);margin:2px 0 6px}
 .documento .cover.imp{display:block;font-family:"Segoe UI",Arial,sans-serif;font-size:12pt;line-height:1.3;color:#000;text-align:left}
 .documento .cover.imp p{margin:0}.documento .cover.imp [data-campo]:empty::before{content:attr(data-ph);color:#98a1af}
+.documento .calc-print,.documento .calc-print-ref{display:none}
+@media print{
+  @page{size:letter;margin:2.5cm;@bottom-center{content:string(pie) " · " counter(page) " / " counter(pages);font:8pt "Segoe UI",Arial,sans-serif;color:#555}}
+  .documento{padding:0;background:#fff}
+  .documento .page{width:auto;min-height:0;height:auto;padding:0;margin:0;box-shadow:none;border:0;break-after:page;page-break-after:always}
+  .documento .page:last-child{break-after:auto;page-break-after:auto}
+  .documento .pg-foot{display:none!important}
+  .documento .cover{min-height:24cm;break-after:page}
+  .documento .cover+.page{break-before:page}
+  .documento .calc-print{display:none}.documento .calc-print-ref{display:block;margin:5px 0 10px;font-size:9pt;font-style:italic;color:#555}
+  .documento .anexo{break-before:page;page-break-before:always}.documento .anexo .calc-print{display:block;break-inside:avoid;margin:0 0 14px}
+  .documento .anexo h2{color:#7A1F45;border:0;margin:0 0 14px}.documento .anexo h3,.documento .anexo h4{break-after:avoid;page-break-after:avoid}
+  .documento .fig-head{display:none!important}.documento .fig{margin:8px 0 16px;break-inside:avoid}.documento .fig-body{width:100%;display:flex;justify-content:center}
+  .documento .fig-body svg,.documento .fig-body img{width:100%;max-height:6.4in;object-fit:contain}
+  .documento .print-medido{display:none}.documento figure:has(.seg button[data-esc="medido"][aria-pressed="true"]) .print-medido{display:inline}
+  .documento .paso-interactivo,.documento .bloque-laboratorio,.documento .bloque-estudio,.documento .paso-modos{display:none!important}
+  .documento .respuesta-texto{margin:8px 0 12px;background:none;border:0;padding:0;color:#000}
+  .documento .respuesta-lineas{border:0!important;border-radius:0!important;background:repeating-linear-gradient(to bottom,transparent 0,transparent calc(1.7em - 1px),#aeb4bc calc(1.7em - 1px),#aeb4bc 1.7em)!important;padding:0!important;margin:8px 0!important}
+  .documento .v,.documento .med,.documento .pend,.documento .pendv{color:#000!important;background:none!important;border:0!important;text-decoration:none!important}
+  .documento .pend{font-size:0!important}.documento .pend::after{content:"          ";display:inline-block;width:3cm;border-bottom:1px solid #888;font-size:9pt}.documento .v::after{display:none!important}
+  .documento h1,.documento h2,.documento h3,.documento h4{break-after:avoid;page-break-after:avoid}
+  .documento table.grid{border-collapse:collapse;font-size:9.5pt}.documento table.grid th,.documento table.grid td{border:0;border-bottom:.5pt solid #9a9a9a;background:none!important;padding:4px 6px;text-align:right;font-variant-numeric:tabular-nums}
+  .documento table.grid thead{display:table-header-group}.documento table.grid th.l{text-align:left}.documento table.grid tr{break-inside:avoid;page-break-inside:avoid}
+  .documento table.grid thead th{border-bottom:1pt solid #555}.documento .ident th,.documento .ident td{border:0;border-bottom:.5pt solid #aaa;background:none!important}
+  .documento .code{font:8.5pt/1.35 Consolas,"Cascadia Mono","Courier New",monospace;background:none;padding:8px;white-space:pre-wrap;overflow-wrap:anywhere}
+  .documento .code-line{display:block;background:#f7f7f7}
+  .documento .code-line{display:inline}.documento .code-line i{display:inline-block;width:2.8em;margin-right:1em;text-align:right;color:#999;font-style:normal}
+  .documento .code .c{color:#555}.documento .calc-print h3{color:#111}.documento .calc-print h4{margin:8px 0 3px}
+  .documento .fig svg path[stroke]:not([stroke=none]),.documento .fig svg line,.documento .fig svg polyline,.documento .dev-fig svg path[stroke]:not([stroke=none]),.documento .dev-fig svg line,.documento .dev-fig svg polyline{stroke:#333!important}
+  .documento [contenteditable]{background:none!important;outline:0!important;box-shadow:none!important}
+  .documento .fig svg text,.documento .fig svg tspan,.documento .dev-fig svg text,.documento .dev-fig svg tspan{fill:#222!important}
+}
 .documento .cv-title.doc{font-size:30pt;line-height:1.2;margin:1.5in 0 .25in}
 .documento .ref{margin:0 0 4pt;text-align:left;text-indent:0;hyphens:none;-webkit-hyphens:none;overflow-wrap:anywhere}
 .documento .ref-apa{padding-left:1.27cm;text-indent:-1.27cm}
@@ -156,9 +208,53 @@ export const ESTILOS = `
   .documento details.calc,.documento .seg,.documento .snap,.documento .simbar{display:none!important}
   .documento .ed{border-bottom:0}
   .documento .v{border-bottom:0}.documento .v::after{display:none}
+  .documento .page{break-after:auto!important;page-break-after:auto!important}
+  .documento .cover{height:22cm;min-height:22cm;break-after:page!important;page-break-after:always!important}
+  .documento .cover{height:20cm;min-height:20cm}
+  .documento .cover{display:block!important;height:auto!important;min-height:0!important;break-inside:avoid;page-break-inside:avoid}
+  .documento .cover+.page{break-before:auto!important;page-break-before:auto!important}
+  .documento .cv-title{margin-top:1in}.documento .cv-mid{margin-top:.7in}.documento .cv-low{margin-top:.45in}
+  .documento .cv-date{margin-top:.6in}
+  .documento .anexo{break-before:page!important;page-break-before:always!important}
+  .documento .anexo .calc-print-ref{display:none!important}
+  .documento{color:#111}.documento h1,.documento h3,.documento h4{color:#111!important}.documento h2{color:#7A1F45!important}
   .documento [contenteditable]:empty::before{content:"";color:transparent}
   .documento figure,.documento table,.documento .dev-box,.documento .req,.documento .srow,.documento .ref{break-inside:avoid}
-  .documento a.cita{text-decoration:none}
+  .documento .page{width:auto;min-height:0;padding:0;margin:0;border:0}
+  .documento .anexo .calc-print{break-inside:auto!important;page-break-inside:auto!important}
+  .documento .anexo .calc-print h3{break-after:avoid;page-break-after:avoid}
+  .documento .anexo .calc-print pre.code{break-inside:avoid;page-break-inside:avoid}
+  .documento .anexo .calc-print h4{break-after:avoid;page-break-after:avoid}
+  html,body,.cols,.der,#doc,.documento,.documento .page{background:#fff!important}
+  .documento .req{background:none!important;border:.5pt solid #9a9a9a!important;border-radius:0!important;padding:6px 10px!important;color:#111}
+  .documento .req b:first-child{color:#111!important}
+  .documento .anexo pre.code{background:#f6f6f6!important;padding:6px 8px!important;line-height:1.3}
+  .documento .anexo .code-line{display:block;background:none!important;padding-left:3.8em;text-indent:-3.8em}
+  .documento .anexo .code-line i{width:2.8em;margin-right:1em;text-indent:0}
+  .documento .anexo .calc-print h4{margin:6px 0 2px}
+   .documento a.cita{text-decoration:none}
+}
+/* Portada del dueño: la columna conserva su geometría en pantalla e impresión.
+   El exportador inyecta imágenes en .cover.duenio .logo[data-logo="upiita"]
+   y .logo[data-logo="ipn"], en ese orden: alturas .62in y .77in, ancho auto.
+   Los contenedores vacíos reservan el alto sin imprimir marcas ni bordes. */
+.documento .page.cover.duenio{display:block!important;width:8.5in;min-height:11in!important;height:11in!important;padding:1in;color:#000;font:12pt/1.45 "Courier New",Courier,monospace;text-align:center;overflow-wrap:normal}
+.documento .duenio .cv-column{display:flex;flex-direction:column;height:9in}
+.documento .duenio .cv-column> :not(.cv-gap){flex-shrink:0}
+.documento .duenio .logos{height:.78in;justify-content:flex-end;align-items:center;gap:.08in;margin:0}
+.documento .duenio .logo{display:block;width:auto;height:.62in;border:0;border-radius:0;background:none}
+.documento .duenio .logo[data-logo="ipn"]{height:.77in}
+.documento .duenio .logo img{display:block;width:auto;height:100%}
+.documento .duenio .cv-title{font:700 48pt/1.05 "Courier New",Courier,monospace;color:#000;margin:0 0 .12in}
+.documento .duenio .cv-sub{font:12pt/1.45 "Courier New",Courier,monospace;color:#000;text-decoration:underline;text-underline-offset:auto;max-width:none;margin:0}
+.documento .duenio .cv-mid,.documento .duenio .cv-low{font-size:12pt;line-height:22.7pt;color:#000;margin:0}
+.documento .duenio .cv-date{font-size:12pt;color:#000;margin:0;padding:0}
+.documento .duenio .cv-gap{flex:101 1 0;min-height:0}
+.documento .duenio .cv-gap-first{flex-grow:105}
+.documento .duenio .cv-gap-last{flex-grow:55}
+@media print{
+  .documento:has(>.cover.duenio){padding:0!important}
+  .documento .page.cover.duenio{width:6.5in;min-height:9in!important;height:9in!important;padding:0;break-inside:avoid;break-after:page!important}
 }
 `;
 
@@ -180,6 +276,9 @@ function crearCtx(opciones) {
   const variables = opciones.variables || {};
   return {
     variables,
+    textos: opciones.textos || textosEs,
+    t(clave, variables = {}) { return texto(this.textos, clave, variables); },
+    codigos: opciones.codigos || [],
     portadas: opciones.portadas || null,
     esquemas: opciones.esquemas || {},
     salidas: opciones.salidas || {},
@@ -220,7 +319,7 @@ function crearCtx(opciones) {
       const citas = conCitas ? citasEnTexto(texto) : [];
       let t = texto;
       for (let k = citas.length - 1; k >= 0; k--) t = t.slice(0, citas[k].indice) + `${k}` + t.slice(citas[k].indice + citas[k].largo);
-      const html = segmentos(t).map((s) => (s.t === 'texto' ? inline(s.v) : s.t === 'mate' ? latexAMathML(s.v, s.display) : this.renderVivo(s.v))).join('').replaceAll('\n', ' ');
+      const html = segmentos(t).map((s) => (s.t === 'texto' ? inline(s.v) : s.t === 'mate' ? (s.display ? `<div class="eqc">${latexAMathML(s.v, true)}</div>` : latexAMathML(s.v)) : this.renderVivo(s.v))).join('').replaceAll('\n', ' ');
       return citas.length ? html.replace(/(\d+)/g, (_, k) => this.citaHTML(citas[k].items)) : html;
     },
   };
@@ -356,7 +455,8 @@ function esquemaSVG(ctx, c, escenario, sufijo) {
   if (!crudo) return grafoSVG(ctx, c, escenario);
   const porNombre = Object.fromEntries(c.sondas.map((x) => [norm(x.nombre), x]));
   let s = String(crudo).replace(/\bid="([\w-]+)"/g, `id="$1-${sufijo}"`).replace(/aria-labelledby="([^"]+)"/g, (m, a) => `aria-labelledby="${a.split(/\s+/).map((x) => x + '-' + sufijo).join(' ')}"`);
-  s = s.replace(/(<tspan[^>]*>)([^<]+)(<\/tspan>\s*<tspan class="pv" data-nom=")([^"]*)(" data-med=")([^"]*)(">)[^<]*<\/tspan>/g, (m, a, nom, b, n, c2, d) => {
+  // Entre el nombre y la lectura puede ir texto plano (flecha de corriente o « = »); se conserva.
+  s = s.replace(/(<tspan[^>]*>)([^<]+)(<\/tspan>[^<]*<tspan class="pv" data-nom=")([^"]*)(" data-med=")([^"]*)(">)[^<]*<\/tspan>/g, (m, a, nom, b, n, c2, d) => {
     const sonda = porNombre[norm(nom)];
     if (sonda) { const vn = valorSonda(ctx, sonda, 'nominal'), vm = valorSonda(ctx, sonda, 'medido'); if (vn !== '—') n = vn; if (vm !== '—') d = vm; }
     return `${a}${nom}${b}${n}${c2}${d}">${escenario === 'medido' ? d : n}</tspan>`;
@@ -380,7 +480,7 @@ function figuraHTML(ctx, doc, b, num) {
   const tieneMedido = c && c.escenarios.some((e) => e.nombre === 'medido');
   const seg = tieneMedido ? `<span class="seg" role="group" aria-label="Escenario de simulación"><button type="button" aria-pressed="${esc_ !== 'medido'}" data-esc="nominal">Nominal</button><button type="button" aria-pressed="${esc_ === 'medido'}" data-esc="medido">Valores medidos</button></span>` : '<span></span>';
   const cuerpo = b.imagen ? `<img src="${esc(b.imagen)}" alt="${esc(b.alt)}" style="max-width:100%">` : ['ac', 'tran'].includes(b.analisis) ? `<p class="pendv">Captura ${esc(b.analisis)} pendiente. Consulte las medidas en las tablas.</p>` : esquemaSVG(ctx, c, esc_, 'f' + num);
-  return `<figure class="fig" aria-label="${esc(b.alt)}"><div class="fig-head">${seg}${c ? botonSim(ctx, c) : ''}<span class="snap">${b.modo === 'captura-viva' ? 'Captura viva' : 'Captura congelada'}</span></div><div class="fig-body">${cuerpo}</div><figcaption class="cap">${inline(b.alt)}.${b.pie ? ' ' + ctx.seg(b.pie) : ''}</figcaption></figure>`;
+  return `<figure class="fig" aria-label="${esc(b.alt)}"><div class="fig-head">${seg}${c ? botonSim(ctx, c) : ''}<span class="snap">${b.modo === 'captura-viva' ? 'Captura viva' : 'Captura congelada'}</span></div><div class="fig-body">${cuerpo}</div><figcaption class="cap">${inline(b.alt)}.${b.pie ? ' ' + ctx.seg(b.pie) : ''}<span class="print-medido"> Lecturas con los valores medidos.</span></figcaption></figure>`;
 }
 
 function colorearCodigo(t) {
@@ -388,16 +488,24 @@ function colorearCodigo(t) {
 }
 
 function codigoHTML(ctx, b) {
+  const indice = (ctx.codigos || []).indexOf(b) + 1;
+  const titulo = `A.${indice} · ${b.nombre || 'Cálculo'}`;
+  const resultados = b.produce.length ? `<table class="grid resultados"><thead><tr><th class="l">${ctx.t('variable')}</th><th>${ctx.t('value')}</th><th>${ctx.t('unit')}</th></tr></thead><tbody>${b.produce.map((v) => { const x = ctx.variables[v]; return `<tr><th class="l">${esc(v)}</th><td>${x && Number.isFinite(x.valor) ? esc(neg(formatear(x.valor, x.cifras ?? 3))) : '—'}</td><td>${esc(x?.unidad || '')}</td></tr>`; }).join('')}</tbody></table>` : `<p>${ctx.t('noProducedVariables')}</p>`;
   const nombre = b.lenguaje === 'octave' ? 'Octave' : b.lenguaje === 'python' ? 'Python' : b.lenguaje;
-  const lineas = b.codigo.split('\n').length;
   const salida = ctx.salidas[b.nombre];
-  return `<details class="calc"${b.pliega ? '' : ' open'}><summary><span class="car" aria-hidden="true">▸</span> Cálculo en ${esc(nombre)} · ${lineas} líneas · ${b.ejecuta ? 'ejecutable' : 'solo lectura'}<span class="cs">${esc(b.nombre || 'sin nombre')}</span></summary><div class="cb"><pre class="code">${colorearCodigo(b.codigo)}</pre>${b.produce.length ? `<div class="out-l">Produce</div><pre class="out">${esc(b.produce.join(', '))}</pre>` : ''}${salida ? `<div class="out-l">Salida</div><pre class="out">${esc(salida)}</pre>` : ''}</div></details>`;
+  const pantalla = `<details class="calc"${b.pliega ? '' : ' open'}><summary><span class="car" aria-hidden="true">▸</span> Cálculo en ${esc(nombre)} · ${b.codigo.split('\n').length} líneas · ${b.ejecuta ? 'ejecutable' : 'solo lectura'}<span class="cs">${esc(b.nombre || 'sin nombre')}</span></summary><div class="cb"><pre class="code">${colorearCodigo(b.codigo)}</pre>${b.produce.length ? `<div class="out-l">Produce</div><pre class="out">${esc(b.produce.join(', '))}</pre>` : ''}${salida ? `<div class="out-l">Salida</div><pre class="out">${esc(salida)}</pre>` : ''}</div></details>`;
+  return `${pantalla}<div class="calc-print-ref">Cálculo ${esc(titulo)}: ver ${ctx.t('calculationAppendix')}.</div><section class="calc-print"><h3>${esc(titulo)}</h3><pre class="code">${b.codigo.split('\n').map((l, i) => `<span class="code-line"><i>${i + 1}</i>${colorearCodigo(l) || ' '}</span>`).join('')}</pre><h4>${ctx.t('results')}</h4>${resultados}</section>`;
 }
 
 function circuitoHTML(ctx, b) {
   const c = b.circuito;
   const esc_ = c.escenarios.map((e) => e.nombre).join(' · ') || 'nominal';
-  return `<details class="calc"><summary><span class="car" aria-hidden="true">▸</span> Circuito ${esc(c.id)} · análisis ${esc(c.analisis)} · ${c.elementos.length} elementos<span class="cs">${esc(esc_)} · ${esc(estadoSim(ctx, c))}</span></summary><div class="cb">${botonSim(ctx, c)}<pre class="code">${colorearCodigo(b.codigo.replace(/;/g, ';'))}</pre></div></details>`;
+  const nodo = (e, i) => e.nodos?.[i] || '—';
+  const medido = c.escenarios.some((e) => e.nombre === 'medido');
+  const filas = c.elementos.map((e) => { const m = ctx.variables[`${e.nombre}@medido`] || ctx.variables[`${e.nombre}:med`]; return `<tr><th class="l">${esc(e.nombre)}</th><td>${esc(nodo(e, 0))}</td><td>${esc(nodo(e, 1))}</td><td>${esc(fmtValor(e))}</td>${medido ? `<td>${m && Number.isFinite(m.valor) ? `${esc(formatear(m.valor, 3))}${m.unidad ? ` ${esc(m.unidad)}` : ''}` : '—'}</td>` : ''}</tr>`; }).join('');
+  const sondas = c.sondas.map((s) => `<li><b>${esc(s.nombre)}</b> · ${esc(s.medida)} · ${esc(s.dir || s.ref || '—')}</li>`).join('');
+  const pantalla = `<details class="calc"><summary><span class="car" aria-hidden="true">▸</span> Circuito ${esc(c.id)} · análisis ${esc(c.analisis)} · ${c.elementos.length} elementos<span class="cs">${esc(esc_)}</span></summary><div class="cb">${botonSim(ctx, c)}<pre class="code">${colorearCodigo(b.codigo)}</pre></div></details>`;
+  return `${pantalla}<section class="calc-print circuito-print"><h3>A.0 · Netlist del circuito ${esc(c.id)}</h3><table class="grid"><thead><tr><th class="l">Elemento</th><th>Nodo +</th><th>Nodo −</th><th>Valor nominal</th>${medido ? '<th>Valor medido</th>' : ''}</tr></thead><tbody>${filas}</tbody></table><h4>Sondas</h4><ul>${sondas}</ul></section>`;
 }
 
 // ---------- desarrollo ----------
@@ -461,16 +569,26 @@ function portadaHTML(doc, ctx) {
   if (imp) return `<section class="page cover imp" aria-label="Portada" data-plantilla="importada" data-archivo="${esc(imp.nombre)}">${llenarPortada(imp.html, camposDePortada(esPractica || !titulo ? p : { ...p, titulo }))}</section>`;
   const ed = (txt, ph) => `<span contenteditable="plaintext-only" data-ph="${esc(ph)}">${esc(txt ?? '')}</span>`;
   const [u1, u2] = p.unidad ? String(p.unidad).split(/\s+en\s+/) : [];
+  // Portada en inglés con «idioma: en» en el front matter (por omisión, español).
+  const en = String(doc.meta?.idioma ?? p.idioma ?? '').toLowerCase().startsWith('en');
+  const dic = textosDe(doc);
+  const L = en ? { practica: dic.labReport, profesor: dic.professor, profesora: dic.professorFemale, fecha: (f) => texto(dic, 'cityDate', { date: f }) } : { practica: dic.labReport, profesor: dic.professor, profesora: dic.professorFemale, fecha: (f) => texto(dic, 'cityDate', { date: f }) };
   const cabeza = esPractica
-    ? `<h1 class="cv-title">Práctica${p.numero !== undefined && p.numero !== '' ? ' #' + esc(p.numero) : ''}</h1>
+    ? `<h1 class="cv-title">${L.practica}${p.numero !== undefined && p.numero !== '' ? ' #' + esc(p.numero) : ''}</h1>
 <p class="cv-sub">${ed(p.subtitulo, 'Subtítulo de la práctica')}</p>`
     : `<h1 class="cv-title doc">${ed(titulo, 'Título del trabajo')}</h1>
 <p class="cv-sub">${ed(p.subtitulo, 'Subtítulo')}</p>`;
+  if (p.plantilla === 'duenio') return `<section class="page cover duenio" aria-label="Portada" data-plantilla="duenio"><div class="cv-column">
+<div class="logos"><div class="logo" data-logo="upiita"></div><div class="logo" data-logo="ipn"></div></div>
+<div class="cv-gap cv-gap-first"></div><div class="cv-heading">${cabeza}</div>
+<div class="cv-gap"></div><div class="cv-mid"><div>${ed(p.grupo, 'Grupo')} – ${ed(p.curso ?? p.materia, 'Curso')}</div>${String(p.alumno ?? '').split(';').map((x) => `<div>${ed(x.trim(), 'Nombre del alumno')}</div>`).join('')}<div>${p.profesor ? `${L.profesor}: ${ed(p.profesor, 'Nombre del profesor')}` : `${L.profesora}: ${ed(p.profesora, 'Nombre de la profesora')}`}</div></div>
+<div class="cv-gap"></div><div class="cv-low"><div>${ed(p.carrera, 'Nombre de la carrera')}</div><div>${u2 ? `${esc(u1)} en<br>${esc(u2)}` : esc(p.unidad || '') || 'Unidad Profesional Interdisciplinaria en<br>Ingeniería y Tecnologías Avanzadas'}</div></div>
+<div class="cv-gap cv-gap-last"></div><div class="cv-date">${L.fecha(ed(p.fecha, 'fecha'))}</div></div></section>`;
   return `<section class="page cover" aria-label="Portada" data-plantilla="${esc(p.plantilla || 'clasica-upiita')}"><div class="logos"><div class="logo">logo<br>UPIITA</div><div class="logo">logo<br>IPN</div></div>
 ${cabeza}
-<div class="cv-mid"><div>${ed(p.grupo, 'Grupo')} – ${ed(p.curso ?? p.materia, 'Curso')}</div><div>${ed(p.alumno, 'Nombre del alumno')}</div><div>Profesora: ${ed(p.profesora, 'Nombre de la profesora')}</div></div>
+<div class="cv-mid"><div>${ed(p.grupo, 'Grupo')} – ${ed(p.curso ?? p.materia, 'Curso')}</div>${String(p.alumno ?? '').includes(';') ? String(p.alumno).split(';').map((x) => `<div>${ed(x.trim(), 'Nombre del alumno')}</div>`).join('') : `<div>${ed(p.alumno, 'Nombre del alumno')}</div>`}<div>${p.profesor ? `${L.profesor}: ${ed(p.profesor, 'Nombre del profesor')}` : `${L.profesora}: ${ed(p.profesora, 'Nombre de la profesora')}`}</div></div>
 <div class="cv-low"><div>${ed(p.carrera, 'Nombre de la carrera')}</div><div>${u2 ? `${esc(u1)} en<br>${esc(u2)}` : esc(p.unidad || '') || 'Unidad Profesional Interdisciplinaria en<br>Ingeniería y Tecnologías Avanzadas'}</div></div>
-<div class="cv-date">Ciudad de México a ${ed(p.fecha, 'fecha')}.</div></section>`;
+<div class="cv-date">${L.fecha(ed(p.fecha, 'fecha'))}</div></section>`;
 }
 
 // ---------- bloques → [{html, peso, tipo}] ----------
@@ -489,7 +607,7 @@ function bloqueHTML(ctx, doc, b, st) {
     case 'lista': {
       if (b.manual) return referenciasManuales(ctx, b, b.items.map((i) => i.texto));
       const tag = b.ordenada ? 'ol' : 'ul';
-      return { html: `<${tag} class="lit">${b.items.map((i) => `<li>${ctx.seg(i.texto)}</li>`).join('')}</${tag}>`, peso: b.items.reduce((a, i) => a + largo(i.texto) * 0.2 + 0.12, 0.1) };
+      return { html: `<${tag} class="lit"${b.ordenada && b.inicio > 1 ? ` start="${b.inicio}"` : ''}>${b.items.map((i) => `<li>${ctx.seg(i.texto)}</li>`).join('')}</${tag}>`, peso: b.items.reduce((a, i) => a + largo(i.texto) * 0.2 + 0.12, 0.1) };
     }
     case 'tabla': {
       const rows = b.filas.length, color = b.filas.some((f) => f.celdas.some((c) => /\{\{color:/.test(c)));
@@ -502,11 +620,39 @@ function bloqueHTML(ctx, doc, b, st) {
     case 'respuesta': {
       const alto = String(b.atributos.alto || '');
       const h = parseFloat(alto) || 0;
-      return { html: h ? `<div class="concl" contenteditable="plaintext-only" aria-label="Respuesta" style="min-height:${esc(alto)}"></div>` : '<div class="ans" contenteditable="plaintext-only" aria-label="Respuesta"></div>', peso: h ? h + 0.3 : 0.9 };
+      return { html: b.nombre === 'respuesta' && b.texto ? `<div class="respuesta-texto"><b>Respuesta.</b> ${ctx.seg(b.texto)}</div>` : h ? `<div class="concl respuesta-lineas" contenteditable="plaintext-only" aria-label="Respuesta" style="min-height:${esc(alto)}"></div>` : '<div class="ans respuesta-lineas" contenteditable="plaintext-only" aria-label="Respuesta"></div>', peso: h ? h + 0.3 : 0.9 };
     }
     case 'contenedor': {
       if (b.nombre === 'requisito') return { html: `<div class="req">${ctx.seg(b.texto)}</div>`, peso: largo(b.texto) * 0.2 + 0.45 };
+      if (b.nombre === 'respuesta') return { html: `<div class="respuesta-texto"><b>Respuesta.</b> ${ctx.seg(b.texto)}</div>`, peso: largo(b.texto) * 0.2 + 0.4 };
       return { html: `<div class="req">${ctx.seg(b.texto)}</div>`, peso: largo(b.texto) * 0.2 + 0.45 };
+    }
+    case 'paso': {
+      const c = b.campos || {}, a = b.atributos || {};
+      const get = (k, d = '') => esc(c[k] ?? d);
+      const circuito = String(c.circuito || a.circuito || '');
+      const dibujo = circuito ? `<img class="paso-circuito" src="${esc(circuito)}" alt="${get('alt', 'Circuito del paso')}" loading="lazy">` : '';
+      const logMin=Math.log10(Number(a.min||100)),logMax=Math.log10(Number(a.max||1000000)),logStart=Math.log10(Number(a.inicio||a.min||100));
+      const acciones = b.paso === 'grafica' ? `<p>${get('pregunta')}</p><label>${get('variable','AOL')} <input data-role="slider" type="range" min="${logMin}" max="${logMax}" value="${logStart}" step="0.01" aria-label="${get('variable','AOL')}"><output></output></label><label>Parámetros <input data-role="parametros" value="${get('parametros','R1=1kΩ, Rf=10kΩ, Vin=0.5V')}" readonly></label><div class="paso-grafica" data-role="grafica" aria-label="Gráfica de la respuesta"></div><p>Ganancia cerrada: <output class="paso-valor" data-role="ganancia"></output> · Diferencia entre entradas: <output class="paso-valor" data-role="diferencia"></output></p><button type="button" class="btn" data-action="confirmar">Confirmar variables</button>`
+        : b.paso === 'mover' ? `<label>${get('control','AOL')} <input data-role="slider" type="range" min="${logMin}" max="${logMax}" value="${logStart}" step="0.01" aria-label="Ganancia de lazo abierto"><output></output></label><p>Ganancia de lazo abierto: <output class="paso-valor" data-role="aol"></output> · Diferencia entre entradas: <output class="paso-valor" data-role="diferencia"></output></p><p>${get('pregunta')}</p><label>Voltaje en vm (V) <input data-role="respuesta" aria-label="Voltaje en el nodo inversor"></label><button type="button" class="btn" data-action="responder" disabled>Responder</button>`
+        : b.paso === 'predecir' ? `<label>Predicción (V) <input data-role="respuesta" aria-label="Predicción de voltaje" inputmode="decimal" type="number" step="any" required></label><button type="button" class="btn" data-action="simular">Enviar y simular</button><div class="paso-comparacion" data-role="comparacion" hidden><p>Tu predicción: <output data-role="prediccion"></output> V · Salida simulada: <output data-role="salida"></output> V</p><div class="paso-grafica" data-role="grafica" aria-label="Gráfica de predicción y simulación"></div></div>`
+        : b.paso === 'derivar' ? `<math-field data-role="respuesta" aria-label="Expresión de ganancia" virtual-keyboard-mode="onfocus"></math-field><button type="button" class="btn" data-action="responder">Comprobar expresión</button>`
+        : `<p>${get('pregunta')}</p><button type="button" class="btn" data-action="medir">Medir nodos</button><div data-role="medidas"></div><label>Componente con falla <select data-role="respuesta">${String(c.opciones || 'Rf abierta|Exceso de ganancia').split('|').map(x=>`<option>${esc(x)}</option>`).join('')}</select></label><button type="button" class="btn" data-action="responder">Comprobar</button>`;
+      const pasoId = String(a.id || `paso-${b.linea}`);
+      const ecuacion=c.ecuacion?ctx.seg(`$${c.ecuacion}$`):'';
+      const diagnosticos=b.paso==='derivar'?`<details data-role="pista-1"><summary>Pista 1</summary><p>Aplica la ley de corrientes de Kirchhoff en el nodo inversor y usa la corriente de entrada ideal nula.</p></details><details data-role="pista-2" hidden><summary>Pista 2</summary><p>Con realimentación negativa y operación lineal, vm≈0. Iguala (vin−vm)/R1 con (vm−vout)/Rf.</p></details>`:'';
+      const gated=['predecir','derivar'].includes(b.paso);
+      return { html: `<section class="paso-interactivo" data-paso="${esc(b.paso)}" data-id="${esc(pasoId)}" data-gated="${gated}" data-config="${esc(JSON.stringify({...a,...c}))}"><h3>${get('titulo', b.paso)}</h3>${get('texto') ? `<p>${get('texto')}</p>` : ''}${dibujo}${ecuacion?`<p class="paso-ecuacion">${ecuacion}</p>`:''}<div class="paso-controles">${acciones}</div><p class="paso-estado" role="status" aria-live="polite"></p>${diagnosticos}<details data-role="solucion"${gated?' hidden':''}><summary>Ver solución completa</summary><div>${get('solucion')}</div></details>${get('pista') ? `<details><summary>Pista</summary><p>${get('pista')}</p></details>` : ''}</section>`, peso: 2.1 };
+    }
+    case 'laboratorio': {
+      const id = String(b.atributos.id || '');
+      if (!/^[a-z0-9-]+$/.test(id)) return { html: '<p>Identificador de laboratorio inválido.</p>', peso: 0.3 };
+      return { html: `<div class="req bloque-laboratorio" data-laboratorio="${esc(id)}"><button class="sim-btn" type="button" data-abrir-laboratorio="${esc(id)}">Abrir en el laboratorio</button><span role="status"></span></div>`, peso: 0.4 };
+    }
+    case 'estudio': {
+      const preguntas = String(b.atributos.preguntas || '').split(',').filter(x => /^[0-7][0-9A-HJKMNP-TV-Z]{25}$/.test(x));
+      const tarjetas = String(b.atributos.tarjetas || '').split(',').filter(x => /^[0-7][0-9A-HJKMNP-TV-Z]{25}$/.test(x));
+      return { html: `<section class="req bloque-estudio" data-preguntas="${esc(preguntas.join(','))}" data-tarjetas="${esc(tarjetas.join(','))}"><p class="estudio-aviso" role="status">Cargando actividad de estudio…</p><div class="estudio-contenido"></div></section>`, peso: 1.4 };
     }
     case 'desarrollo': return { html: desarrolloHTML(ctx, doc, b), peso: 4.8 + b.items.filter((i) => ['lkv', 'ohm', 'caracteristicas', 'lck-nodos'].includes(i.tipo)).length * 0.8 };
     default: return { html: '', peso: 0 };
@@ -550,6 +696,8 @@ function atributosEstilo(estilo) {
  * opciones: {variables, esquemas:{idCircuito:svg}, salidas:{celda:texto}}
  */
 export function renderDocumento(doc, opciones = {}) {
+  opciones = { ...opciones, textos: textosDe(doc) };
+  opciones = { ...opciones, codigos: doc.codigos };
   const ctx = crearCtx({ ...opciones, circuitos: doc.circuitos });
   const st = { fig: 0 };
   if (!opciones.tablasEdit) ctx.tablasEdit = tablasDeEscenarios(doc);
@@ -558,13 +706,19 @@ export function renderDocumento(doc, opciones = {}) {
   const items = doc.bloques.flatMap((b) => bloqueHTML(ctx, doc, b, st));
   const paginas = paginar(items, capacidadPagina(doc.estilo));
   const pie = doc.meta.pie ? ctx.seg(String(doc.meta.pie)) : '';
-  const hayPortada = doc.meta.portada !== undefined;
-  let n = 0; // la portada nunca lleva número: el cuerpo empieza en «Página 1»
+  const pieCrudo = doc.meta.pie ? String(doc.meta.pie) : '';
+  const pieCSS = `"${[...pieCrudo].map((c) => `\\${c.codePointAt(0).toString(16)} `).join('')}"`;
+  const hayPortada = !opciones.modoClase && doc.meta.portada !== undefined;
+  // En papel los márgenes los aporta @page: una caja de 8.5in dentro del área
+  // imprimible haría que Chromium redujera la escala de todo el PDF.
+  const margenPortada = hayPortada && doc.meta.portada?.plantilla === 'duenio' && !portadaImportada(doc.meta, ctx.portadas) ? 'margin:1in;' : '';
+  let n = 0; // la portada nunca lleva número.
   const hojas = paginas.map((p) => {
     n++;
-    return `<section class="page" aria-label="Página ${n}">${p.map((x) => x.html).join('')}<div class="pg-foot">${pie ? pie + ' · ' : ''}Página ${n}</div></section>`;
+    return `<section class="page" aria-label="${texto(opciones.textos, 'page', { n })}">${p.map((x) => x.html).join('')}<div class="pg-foot">${pie ? pie + ' · ' : ''}${texto(opciones.textos, 'page', { n })}</div></section>`;
   });
-  return `<div${doc.estilo ? atributosEstilo(doc.estilo) : ' class="documento"'}>${hayPortada ? portadaHTML(doc, ctx) : ''}${hojas.join('\n')}</div>`;
+  const anexo = doc.codigos.length || doc.circuitos.length ? `<section class="page anexo"><h2>${texto(opciones.textos, 'calculationAppendix')}</h2>${doc.bloques.filter((b) => b.tipo === 'circuito' || b.tipo === 'codigo').map((b) => b.tipo === 'circuito' ? circuitoHTML(ctx, b) : codigoHTML(ctx, b)).join('')}<div class="pg-foot">${pie}</div></section>` : '';
+  return `<style class="print-page-meta">@page{size:letter;margin:2.5cm;@bottom-center{content:${pieCSS} " · " counter(page) " / " counter(pages);font:8pt "Segoe UI",Arial,sans-serif;color:#555} }${hayPortada ? `@page:first{${margenPortada}@bottom-center{content:none} }` : ''}</style><div${doc.estilo ? atributosEstilo(doc.estilo) : ' class="documento"'}>${hayPortada ? portadaHTML(doc, ctx) : ''}${hojas.join('\n')}${anexo}</div>`;
 }
 
 /** Documento HTML completo e independiente (para exportar o probar). */

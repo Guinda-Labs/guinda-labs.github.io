@@ -1,0 +1,328 @@
+---
+aulac: 1
+plantilla: reporte-practica
+portada:
+  plantilla: clasica-upiita
+  numero: 1
+  subtitulo: Leyes de Kirchhoff
+  grupo: Grupo 2XX0
+  curso: Teoría de los Circuitos
+  alumno: Nombre del alumno
+  profesora: Nombre de la profesora
+  carrera: Nombre de la carrera
+  unidad: Unidad Profesional Interdisciplinaria en Ingeniería y Tecnologías Avanzadas
+  fecha: Fecha de entrega
+pie: "Práctica: Leyes de Kirchhoff"
+---
+
+# Práctica: Análisis y comprobación por las Leyes de Kirchhoff
+Teoría de los Circuitos · Circuito resistivo con dos fuentes de CD
+
+| | |
+|---|---|
+| Nombre(s): | ::: campo ::: |
+| Grupo / equipo: | ::: campo ::: |
+| Fecha: | ::: campo ::: |
+
+## Objetivos
+1. Aplicar la Ley de Corrientes de Kirchhoff (LCK) y la Ley de Voltajes de Kirchhoff (LVK) para resolver el circuito de la figura 1 por corrientes de rama.
+2. Cotejar las corrientes y voltajes medidos con el multímetro en las puntas de prueba de la figura 1 contra los valores calculados y simulados.
+
+## Material
+- 6 resistencias de ¼ W: R1 = 470 Ω, R2 = 330 Ω, R3 = 1 kΩ, R4 = 330 Ω, R5 = 560 Ω y R6 = 470 Ω; todas de cinco bandas y tolerancia café de ±1 %.
+- 2 fuentes de CD: V1 = 12 V y V3 = 9 V (puede usarse una batería de 9 V para V3).
+- 1 placa de prueba (protoboard) y cables para interconexión.
+- 1 multímetro digital que mida voltaje de CD y corriente en escala de miliamperes.
+- 4 cables banana-caimán para conectar las fuentes al circuito.
+
+## Equipo a usar
+::: requisito
+Configure las fuentes y mida con el multímetro su valor real: V1 deberá proporcionar 12 V y V3 a 9 V.
+
+**Requisito de ingreso.** El análisis por Kirchhoff (Anexo 1) y la simulación (Anexo 2) deberán realizarse con los valores reales medidos con el óhmetro, por lo que el día del laboratorio ya deberá tener todos los cálculos de corrientes, voltajes y potencias, así como las tablas impresas para registrar sus mediciones. En caso contrario NO SE ACEPTARÁ SU INGRESO. El procedimiento de armado y medición lo desarrolla cada equipo y se entrega en el reporte.
+:::
+
+## Circuito
+```circuito id=circ1 analisis=dc
+escenarios: nominal, medido(R=tabla1.R, V1=tabla1.V1, V3=tabla1.V3)
+V1 n1 nm 12
+R1 n1 n2 470
+R2 nm gnd 330
+R3 n2 gnd 1k
+R6 n2 gnd 470
+R4 n2 t 330
+V3 t u 9
+R5 u gnd 560
+.sonda PR1 i(R1) dir="n1→n2"
+.sonda PR2 i(R4) dir="n2→t"
+.sonda PR3 i(R6) dir="n2→gnd"
+.sonda PR4 i(R3) dir="n2→gnd"
+.sonda PR5 v(n2) ref=gnd
+.sonda PR6 v(t) ref=gnd
+.sonda nodo1 v(n1) ref=gnd
+.sonda VR2 v(R2)
+.sonda VR1 v(R1)
+.sonda VR3 v(R3)
+.sonda VR4 v(R4)
+.sonda VR5 v(R5)
+.sonda VR6 v(R6)
+.sonda VR2G v(gnd) ref=nm
+```
+
+![Figura 1](captura:circ1#dc@nominal "Circuito a analizar y armar. Las flechas de PR1 a PR4 indican el sentido de la corriente que debe reportarse; PR5 y PR6 miden voltaje respecto a GND; XMM1 mide el voltaje en R2.")
+
+## Actividades a reportar
+### 1. Valores medidos de los componentes
+Medir el valor real de las resistencias fuera del circuito. Anotar los valores obtenidos y los valores comerciales registrados en su código de colores.
+
+| Componente | R1 | R2 | R3 | R4 | R5 | R6 | V1 | V3 |
+|---|---|---|---|---|---|---|---|---|
+| Valor propuesto | 470 Ω | 330 Ω | 1 kΩ | 330 Ω | 560 Ω | 470 Ω | 12 V | 9 V |
+| Código de bandas / tolerancia | ±1 % | ±1 % | ±1 % | ±1 % | ±1 % | ±1 % | Fuente de laboratorio | Batería de 9 V |
+| Valor medido | 473 Ω | 332 Ω | 986 Ω | 326 Ω | 554 Ω | 479 Ω | 11.85 V | 8.57 V |
+| Error % respecto al propuesto | {{=desv(R1)}} | {{=desv(R2)}} | {{=desv(R3)}} | {{=desv(R4)}} | {{=desv(R5)}} | {{=desv(R6)}} | {{=desv(V1)}} | {{=desv(V3)}} |
+: Tabla 1. Registro de resistencias. Las seis resistencias son de cinco bandas (película metálica) con tolerancia café de ±1 %. {#tabla1}
+
+### 2. Análisis por Kirchhoff
+Aplicando las Leyes de Kirchhoff, resolver el circuito de la figura 1. Anexar (Anexo 1) el planteamiento de las ecuaciones de LCK y LVK y su solución detallada, con los valores medidos de la Tabla 1.
+
+La celda Solucion ejecuta ese análisis con los datos medidos, en kΩ, mA y V.
+
+```octave nombre=Solucion produce="PR1 PR2 PR3 PR4 I1 I2 I3 I4 PR5 PR6 nodo1 VR1 VR2 VR3 VR4 VR5 VR6 VR2G" pliega ejecuta
+R1 = 0.473; R2 = 0.332; R3 = 0.986; R4 = 0.326; R5 = 0.554; R6 = 0.479;
+V1 = 11.85; V3 = 8.57;
+A = [1/R1+1/R2 -1/R1 0 0; -1/R1 1/R1+1/R3+1/R4+1/R6 -1/R4 0; 0 -1/R4 1/R4 1/R5; 0 0 1 -1];
+b = [-V1/R1; V1/R1; 0; V3];
+N = A \ b;
+nm = N(1); n2 = N(2); t = N(3); u = N(4); n1 = nm+V1;
+PR1 = (n1-n2)/R1; PR2 = (n2-t)/R4; PR3 = n2/R6; PR4 = n2/R3;
+I1 = PR1; I2 = PR2; I3 = PR3; I4 = PR4;
+PR5 = n2; PR6 = t; nodo1 = n1;
+VR1 = n1-n2; VR2 = nm; VR3 = n2; VR4 = n2-t; VR5 = u; VR6 = n2; VR2G = -nm;
+printf("PR1 = %.5f mA\nPR2 = %.5f mA\nPR3 = %.5f mA\nPR4 = %.5f mA\nI1 = %.5f mA\nI2 = %.5f mA\nI3 = %.5f mA\nI4 = %.5f mA\nPR5 = %.5f V\nPR6 = %.5f V\nnodo1 = %.5f V\nVR1 = %.5f V\nVR2 = %.5f V\nVR3 = %.5f V\nVR4 = %.5f V\nVR5 = %.5f V\nVR6 = %.5f V\nVR2G = %.5f V\n", PR1,PR2,PR3,PR4,I1,I2,I3,I4,PR5,PR6,nodo1,VR1,VR2,VR3,VR4,VR5,VR6,VR2G);
+```
+
+### 3. Corrientes en las puntas de prueba
+Registrar las corrientes de PR1 a PR4 con el signo que corresponde a la dirección de la flecha de cada punta. Anotar el porcentaje de error en caso de diferencias.
+
+| Punta de prueba · mA | PR1 | PR2 | PR3 | PR4 |
+|---|---|---|---|---|
+| Calculado | {{PR1:calc:mA:3}} | {{PR2:calc:mA:3}} | {{PR3:calc:mA:3}} | {{PR4:calc:mA:3}} |
+| Simulado (nominal) | {{PR1@nominal:mA:3}} | {{PR2@nominal:mA:3}} | {{PR3@nominal:mA:3}} | {{PR4@nominal:mA:3}} |
+| Simulado (valores medidos) | {{PR1@medido:mA:3}} | {{PR2@medido:mA:3}} | {{PR3@medido:mA:3}} | {{PR4@medido:mA:3}} |
+| Medido | 8.90 | -4.50 | 9.45 | 4.60 |
+| Error % respecto al calculado | {{=err(PR1)}} | {{=err(PR2)}} | {{=err(PR3)}} | {{=err(PR4)}} |
+| Error % respecto al simulado (valores medidos) | {{=err(PR1@medido)}} | {{=err(PR2@medido)}} | {{=err(PR3@medido)}} | {{=err(PR4@medido)}} |
+: Tabla 2. Registro de corrientes.
+
+### 4. Voltajes en las puntas de prueba
+Registrar los voltajes en PR5 y PR6 (respecto a GND), en el nodo 1 y el voltaje que indica XMM1 en R2 (terminal + del lado de V1). Indicar a qué elementos corresponde cada punto medido.
+
+| Punto de medición · V | nodo1 | PR5 (nodo 2) | PR6 | XMM1 (VR2) |
+|---|---|---|---|---|
+| Calculado | {{nodo1:calc:V:3}} | {{PR5:calc:V:3}} | {{PR6:calc:V:3}} | {{VR2:calc:V:3}} |
+| Simulado (nominal) | {{nodo1@nominal:V:3}} | {{PR5@nominal:V:3}} | {{PR6@nominal:V:3}} | {{VR2@nominal:V:3}} |
+| Simulado (valores medidos) | {{nodo1@medido:V:3}} | {{PR5@medido:V:3}} | {{PR6@medido:V:3}} | {{VR2@medido:V:3}} |
+| Medido | 8.60 | 4.50 | 5.99 | -2.97 |
+| Error % respecto al calculado | {{=err(nodo1)}} | {{=err(PR5)}} | {{=err(PR6)}} | {{=err(VR2)}} |
+| Error % respecto al simulado (valores medidos) | {{=err(nodo1@medido)}} | {{=err(PR5@medido)}} | {{=err(PR6@medido)}} | {{=err(VR2@medido)}} |
+: Tabla 3. Registro de voltajes.
+
+### Tensiones en los elementos
+La punta roja se coloca en el lado indicado. VR2 se reporta con la polaridad indicada para XMM1.
+
+| Tensión · V | VR1 (R1, lado nodo 1) | VR2G (R2, lado GND) | VR3 (R3, lado nodo 2) | VR4 (R4, lado nodo 2) | VR5 (R5, lado V3−, arriba) | VR6 (R6, lado nodo 2) |
+|---|---|---|---|---|---|---|
+| Medido | 4.38 | 2.96 | 4.51 | -1.58 | -2.71 | 4.51 |
+| Calculado | {{VR1:calc:V:3}} | {{VR2G:calc:V:3}} | {{VR3:calc:V:3}} | {{VR4:calc:V:3}} | {{VR5:calc:V:3}} | {{VR6:calc:V:3}} |
+| Simulado (valores medidos) | {{VR1@medido:V:3}} | {{VR2G@medido:V:3}} | {{VR3@medido:V:3}} | {{VR4@medido:V:3}} | {{VR5@medido:V:3}} | {{VR6@medido:V:3}} |
+| Error % | {{=err(VR1)}} | {{=err(VR2G)}} | {{=err(VR3)}} | {{=err(VR4)}} | {{=err(VR5)}} | {{=err(VR6)}} |
+: Tensiones en los elementos. Las polaridades rojas se indican en los encabezados.
+
+### 5. Comprobación de las Leyes de Kirchhoff
+Con los valores medidos, comprobar que la suma de corrientes en el nodo 2 y la suma de voltajes en cada malla son cero.
+
+Los residuos medidos se calculan a partir de las lecturas de las Tablas 2 y 4. Se usan las tensiones medidas en los elementos para la LVK.
+
+```octave nombre=Residuos produce="LCK2calc LVK1calc LVK2calc LVK3calc LCK2med LVK1med LVK2med LVK3med" ejecuta pliega
+R1 = 0.473; R2 = 0.332; R3 = 0.986; R4 = 0.326; R5 = 0.554; R6 = 0.479; V1 = 11.85; V3 = 8.57;
+AA = [1/R1+1/R2 -1/R1 0 0; -1/R1 1/R1+1/R3+1/R4+1/R6 -1/R4 0; 0 -1/R4 1/R4 1/R5; 0 0 1 -1];
+NN = AA \ [-V1/R1; V1/R1; 0; V3];
+nm = NN(1); n2 = NN(2); t = NN(3); n1 = nm+V1;
+I1 = (n1-n2)/R1; I2 = (n2-t)/R4; I3 = n2/R6; I4 = n2/R3;
+LCK2calc = I1-I2-I3-I4;
+LVK1calc = -V1+R1*I1+R2*I1+R3*I4;
+LVK2calc = R3*I4-R6*I3;
+LVK3calc = V3+R4*I2+R5*I2-R6*I3;
+M1 = 8.90; M2 = -4.50; M3 = 9.45; M4 = 4.60;
+VR1m = 4.38; VR2m = 2.96; VR3m = 4.51; VR4m = -1.58; VR5m = -2.71; VR6m = 4.51;
+LCK2med = M1-M2-M3-M4;
+LVK1med = -11.85+VR1m+VR2m+VR3m;
+LVK2med = VR3m-VR6m;
+LVK3med = 8.57+VR4m+VR5m-VR6m;
+printf("LCK2calc = %.5f mA\nLVK1calc = %.5f V\nLVK2calc = %.5f V\nLVK3calc = %.5f V\nLCK2med = %.5f mA\nLVK1med = %.5f V\nLVK2med = %.5f V\nLVK3med = %.5f V\n",LCK2calc,LVK1calc,LVK2calc,LVK3calc,LCK2med,LVK1med,LVK2med,LVK3med);
+```
+
+| Comprobación | Ecuación | Calculado | Medido |
+|---|---|---|---|
+| LCK, nodo 2 | PR1 − PR2 − PR3 − PR4 = 0 | {{LCK2calc:calc:mA:3}} | {{LCK2med:calc:mA:3}} |
+| LVK, malla 1 | −V1 + VR1 + VR2 + VR3 = 0 | {{LVK1calc:calc:V:3}} | {{LVK1med:calc:V:3}} |
+| LVK, malla 2 | VR3 − VR6 = 0 | {{LVK2calc:calc:V:3}} | {{LVK2med:calc:V:3}} |
+| LVK, malla 3 | V3 + VR4 + VR5 − VR6 = 0 | {{LVK3calc:calc:V:3}} | {{LVK3med:calc:V:3}} |
+: Tabla 4. Residuos calculados y obtenidos con las lecturas del equipo.
+
+### 6. Potencias
+Comprobar que las corrientes de las fuentes salen por el terminal positivo o entran por él, e indicar si las fuentes donan o consumen potencia.
+
+La potencia de una fuente es negativa cuando entrega energía. Para las resistencias se presenta la potencia absorbida. La celda calcula tanto el balance obtenido de los valores medidos de la Tabla 1 como el balance con las lecturas del equipo.
+
+```octave nombre=Potencias produce="PV1calc PV3calc PR1calc PR2calc PR3calc PR4calc PR5calc PR6calc Ptotalcalc PV1med PV3med PR1med PR2med PR3med PR4med PR5med PR6med Ptotalmed" ejecuta pliega
+R1 = 0.473; R2 = 0.332; R3 = 0.986; R4 = 0.326; R5 = 0.554; R6 = 0.479; V1 = 11.85; V3 = 8.57;
+AA = [1/R1+1/R2 -1/R1 0 0; -1/R1 1/R1+1/R3+1/R4+1/R6 -1/R4 0; 0 -1/R4 1/R4 1/R5; 0 0 1 -1];
+NN = AA \ [-V1/R1; V1/R1; 0; V3];
+nm = NN(1); n2 = NN(2); t = NN(3); u = NN(4); n1 = nm+V1;
+I1 = (n1-n2)/R1; I2 = (n2-t)/R4; I3 = n2/R6; I4 = n2/R3;
+PV1calc = -V1*I1; PV3calc = V3*I2;
+PR1calc = R1*I1^2; PR2calc = R2*I1^2; PR3calc = R3*I4^2; PR4calc = R4*I2^2; PR5calc = R5*I2^2; PR6calc = R6*I3^2;
+Ptotalcalc = PV1calc+PV3calc+PR1calc+PR2calc+PR3calc+PR4calc+PR5calc+PR6calc;
+M1 = 8.90; M2 = -4.50; M3 = 9.45; M4 = 4.60;
+PV1med = -11.85*M1; PV3med = 8.57*M2;
+PR1med = 4.38*M1; PR2med = 2.96*M1; PR3med = 4.51*M4; PR4med = 1.58*abs(M2); PR5med = 2.71*abs(M2); PR6med = 4.51*M3;
+Ptotalmed = PV1med+PV3med+PR1med+PR2med+PR3med+PR4med+PR5med+PR6med;
+printf("PV1calc = %.5f mW\nPV3calc = %.5f mW\nPR1calc = %.5f mW\nPR2calc = %.5f mW\nPR3calc = %.5f mW\nPR4calc = %.5f mW\nPR5calc = %.5f mW\nPR6calc = %.5f mW\nPtotalcalc = %.5f mW\nPV1med = %.5f mW\nPV3med = %.5f mW\nPR1med = %.5f mW\nPR2med = %.5f mW\nPR3med = %.5f mW\nPR4med = %.5f mW\nPR5med = %.5f mW\nPR6med = %.5f mW\nPtotalmed = %.5f mW\n",PV1calc,PV3calc,PR1calc,PR2calc,PR3calc,PR4calc,PR5calc,PR6calc,Ptotalcalc,PV1med,PV3med,PR1med,PR2med,PR3med,PR4med,PR5med,PR6med,Ptotalmed);
+```
+
+| Componente | Potencia calculada · mW | Potencia medida · mW | Intercambio |
+|---|---|---|---|
+| V1 | {{PV1calc:calc:mW:2}} | {{PV1med:calc:mW:2}} | Dona |
+| V3 | {{PV3calc:calc:mW:2}} | {{PV3med:calc:mW:2}} | Dona |
+| R1 | {{PR1calc:calc:mW:2}} | {{PR1med:calc:mW:2}} | Consume |
+| R2 | {{PR2calc:calc:mW:2}} | {{PR2med:calc:mW:2}} | Consume |
+| R3 | {{PR3calc:calc:mW:2}} | {{PR3med:calc:mW:2}} | Consume |
+| R4 | {{PR4calc:calc:mW:2}} | {{PR4med:calc:mW:2}} | Consume |
+| R5 | {{PR5calc:calc:mW:2}} | {{PR5med:calc:mW:2}} | Consume |
+| R6 | {{PR6calc:calc:mW:2}} | {{PR6med:calc:mW:2}} | Consume |
+| Balance algebraico | {{Ptotalcalc:calc:mW:2}} | {{Ptotalmed:calc:mW:2}} | Suma algebraica |
+: Tabla 5. Potencias obtenidas del cálculo y de las mediciones.
+
+### Análisis de discrepancias
+Con el voltaje medido de ambas fuentes, las corrientes, los voltajes de nodo y las tensiones de elemento quedan dentro de ±5 % del calculado. La mayor desviación es la de R5 ({{=err(VR5)}}). Casi ninguna lectura cabe en la banda de la exactitud de los instrumentos, de 1 a 2 %, lo que indica una causa sistemática adicional.
+
+1. **Las tensiones de elemento piden una batería más alta que la medida.** Las mallas 1 y 2 cierran en {{LVK1med:calc:V:3}} y {{LVK2med:calc:V:3}}, pero la malla 3 deja {{LVK3med:calc:V:3}}: las tensiones de R4, R5 y R6 corresponden a una batería de unos 8.8 V, no a los {{V3:med:V:2}} leídos.
+2. **Las corrientes piden una batería más baja.** PR2 es la corriente de la rama de la batería y la más sensible a su voltaje. El amperímetro marcó {{PR2:med:mA:2}}, alrededor de 7 % menos en magnitud de lo que indican las tensiones de R4 y R5, que se midieron cuando la batería estaba más alta. Esa misma diferencia es la que deja la LCK del nodo 2 con corrientes medidas en {{LCK2med:calc:mA:3}}.
+3. **El nodo 1.** Es la única lectura aislada que no concuerda con el resto ({{=err(nodo1)}}). En el protoboard, ese punto comparte el contacto con los caimanes de V1 y con la entrada del amperímetro de PR1, por lo que atribuimos la diferencia a la colocación de la punta.
+
+La interpretación consistente con los tres conjuntos de lecturas es que la batería varió unos 0.3 V durante la sesión. Una batería de 9 V con una carga sostenida de unos 5 mA, que además se desconecta y reconecta en cada inserción del amperímetro, se comporta así; la fuente de laboratorio, regulada, no.
+
+## Procedimiento de armado y medición
+1. Con el circuito desarmado, medir cada resistencia con el óhmetro en el rango de 2 kΩ, sin tocar las terminales con los dedos, y registrar la Tabla 1.
+2. Encender la fuente de laboratorio y ajustar V1 a 12 V leyendo con el voltímetro en sus terminales; medir el voltaje de la batería de 9 V. Registrar ambos valores, de preferencia con el circuito ya conectado, porque bajo carga pueden bajar.
+3. Armar el circuito en el protoboard según la figura 1, con un riel común para GND, y conectar las fuentes con los cables banana-caimán respetando la polaridad.
+4. Medir los voltajes con la punta negra en GND: nodo 1, nodo 2 y V3(+). Medir VR2 con la punta roja en la terminal de R2 del lado de V1.
+5. Para cada corriente, apagar las fuentes, abrir la rama en el punto de la punta de prueba e insertar el amperímetro (rango de 20 mA o 200 mA) con la punta roja del lado de donde parte la flecha. Encender y leer: el signo de la lectura es el de la corriente respecto a la flecha. Cerrar la rama antes de pasar a la siguiente.
+6. Al terminar las corrientes, volver a medir V1 y V3 para detectar la deriva de las fuentes durante la práctica.
+
+## Anexo 1 · Desarrollo
+::: desarrollo n=1 circuito=circ1
+- ramas: I1=PR1 (R1, n1→n2); I2=PR2 (R4, n2→t); I3=PR3 (R6, n2→gnd); I4=PR4 (R3, n2→gnd)
+- lkv M1 "V1 · R1 · R2 · R3":
+  $$ -V_1 + (R_1+R_2)I_1 + R_3 I_4 = 0 $$
+- lkv M2 "R3 · R6":
+  $$ R_3 I_4 - R_6 I_3 = 0 $$
+- lkv M3 "R4 · V3 · R5 · R6":
+  $$ V_3 + (R_4+R_5)I_2 - R_6 I_3 = 0 $$
+- lck N2: $$ I_1 - I_2 - I_3 - I_4 = 0 $$
+- sistema (datos medidos; kΩ·mA = V): matriz=[[1,-1,-1,-1],[805,0,0,986],[0,0,-479,986],[0,880,-479,0]] incognitas=[I1,I2,I3,I4] rhs=[0,11.85,0,-8.57] resuelve=Solucion
+:::
+
+## Anexo 2 · Simulación
+La simulación DC presenta el circuito con los valores nominales y con los datos medidos de la Tabla 1. El cálculo de la fila «Calculado» usa los valores medidos, como establece el requisito de ingreso.
+
+## 7. Preguntas de repaso y reflexión
+Responda en su reporte con base en su análisis y sus mediciones.
+
+1. Enuncie la Ley de Corrientes y la Ley de Voltajes de Kirchhoff. ¿Qué principio físico de conservación sustenta a cada una?
+
+::: respuesta
+LCK: la suma algebraica de las corrientes que concurren en un nodo es cero; lo que entra es igual a lo que sale. Se sustenta en la conservación de la carga eléctrica, porque en un nodo ideal no se acumula carga.
+
+LVK: la suma algebraica de los voltajes a lo largo de cualquier trayectoria cerrada es cero. Se sustenta en la conservación de la energía: el campo electrostático es conservativo, así que una carga que recorre una malla y vuelve a su punto de partida no gana ni pierde energía neta.
+
+En nuestro circuito, con los valores calculados, la LCK del nodo 2 y las tres LVK cierran en cero. Con las tensiones medidas, las mallas 1 y 2 cierran en {{LVK1med:calc:V:3}} y {{LVK2med:calc:V:3}}.
+:::
+
+2. En su análisis, la corriente de PR2 resultó negativa respecto a la flecha. ¿Significa esto un error en el planteamiento? Explique qué indica el signo y cómo se interpreta en la medición.
+
+::: respuesta
+No es un error. La flecha de PR2 es un sentido de referencia que fijamos antes de resolver. El valor calculado, {{PR2:calc:mA:3}}, indica que la corriente real circula al revés: sale de V3(+) y va hacia el nodo 2.
+
+Esto concuerda con los potenciales. El terminal positivo de V3 está a {{PR6:calc:V:3}} y el nodo 2 a {{PR5:calc:V:3}}, así que la corriente baja de potencial al cruzar R4 de derecha a izquierda.
+
+En la medición conectamos el amperímetro con la punta roja del lado donde empieza la flecha. Por eso marcó {{PR2:med:mA:2}}, con el mismo signo que el cálculo. Una consecuencia es que V3 dona potencia ({{PV3calc:calc:mW:2}}) aunque la flecha apunte hacia su terminal positivo.
+:::
+
+3. Para un circuito con n nodos y r ramas, ¿cuántas ecuaciones de LCK y cuántas de LVK son independientes? Compruébelo con el circuito de la figura 1.
+
+::: respuesta
+Para $n$ nodos y $r$ ramas hay $n - 1$ ecuaciones de LCK independientes y $r - n + 1$ de LVK.
+
+Contando solo los nodos esenciales, nuestro circuito tiene $n = 2$ (nodo 2 y GND) y $r = 4$ ramas (V1-R1-R2, R3, R6 y R4-V3-R5). Resultan 1 ecuación de LCK y 3 de LVK: cuatro ecuaciones para las cuatro corrientes de rama, que son las del Anexo 1.
+
+Si se cuentan todas las uniones entre elementos, $n = 6$ y $r = 8$, y salen 5 ecuaciones de LCK y 3 de LVK. Las cuatro ecuaciones de LCK adicionales solo dicen que la corriente es la misma en los elementos en serie. En ambos conteos hay 3 mallas independientes.
+:::
+
+4. R3 y R6 tienen exactamente el mismo voltaje, aunque sus corrientes sean distintas. ¿Por qué? ¿Qué ley de Kirchhoff lo explica?
+
+::: respuesta
+R3 y R6 están conectadas entre el mismo par de nodos, el nodo 2 y GND; es decir, en paralelo. Por eso su voltaje es el mismo: {{VR3:calc:V:3}} calculado, y medimos {{VR3:med:V:2}} en R3 y {{VR6:med:V:2}} en R6.
+
+Lo explica la LVK aplicada a la malla 2, que recorre solo esas dos resistencias: $V_{R6} - V_{R3} = 0$.
+
+Sus corrientes difieren porque cada una cumple la ley de Ohm con su propia resistencia. R6 vale casi la mitad que R3, así que conduce casi el doble de corriente: {{PR3:calc:mA:3}} frente a {{PR4:calc:mA:3}}.
+:::
+
+5. Compare los valores calculados, simulados y medidos. ¿A qué atribuye las diferencias (tolerancia de resistencias, voltaje real de las fuentes, resistencia interna del amperímetro, conexiones)? ¿Cuál cree que influyó más y por qué?
+
+::: respuesta
+El calculado y el simulado con los valores medidos coinciden, porque resuelven el mismo modelo lineal. Ambos difieren del simulado nominal porque usan las resistencias y fuentes reales.
+
+La tolerancia de las resistencias no interviene, ya que el cálculo usa los valores medidos. Su efecto residual, por la exactitud del óhmetro, queda por debajo del 2 %.
+
+El factor que más influyó fue el voltaje real de la batería: dio {{V3:med:V:2}} en lugar de 9 V ({{=desv(V3)}}). Con 9 V, el error de PR2 pasaba del 10 %; con el valor medido baja a {{=err(PR2)}}. Aun así, la batería no se mantuvo constante: las tensiones de elemento corresponden a unos 8.80 V y las corrientes a unos 8.44 V. Por eso la malla 3 deja {{LVK3med:calc:V:3}}.
+
+El segundo factor es el amperímetro, que obliga a abrir cada rama y cambia el circuito en cada lectura; la LCK del nodo 2 con corrientes medidas deja {{LCK2med:calc:mA:3}}. Las conexiones del protoboard afectaron sobre todo la lectura del nodo 1 ({{=err(nodo1)}}).
+:::
+
+## Conclusiones
+Registrar sus conclusiones individuales acerca de lo aprendido con las Leyes de Kirchhoff y de la concordancia entre los valores calculados, simulados y medidos.
+
+::: respuesta
+El planteamiento por corrientes de rama, con una ecuación de LCK y tres de LVK, reproduce exactamente la simulación del circuito con los valores medidos. Con las tensiones medidas en cada elemento, las mallas 1 y 2 cierran en {{LVK1med:calc:V:3}} y {{LVK2med:calc:V:3}}, lo que comprueba experimentalmente la LVK.
+
+Las polaridades medidas confirman la interpretación del signo negativo de PR2: la tensión en R4 y R5 resultó negativa respecto a las puntas porque la corriente de la rama de V3 sale por su terminal positivo.
+
+Las diferencias entre lo medido y lo calculado no se deben a las resistencias, sino al voltaje real de las fuentes, en particular de la batería, que se midió en {{V3:med:V:2}} y varió alrededor de ese valor durante la sesión. La comparación cruzada entre conjuntos de lecturas nos permitió detectar lecturas defectuosas y repetirlas antes de reportar.
+
+La lección práctica es medir el voltaje real de ambas fuentes bajo carga, al inicio y al final de la sesión, y verificar la LCK en el laboratorio antes de desarmar.
+:::
+
+<!--
+El validador de AULA-C compara por defecto «Calculado» con el escenario nominal. Aquí el requisito de ingreso exige calcular con la Tabla 1; por ello se informa como aviso la diferencia nominal y se comprueba el cálculo con @medido.
+esperado: PR1@medido = 9.176 mA tol=0.2
+esperado: PR2@medido = -4.667 mA tol=0.2
+esperado: PR3@medido = 9.317 mA tol=0.2
+esperado: PR4@medido = 4.526 mA tol=0.2
+esperado: nodo1@medido = 8.803 V tol=0.2
+esperado: PR5@medido = 4.463 V tol=0.2
+esperado: PR6@medido = 5.984 V tol=0.2
+esperado: VR2@medido = -3.047 V tol=0.2
+esperado: VR1@medido = 4.340 V tol=0.2
+esperado: VR4@medido = -1.521 V tol=0.2
+esperado: VR5@medido = -2.586 V tol=0.2
+esperado: PV1calc = -108.74 mW tol=0.2
+esperado: PV3calc = -40.00 mW tol=0.2
+esperado: LCK2med = -0.650 mA tol=0.01
+esperado: LVK1med = 0.000 V tol=0.01
+esperado: LVK2med = 0.000 V tol=0.01
+esperado: LVK3med = -0.230 V tol=0.01
+-->

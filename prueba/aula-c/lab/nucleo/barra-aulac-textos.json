@@ -3,6 +3,7 @@
   "menu": "Menú",
   "inicio": "AULA-C, inicio",
   "laboratorio": "Laboratorio",
+  "fisicoquimica": "Fisicoquímica",
   "documento": "Documento",
   "cuaderno": "Cuaderno",
   "cuadernoMultilenguaje": "Cuaderno multilenguaje",
@@ -14,5 +15,6 @@
   "claro": "Claro",
   "oscuro": "Oscuro",
   "temaAria": "Tema de color",
+  "pie": "AULA-C · Herramientas académicas para Ingeniería Biónica · UPIITA-IPN",
   "ajustes": "Ajustes"
 }

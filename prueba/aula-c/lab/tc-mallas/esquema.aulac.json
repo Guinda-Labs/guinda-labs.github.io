@@ -1,0 +1,370 @@
+{
+  "version": 1,
+  "mode": "scheme",
+  "components": [
+    {
+      "id": "V1",
+      "type": "V",
+      "value": 5,
+      "x": 100,
+      "y": 340,
+      "rotation": 90
+    },
+    {
+      "id": "R1",
+      "type": "R",
+      "value": 1000,
+      "x": 260,
+      "y": 300,
+      "rotation": 180
+    },
+    {
+      "id": "R4",
+      "type": "R",
+      "value": 680,
+      "x": 420,
+      "y": 420,
+      "rotation": 90
+    },
+    {
+      "id": "R2",
+      "type": "R",
+      "value": 220,
+      "x": 620,
+      "y": 300,
+      "rotation": 0
+    },
+    {
+      "id": "R5",
+      "type": "R",
+      "value": 680,
+      "x": 360,
+      "y": 100,
+      "rotation": 0
+    },
+    {
+      "id": "V3",
+      "type": "V",
+      "value": 9,
+      "x": 620,
+      "y": 100,
+      "rotation": 180
+    },
+    {
+      "id": "R3",
+      "type": "R",
+      "value": 1000,
+      "x": 660,
+      "y": 380,
+      "rotation": 90
+    },
+    {
+      "id": "V2",
+      "type": "V",
+      "value": 9,
+      "x": 660,
+      "y": 540,
+      "rotation": 90
+    },
+    {
+      "id": "G1",
+      "type": "G",
+      "value": 0,
+      "x": 500,
+      "y": 620,
+      "rotation": 0
+    }
+  ],
+  "wires": [
+    {
+      "id": "w1",
+      "a": "V1:0",
+      "b": "R1:1",
+      "points": [
+        [
+          100,
+          300
+        ],
+        [
+          220,
+          300
+        ]
+      ]
+    },
+    {
+      "id": "w2",
+      "a": "V1:0",
+      "b": "R5:0",
+      "points": [
+        [
+          100,
+          300
+        ],
+        [
+          100,
+          100
+        ],
+        [
+          320,
+          100
+        ]
+      ]
+    },
+    {
+      "id": "w3",
+      "a": "R5:1",
+      "b": "V3:1",
+      "points": [
+        [
+          400,
+          100
+        ],
+        [
+          580,
+          100
+        ]
+      ]
+    },
+    {
+      "id": "w4",
+      "a": "V3:0",
+      "b": "R2:1",
+      "points": [
+        [
+          660,
+          100
+        ],
+        [
+          660,
+          300
+        ]
+      ]
+    },
+    {
+      "id": "w5",
+      "a": "R1:0",
+      "b": "R4:0",
+      "points": [
+        [
+          300,
+          300
+        ],
+        [
+          420,
+          300
+        ],
+        [
+          420,
+          380
+        ]
+      ]
+    },
+    {
+      "id": "w6",
+      "a": "R1:0",
+      "b": "R2:0",
+      "points": [
+        [
+          300,
+          300
+        ],
+        [
+          580,
+          300
+        ]
+      ]
+    },
+    {
+      "id": "w7",
+      "a": "R2:1",
+      "b": "R3:0",
+      "points": [
+        [
+          660,
+          300
+        ],
+        [
+          660,
+          340
+        ]
+      ]
+    },
+    {
+      "id": "w8",
+      "a": "R3:1",
+      "b": "V2:0",
+      "points": [
+        [
+          660,
+          420
+        ],
+        [
+          660,
+          500
+        ]
+      ]
+    },
+    {
+      "id": "w9",
+      "a": "V1:1",
+      "b": "@100,620",
+      "points": [
+        [
+          100,
+          380
+        ],
+        [
+          100,
+          620
+        ]
+      ]
+    },
+    {
+      "id": "w10",
+      "a": "R4:1",
+      "b": "@420,620",
+      "points": [
+        [
+          420,
+          460
+        ],
+        [
+          420,
+          620
+        ]
+      ]
+    },
+    {
+      "id": "w11",
+      "a": "V2:1",
+      "b": "@660,620",
+      "points": [
+        [
+          660,
+          580
+        ],
+        [
+          660,
+          620
+        ]
+      ]
+    },
+    {
+      "id": "w12",
+      "a": "@100,620",
+      "b": "@420,620",
+      "points": [
+        [
+          100,
+          620
+        ],
+        [
+          420,
+          620
+        ]
+      ]
+    },
+    {
+      "id": "w13",
+      "a": "@420,620",
+      "b": "@500,620",
+      "points": [
+        [
+          420,
+          620
+        ],
+        [
+          500,
+          620
+        ]
+      ]
+    },
+    {
+      "id": "w14",
+      "a": "@500,620",
+      "b": "@660,620",
+      "points": [
+        [
+          500,
+          620
+        ],
+        [
+          660,
+          620
+        ]
+      ]
+    }
+  ],
+  "provenance": {
+    "source": "Encargo R32-TC2A y guía de Práctica 2 de Teoría de los Circuitos (2026-11-06). Topología, esquema y sondas originales AULA-C.",
+    "license": "CC0-1.0",
+    "engine": "Motores existentes del repositorio; consultar sus licencias."
+  },
+  "probes": [
+    {
+      "id": "P1",
+      "kind": "current",
+      "component": "V1",
+      "direction": "V1 (+) → nodo 1 (↑)",
+      "reverse": true,
+      "x": 100,
+      "y": 280
+    },
+    {
+      "id": "P2",
+      "kind": "current",
+      "component": "R1",
+      "direction": "nodo 5 → nodo 1 (←)",
+      "x": 260,
+      "y": 245
+    },
+    {
+      "id": "P3",
+      "kind": "current",
+      "component": "R4",
+      "direction": "GND → nodo 5 (↑)",
+      "reverse": true,
+      "x": 420,
+      "y": 340
+    },
+    {
+      "id": "P4",
+      "kind": "current",
+      "component": "R2",
+      "direction": "nodo 5 → nodo 3 (→)",
+      "x": 580,
+      "y": 220
+    },
+    {
+      "id": "P5",
+      "kind": "current",
+      "component": "R5",
+      "direction": "nodo 1 → nodo 4 (→)",
+      "x": 360,
+      "y": 100
+    },
+    {
+      "id": "P6",
+      "kind": "current",
+      "component": "V3",
+      "direction": "nodo 3 → V3 (+) (↑)",
+      "x": 660,
+      "y": 165
+    },
+    {
+      "id": "P7",
+      "kind": "current",
+      "component": "R3",
+      "direction": "nodo 2 → nodo 3 (↑)",
+      "reverse": true,
+      "x": 660,
+      "y": 260
+    }
+  ],
+  "analysis": {
+    "dt": 0.0001,
+    "stop": 0.001,
+    "start": 1,
+    "end": 1000
+  }
+}

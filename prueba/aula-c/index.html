@@ -1,1 +1,66 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AULA-C</title><link rel="stylesheet" href="./inicio/inicio.css"><script type="module" src="./tokens/presentacion.mjs"></script><script type="module" src="./inicio/inicio.mjs"></script><script type="module" src="./nucleo/montar-barra.mjs"></script><link rel="stylesheet" href="./tokens/aulac.css"><link rel="stylesheet" href="./nucleo/barra-aulac.css"></head><body><div class="bar-mount" data-componente="inicio" data-base="./"></div><main><p class="eyebrow">AULA-C · UPIITA</p><h1>Explora, calcula y documenta</h1><p>Herramientas para estudiar circuitos, Octave y escritura técnica.</p><nav aria-label="Componentes"><a href="./lab/"><svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><path class="accent" d="M30 75H62V65H94V85H62V75M94 75H120V105H30V75M30 65V45H120V65M110 65H130M110 72H130M120 72V105"/><path d="M170 35H295V140H170ZM170 70H295M170 105H295M210 35V140M250 35V140"/><path class="signal" d="M175 90Q190 40 205 90T235 90T265 90T295 90"/></g></svg><strong>Laboratorio</strong><span>Diseña circuitos y consulta sus mediciones.</span></a><a href="./documento/"><svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><path d="M70 24H250V156H70ZM96 54H224M96 76H224M96 98H200M96 120H215"/></g></svg><strong>Documento</strong><span>Organiza cálculos, simulaciones y reportes.</span></a><a href="./folio/"><svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><path d="M56 28H264V152H56ZM78 52H242M78 74H242M78 96H212M78 118H232"/></g></svg><strong>Folio</strong><span>Continúa tus proyectos LaTeX.</span></a><a href="./octave/"><svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><path d="M20 28H300M65 28V155M20 120H300M82 92q24-68 48 0t48 0t48 0"/></g></svg><strong>Octave</strong><span>Escribe y ejecuta código en el navegador.</span></a></nav><section id="clases"><h2>Clases</h2><p>B309 · Electrónica Analógica y de Potencia · Ingeniería Biónica</p><a href="./lab/?practica=i-fase">Prácticas de laboratorio B309</a></section><h2>Continuar donde te quedaste</h2><ul id="recientes"></ul></main></body></html>
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Laboratorio de circuitos, documentos técnicos, Folio y Octave para estudiar en el navegador.">
+  <title>AULA-C · Herramientas para Ingeniería Biónica</title>
+  <script src="./nucleo/tema-inicial.js"></script>
+  <link rel="stylesheet" href="./tokens/aulac.css">
+  <link rel="stylesheet" href="./nucleo/barra-aulac.css">
+  <link rel="stylesheet" href="./inicio/inicio.css">
+  <script type="module" src="./tokens/presentacion.mjs"></script>
+  <script type="module" src="./inicio/inicio.mjs"></script>
+  <script type="module" src="./nucleo/montar-barra.mjs"></script>
+</head>
+<body>
+  <div class="bar-mount" data-componente="inicio" data-base="./" data-pie-comun></div>
+  <main>
+    <section class="hero" aria-labelledby="titulo">
+      <div class="ancho hero-grid">
+        <div class="hero-texto">
+          <p class="sobrelinea">AULA-C · UPIITA</p>
+          <h1 id="titulo">Simula un circuito, mídelo y escribe tu reporte</h1>
+          <p class="introduccion">Laboratorio, documento con cálculos, LaTeX y Octave en tu navegador.</p>
+          <div class="acciones">
+            <a class="boton" href="./lab/?ejemplo=rlc">Abrir el laboratorio</a>
+            <a href="./lab/?practica=i-fase">Prácticas de laboratorio B309</a>
+          </div>
+        </div>
+        <section class="lab" aria-labelledby="lab-titulo">
+          <div class="lab-cab"><strong>LAB</strong><span id="lab-titulo">Ejemplo RLC · escalón de 5 V</span><span class="lab-meta">L = 10 mH · C = 1 µF</span></div>
+          <div class="lab-cuerpo">
+            <div class="esquema"><svg viewBox="0 0 360 110" role="img" aria-label="Circuito en serie con fuente de 5 volts, resistencia R, inductor L y capacitor C" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M22 28H70M130 28H190M250 28H300V44M300 66V94H22V62M22 38V28"/><circle cx="22" cy="50" r="12"/><path d="M22 44v8M18 48h8" stroke-width="1.6"/><rect x="70" y="18" width="60" height="20" rx="2" id="esq-r"/><path d="M190 28c0-12 14-12 14 0s14 12 14 0 14-12 14 0 14 12 14 0M286 44h28M286 66h28"/><g fill="currentColor" stroke="none" font-size="14"><text x="76" y="12" id="esq-rt">R = 60 Ω</text><text x="206" y="14">L</text><text x="322" y="59">C</text><text x="40" y="54">5 V</text></g></svg></div>
+            <div class="controles">
+              <label for="rr">Resistencia R: <output id="rrv">60 Ω</output></label>
+              <input id="rr" type="range" min="10" max="600" step="10" value="60" aria-describedby="lectura">
+              <fieldset><legend>Antes de mirar: ¿qué hará la tensión del capacitor?</legend><div class="opciones"><label><input type="radio" name="pred" value="A">Sube sin oscilar</label><label><input type="radio" name="pred" value="B">Oscila y se estabiliza</label><label><input type="radio" name="pred" value="C">Oscila sin parar</label></div></fieldset>
+            </div>
+            <div class="grafica"><svg id="graf" viewBox="0 0 480 240" role="img" aria-label="Gráfica de la tensión del capacitor respecto al tiempo, de 0 a 2 milisegundos"></svg><div class="leyenda"><span><i></i>Simulación</span><span><i class="pred"></i>Tu predicción</span><span><i class="ref"></i>Valor final, 5 V</span></div></div>
+            <p class="lectura" id="lectura" role="status" aria-live="polite">Elige una predicción y mueve R para comprobarla.</p>
+          </div>
+          <p class="lab-pie">La simulación y el deslizador comparten la vista. <a href="./lab/?ejemplo=rlc">Abre el ejemplo RLC</a> para explorar el circuito.</p>
+        </section>
+      </div>
+    </section>
+
+    <section class="bloque ancho" aria-labelledby="hacer"><h2 id="hacer">Qué puedes hacer</h2><p class="tenue">Herramientas para explorar, calcular y documentar.</p>
+      <ul class="capacidades">
+        <li><h3>Laboratorio</h3><p>Diseña circuitos, simúlalos y mide sus señales con osciloscopio y Bode.</p><a href="./lab/">Abrir laboratorio</a></li>
+        <li><h3>Documento</h3><p>Integra texto, cálculos y simulaciones; organiza citas y exporta a PDF.</p><a href="./documento/">Abrir documento</a></li>
+        <li><h3>Folio</h3><p>Edita y compila LaTeX en el navegador con proyectos y plantillas.</p><a href="./folio/">Abrir Folio</a></li>
+        <li><h3>Octave</h3><p>Escribe y ejecuta código, con cuadernos de estudio y repaso.</p><a href="./octave/">Abrir Octave</a></li>
+      </ul>
+    </section>
+
+    <section class="bloque ancho" aria-labelledby="empezar"><h2 id="empezar">Cómo empezar</h2><ol class="pasos"><li><h3>Abre el laboratorio</h3><p>Selecciona el ejemplo RLC para cargar el circuito.</p></li><li><h3>Predice y simula</h3><p>Anticipa la respuesta, ejecuta la simulación y compara las señales.</p></li><li><h3>Escribe el reporte</h3><p>Organiza tus resultados en un documento y expórtalo a PDF.</p></li></ol></section>
+
+    <section class="bloque ancho" aria-labelledby="viene"><h2 id="viene">Lo que viene <span class="proximo">Disponible: gases</span></h2><p class="tenue">Una mesa de fisicoquímica: cada objeto será una entrada a su laboratorio.</p><p><a class="boton" href="./lab-fq/">Abrir Gases: ideal frente a real</a></p>
+      <figure class="diorama"><div class="placa"><img src="./recursos/diorama-lab-fisicoquimica.svg" alt="Mesa low poly de laboratorio con pistón y manómetro, calorímetro, espectrofotómetro y matraces con disoluciones de cobalto rosa y azul" width="800" height="600" loading="lazy"><svg class="rotulos" viewBox="0 0 800 600" preserveAspectRatio="none" aria-hidden="true"><g><path d="M112 150H226L270 205M112 80H226L328 150M690 130H600L500 235M690 470H460L390 300"/><circle cx="270" cy="205" r="5"/><circle cx="328" cy="150" r="5"/><circle cx="500" cy="235" r="5"/><circle cx="390" cy="300" r="5"/></g></svg><span class="rotulo rotulo-1">Pistón con manómetro</span><span class="rotulo rotulo-2">Calorímetro</span><span class="rotulo rotulo-3">Espectrofotómetro</span><span class="rotulo rotulo-4">Cobalto rosa y azul</span></div><figcaption>Entra al diorama para imaginar las prácticas que conectan equilibrio, energía y propiedades de la materia.</figcaption></figure>
+      <p class="rotulos-movil">En la mesa: pistón con manómetro, calorímetro, espectrofotómetro y cobalto rosa y azul.</p>
+    </section>
+
+    <section class="bloque ancho compacto" aria-label="Clases y actividad reciente"><section id="clases"><h2>Clases</h2><p>B309 · Electrónica Analógica y de Potencia · Ingeniería Biónica</p><a href="./lab/?practica=i-fase">Prácticas de laboratorio B309</a></section><section class="recientes"><h2>Trabajo reciente</h2><ul id="recientes"></ul></section></section>
+  </main>
+</body>
+</html>

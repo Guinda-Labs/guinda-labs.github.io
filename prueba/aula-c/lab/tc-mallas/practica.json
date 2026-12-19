@@ -1,0 +1,87 @@
+{
+  "id": "tc-mallas",
+  "title": "TC · Método de mallas",
+  "course": "Teoría de los Circuitos",
+  "analysis": {
+    "dt": 0.0001,
+    "stop": 0.001,
+    "start": 1,
+    "end": 1000
+  },
+  "probes": [
+    {
+      "id": "P1",
+      "kind": "current",
+      "component": "V1",
+      "direction": "V1 (+) → nodo 1 (↑)",
+      "reverse": true,
+      "x": 100,
+      "y": 280
+    },
+    {
+      "id": "P2",
+      "kind": "current",
+      "component": "R1",
+      "direction": "nodo 5 → nodo 1 (←)",
+      "x": 260,
+      "y": 245
+    },
+    {
+      "id": "P3",
+      "kind": "current",
+      "component": "R4",
+      "direction": "GND → nodo 5 (↑)",
+      "reverse": true,
+      "x": 420,
+      "y": 340
+    },
+    {
+      "id": "P4",
+      "kind": "current",
+      "component": "R2",
+      "direction": "nodo 5 → nodo 3 (→)",
+      "x": 580,
+      "y": 220
+    },
+    {
+      "id": "P5",
+      "kind": "current",
+      "component": "R5",
+      "direction": "nodo 1 → nodo 4 (→)",
+      "x": 360,
+      "y": 100
+    },
+    {
+      "id": "P6",
+      "kind": "current",
+      "component": "V3",
+      "direction": "nodo 3 → V3 (+) (↑)",
+      "x": 660,
+      "y": 165
+    },
+    {
+      "id": "P7",
+      "kind": "current",
+      "component": "R3",
+      "direction": "nodo 2 → nodo 3 (↑)",
+      "reverse": true,
+      "x": 660,
+      "y": 260
+    }
+  ],
+  "license": "CC0-1.0",
+  "reference": {
+    "P1": 0.0077937,
+    "P2": 0.0009366,
+    "P3": -0.0087303,
+    "P4": -0.009667,
+    "P5": 0.0087303,
+    "P6": -0.0087303,
+    "P7": 0.0009366
+  },
+  "voltageReference": {
+    "nodo5": 5.9366,
+    "nodo3": 8.0634,
+    "nodo4": -0.9366
+  }
+}

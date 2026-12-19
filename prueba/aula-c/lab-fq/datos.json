@@ -1,0 +1,20 @@
+{
+  "gasInicial": "co2",
+  "temperaturaInicialK": 280,
+  "volumenInicialL": 1,
+  "cantidadMol": 1,
+  "constanteGasLBarMolK": 0.08314,
+  "rangoTemperaturaK": [280, 500],
+  "rangoVolumenL": [0.0001, 1000000],
+  "rangoVolumenVisibleL": [0.2, 5],
+  "gases": [
+    {"id":"co2","nombre":"Dióxido de carbono","formula":"CO₂","a":3.6,"b":0.04267,"fuente":"Datos verificados R46; atribución a CRC/Weast 1972 vía tabla secundaria","url":"https://en.wikipedia.org/wiki/Van_der_Waals_constants_(data_page)"},
+    {"id":"n2","nombre":"Nitrógeno","formula":"N₂","a":1.370,"b":0.0387,"fuente":"Chemistry LibreTexts, tabla A8 de constantes vdW","url":"https://chem.libretexts.org/Ancillary_Materials/Reference/Reference_Tables/Atomic_and_Molecular_Properties/A8%3A_van_der_Waal's_Constants_for_Real_Gases"},
+    {"id":"he","nombre":"Helio","formula":"He","a":0.0346,"b":0.0238,"fuente":"Chemistry LibreTexts, tabla A8 de constantes vdW","url":"https://chem.libretexts.org/Ancillary_Materials/Reference/Reference_Tables/Atomic_and_Molecular_Properties/A8%3A_van_der_Waal's_Constants_for_Real_Gases"}
+  ],
+  "ficha": {
+    "ideal": "Supone partículas puntuales sin interacción; útil a baja presión y lejos de la condensación.",
+    "real": "Supone atracción media y volumen molecular excluido; no usar cerca del punto crítico ni bajo Tc sin construcción de Maxwell.",
+    "incertidumbre": "Comparación didáctica de ecuaciones; no representa incertidumbre experimental ni garantiza ajuste a una muestra real."
+  }
+}

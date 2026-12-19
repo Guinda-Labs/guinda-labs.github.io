@@ -1,0 +1,401 @@
+{
+  "version": 1,
+  "mode": "scheme",
+  "components": [
+    {
+      "id": "V1",
+      "type": "V",
+      "value": 30,
+      "x": 120,
+      "y": 230,
+      "rotation": 90,
+      "label": "VCC = 30 V"
+    },
+    {
+      "id": "R2",
+      "type": "R",
+      "value": 4500,
+      "x": 300,
+      "y": 240,
+      "rotation": 90
+    },
+    {
+      "id": "R1",
+      "type": "R",
+      "value": 187,
+      "x": 300,
+      "y": 440,
+      "rotation": 90
+    },
+    {
+      "id": "RC",
+      "type": "R",
+      "value": 470,
+      "x": 645,
+      "y": 190,
+      "rotation": 90
+    },
+    {
+      "id": "RE",
+      "type": "R",
+      "value": 10,
+      "x": 645,
+      "y": 460,
+      "rotation": 90
+    },
+    {
+      "id": "VIB",
+      "type": "V",
+      "value": 0,
+      "x": 440,
+      "y": 340,
+      "rotation": 0,
+      "ac": 1e-12,
+      "label": "IB · amperímetro"
+    },
+    {
+      "id": "XQ1",
+      "type": "X",
+      "value": 0,
+      "x": 610,
+      "y": 330,
+      "rotation": 0,
+      "definition": {
+        "id": "N2N2222",
+        "name": "2N2222",
+        "package": {
+          "id": "TO-92",
+          "name": "TO-92",
+          "art": "to92",
+          "drawing": {
+            "pitchMm": 2.54
+          },
+          "pins": [
+            {
+              "number": 1,
+              "name": "1",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "number": 2,
+              "name": "2",
+              "x": 1,
+              "y": 0
+            },
+            {
+              "number": 3,
+              "name": "3",
+              "x": 2,
+              "y": 0
+            }
+          ],
+          "symbol": "box"
+        },
+        "spice": {
+          "text": ".model AULAC_2N2222 NPN(IS=8e-14 BF=200 VAF=100000)"
+        },
+        "mapping": {
+          "1": "E",
+          "2": "B",
+          "3": "C"
+        },
+        "parameters": {},
+        "manufacturer": "",
+        "datasheet": "",
+        "notes": "Modelo educativo local BF=200; pinout E-B-C elegido. Verificar fabricante antes de montar hardware."
+      },
+      "label": "Q1 · 2N2222A"
+    },
+    {
+      "id": "G1",
+      "type": "G",
+      "value": 0,
+      "x": 120,
+      "y": 580,
+      "rotation": 0
+    }
+  ],
+  "wires": [
+    {
+      "id": "w1",
+      "a": "V1:0",
+      "b": "@300,130",
+      "points": [
+        [
+          120,
+          190
+        ],
+        [
+          120,
+          130
+        ],
+        [
+          300,
+          130
+        ]
+      ]
+    },
+    {
+      "id": "w2",
+      "a": "@300,130",
+      "b": "RC:0",
+      "points": [
+        [
+          300,
+          130
+        ],
+        [
+          645,
+          130
+        ],
+        [
+          645,
+          150
+        ]
+      ]
+    },
+    {
+      "id": "w3",
+      "a": "@300,130",
+      "b": "R2:0",
+      "points": [
+        [
+          300,
+          130
+        ],
+        [
+          300,
+          200
+        ],
+        [
+          300,
+          200
+        ]
+      ]
+    },
+    {
+      "id": "w4",
+      "a": "V1:1",
+      "b": "G1:0",
+      "points": [
+        [
+          120,
+          270
+        ],
+        [
+          120,
+          580
+        ],
+        [
+          120,
+          580
+        ]
+      ]
+    },
+    {
+      "id": "w5",
+      "a": "G1:0",
+      "b": "@300,580"
+    },
+    {
+      "id": "w6",
+      "a": "R2:1",
+      "b": "@300,340",
+      "points": [
+        [
+          300,
+          280
+        ],
+        [
+          300,
+          340
+        ],
+        [
+          300,
+          340
+        ]
+      ]
+    },
+    {
+      "id": "w7",
+      "a": "R1:0",
+      "b": "@300,340",
+      "points": [
+        [
+          300,
+          400
+        ],
+        [
+          300,
+          340
+        ],
+        [
+          300,
+          340
+        ]
+      ]
+    },
+    {
+      "id": "w8",
+      "a": "@300,340",
+      "b": "VIB:0"
+    },
+    {
+      "id": "w9",
+      "a": "VIB:1",
+      "b": "XQ1:1",
+      "points": [
+        [
+          480,
+          340
+        ],
+        [
+          520,
+          340
+        ],
+        [
+          520,
+          330
+        ],
+        [
+          570,
+          330
+        ]
+      ]
+    },
+    {
+      "id": "w10",
+      "a": "R1:1",
+      "b": "@300,580",
+      "points": [
+        [
+          300,
+          480
+        ],
+        [
+          300,
+          580
+        ],
+        [
+          300,
+          580
+        ]
+      ]
+    },
+    {
+      "id": "w11",
+      "a": "@300,580",
+      "b": "@645,580"
+    },
+    {
+      "id": "w12",
+      "a": "XQ1:2",
+      "b": "RC:1"
+    },
+    {
+      "id": "w13",
+      "a": "XQ1:0",
+      "b": "RE:0"
+    },
+    {
+      "id": "w14",
+      "a": "RE:1",
+      "b": "@645,580",
+      "points": [
+        [
+          645,
+          500
+        ],
+        [
+          645,
+          580
+        ],
+        [
+          645,
+          580
+        ]
+      ]
+    }
+  ],
+  "provenance": {
+    "source": "Guía del profesor, Práctica 3: Aplicación del método de nodos, figura 1.",
+    "license": "CC0-1.0",
+    "engine": "eecircuit-engine ngspice WASM."
+  },
+  "probes": [
+    {
+      "id": "P1",
+      "kind": "voltage",
+      "plus": "RC:1",
+      "minus": "G1:0",
+      "direction": "VC respecto a tierra",
+      "x": 700,
+      "y": 300
+    },
+    {
+      "id": "P2",
+      "kind": "current",
+      "component": "RC",
+      "direction": "VCC → colector",
+      "x": 665,
+      "y": 190
+    },
+    {
+      "id": "P3",
+      "kind": "voltage",
+      "plus": "RE:0",
+      "minus": "G1:0",
+      "direction": "VE respecto a tierra",
+      "x": 700,
+      "y": 420
+    },
+    {
+      "id": "P4",
+      "kind": "voltage",
+      "plus": "R1:0",
+      "minus": "G1:0",
+      "direction": "VB respecto a tierra",
+      "x": 250,
+      "y": 390
+    },
+    {
+      "id": "P5",
+      "kind": "current",
+      "component": "VIB",
+      "direction": "divisor → base",
+      "x": 440,
+      "y": 340
+    },
+    {
+      "id": "P6",
+      "kind": "current",
+      "component": "R2",
+      "direction": "VCC → base",
+      "x": 300,
+      "y": 215
+    },
+    {
+      "id": "P7",
+      "kind": "current",
+      "component": "R1",
+      "direction": "base → tierra",
+      "x": 300,
+      "y": 455
+    },
+    {
+      "id": "P8",
+      "kind": "current",
+      "component": "RE",
+      "direction": "emisor → tierra",
+      "x": 665,
+      "y": 460
+    }
+  ],
+  "analysis": {
+    "dt": 0.0001,
+    "stop": 0.001,
+    "start": 1,
+    "end": 1000
+  }
+}

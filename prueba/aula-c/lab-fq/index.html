@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Laboratorio simulado para comparar el gas ideal y la ecuación de van der Waals.">
+  <title>Gases: ideal frente a real · AULA-C</title>
+  <script src="../nucleo/tema-inicial.js"></script>
+  <link rel="stylesheet" href="../tokens/aulac.css">
+  <link rel="stylesheet" href="../nucleo/barra-aulac.css">
+  <link rel="stylesheet" href="./lab-fq.css">
+  <script type="module" src="../nucleo/montar-barra.mjs"></script>
+  <script type="module" src="./lab-fq.mjs"></script>
+</head>
+<body>
+  <div class="bar-mount" data-componente="fisicoquimica" data-base="../" data-pie-comun></div>
+  <main class="fq-main">
+    <header class="titulo"><p class="sobrelinea">Laboratorio simulado · Fisicoquímica</p><h1>Gases: ideal frente a real</h1><p>Comprime el gas y compara la presión que predicen dos ecuaciones de estado.</p></header>
+    <section class="instrumento" aria-label="Instrumento interactivo de gases">
+      <section class="controls panel" aria-label="Controles del estado"><div class="panel-head"><h2>Estado</h2><span id="estado" role="status" aria-live="polite">Equilibrio inicial</span></div>
+        <label for="gas">Gas</label><input id="gas" type="search" list="lista-gases" autocomplete="off" aria-describedby="fuente-gas"><datalist id="lista-gases"></datalist><small id="fuente-gas"></small>
+        <label for="temperatura">Temperatura <output id="temperatura-valor"></output></label><input id="temperatura" type="range" step="1">
+        <label for="volumen">Volumen <output id="volumen-valor"></output></label><input id="volumen" type="range" step="0.001">
+        <p class="cantidad">Cantidad fija: <strong>1.00 mol</strong></p>
+        <p class="supuesto" id="supuesto-ideal"></p>
+        <p class="supuesto" id="supuesto-real"></p>
+      </section>
+      <section class="cylinder panel" aria-labelledby="cilindro-titulo"><div class="panel-head"><h2 id="cilindro-titulo">Cilindro y manómetro</h2></div>
+        <div class="equipment"><div class="cylinder-wrap"><svg class="cylinder" viewBox="25 20 200 360" role="img" aria-label="Cilindro graduado de gas con pistón móvil"><defs><linearGradient id="gas-fill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--ipn-acento)" stop-opacity=".12"/><stop offset="1" stop-color="var(--ipn-acento)" stop-opacity=".38"/></linearGradient><linearGradient id="interior-shadow" x1="0" x2="1"><stop stop-color="var(--ipn-texto)" stop-opacity=".12"/><stop offset=".12" stop-color="transparent"/><stop offset=".88" stop-color="transparent"/><stop offset="1" stop-color="var(--ipn-texto)" stop-opacity=".12"/></linearGradient><clipPath id="interior-cilindro"><path d="M76 65h112v270q0 7-8 7H84q-8 0-8-7Z"/></clipPath></defs><g id="graduacion" aria-hidden="true"></g><path d="M72 64v271q0 12 12 12h96q12 0 12-12V64" fill="url(#interior-shadow)" stroke="var(--ipn-linea)" stroke-width="8" stroke-linejoin="round"/><path d="M75 335q0 10 10 10h94q10 0 10-10" fill="none" stroke="var(--ipn-texto)" stroke-width="9" stroke-linecap="round"/><path id="gas-column" clip-path="url(#interior-cilindro)" fill="url(#gas-fill)" stroke="none" d="M76 288h112v47q0 7-8 7H84q-8 0-8-7Z"/><g id="moleculas" clip-path="url(#interior-cilindro)" fill="var(--ipn-acento)" opacity=".82"></g><g id="piston" role="slider" tabindex="0" aria-label="Pistón, ajusta el volumen" aria-valuemin="0.2" aria-valuemax="5" aria-valuenow="1"><path id="piston-sello" d="M76 288h112v13H76Z" fill="var(--ipn-hundido)" stroke="var(--ipn-linea)" stroke-width="2"/><rect id="piston-cabeza" x="72" y="277" width="120" height="12" rx="4" fill="var(--ipn-acento)" stroke="var(--ipn-texto)" stroke-width="2"/><path id="piston-vastago" d="M132 277V43" stroke="var(--ipn-linea)" stroke-width="9" stroke-linecap="round"/><circle id="piston-mango" cx="132" cy="39" r="13" fill="var(--ipn-hundido)" stroke="var(--ipn-linea)" stroke-width="3"/></g></svg><p class="hint">Volumen 0,2–5 L · Arrastra el pistón; con teclado usa ↑ y ↓.</p></div>
+          <div class="gauge-wrap"><svg class="gauge" viewBox="0 0 190 180" role="img" aria-label="Manómetro de presión"><path d="M26 126a69 69 0 1 1 138 0" fill="none" stroke="var(--ipn-linea)" stroke-width="8"/><g id="marcas" stroke="var(--ipn-tenue)" stroke-width="2"></g><circle cx="95" cy="126" r="7" fill="var(--ipn-acento)"/><path id="needle" d="M95 126L95 68" stroke="var(--ipn-acento)" stroke-width="4" stroke-linecap="round"/><text id="gauge-value" x="95" y="158" text-anchor="middle" fill="var(--ipn-texto)" font-size="18">0 bar</text><text id="gauge-max" x="165" y="150" text-anchor="end" fill="var(--ipn-tenue)" font-size="11">10 bar</text></svg><div class="pressures"><p>Ideal <strong id="p-ideal">—</strong></p><p>Real <strong id="p-real">—</strong></p></div><p id="diferencia" class="diferencia" aria-live="polite"></p><button id="tomar" type="button">Tomar lectura</button></div></div>
+      </section>
+      <section class="chart panel" aria-labelledby="grafica-titulo"><div class="panel-head"><h2 id="grafica-titulo">Diagrama P–V</h2><button id="limpiar" type="button" class="secondary">Borrar puntos</button></div><button id="mostrar-modelos" type="button" disabled>Mostrar los modelos (3 lecturas)</button><svg id="plot" viewBox="0 0 520 280" role="img" aria-label="Diagrama presión contra volumen con las lecturas tomadas"></svg><div class="legend"><span><i class="ideal-key"></i>Ideal</span><span><i class="real-key"></i>Van der Waals</span><span><i class="point-key"></i>Lecturas</span></div><p class="incertidumbre">Registra tres estados y muestra las curvas. El modelo no incluye incertidumbre experimental.</p></section>
+    </section>
+  </main>
+</body>
+</html>

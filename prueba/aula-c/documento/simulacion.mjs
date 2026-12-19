@@ -86,7 +86,7 @@ export function sustituciones(doc, esc) {
 /** Elementos del circuito como componentes de motor (gnd → «0»). */
 export function componentes(c, cambios = {}) {
   const nodo = (n) => (/^(gnd|0)$/i.test(n) ? '0' : n);
-  return c.elementos.map((e) => e.modelo ? { id: e.nombre, type: 'X', nodes: e.nodos.map(nodo), definition: tl082 } : { id: e.nombre, type: e.nombre[0].toUpperCase(), a: nodo(e.nodos[0]), b: nodo(e.nodos[1]), value: cambios[e.nombre] ?? e.valor, ...(e.wave ? { wave: e.wave } : {}), ...('ac' in e ? { ac: e.ac } : {}) });
+  return c.elementos.map((e) => e.modelo ? { id: e.nombre, type: 'X', nodes: e.nodos.map(nodo), definition: tl082 } : { id: e.nombre, type: e.nombre[0].toUpperCase(), a: nodo(e.nodos[0]), b: nodo(e.nodos[1]), ...(e.nombre[0].toUpperCase() === 'O' ? { p: nodo(e.nodos[0]), n: nodo(e.nodos[1]), out: nodo(e.nodos[2]) } : {}), value: cambios[e.nombre] ?? e.valor, ...(e.wave ? { wave: e.wave } : {}), ...('ac' in e ? { ac: e.ac } : {}) });
 }
 
 async function preparar(c) {

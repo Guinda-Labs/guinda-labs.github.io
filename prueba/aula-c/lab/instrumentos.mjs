@@ -45,12 +45,21 @@ export function flujosCorriente(model,wires){
  return row=>new Map(cuts.map(([id,terminals])=>[id,sumarCorte(terminals,row)]));
 }
 export function medir(rows,node){
- let y=rows.map(r=>r.voltages[node][0]),min=Math.min(...y),max=Math.max(...y),level=(min+max)/2,cross=[];
- for(let i=1;i<y.length;i++)if(y[i-1]<level&&y[i]>=level)cross.push(rows[i-1].t+(rows[i].t-rows[i-1].t)*(level-y[i-1])/(y[i]-y[i-1]));
- let period=cross.length>1?(cross.at(-1)-cross[0])/(cross.length-1):NaN;
- return {vpp:max-min,vrms:Math.sqrt(y.reduce((s,v)=>s+v*v,0)/y.length),frequency:1/period,cross};
+ let y=rows.map(r=>r.voltages[node][0]),min=Math.min(...y),max=Math.max(...y),level=(min+max)/2,cross=[],edges=[];
+ for(let i=1;i<y.length;i++){
+  let a=y[i-1]-level,b=y[i]-level;
+  if(a===b||a*b>0)continue;
+  let t=rows[i-1].t+(rows[i].t-rows[i-1].t)*(-a)/(b-a);
+  edges.push({t,up:a<=0&&b>0});if(a<=0&&b>0)cross.push(t);
+ }
+ // Los cruces ascendentes evitan alternar semiperiodos cuando el nivel medio muestreado se desplaza.
+ let ascending=edges.filter(edge=>edge.up),periods=[];
+ if(ascending.length>=2){for(let i=1;i<ascending.length;i++)periods.push(ascending[i].t-ascending[i-1].t);}
+ else for(let i=1;i<edges.length;i++)periods.push((edges[i].t-edges[i-1].t)*(edges[i].up===edges[i-1].up?1:2));
+ let period=periods.length?periods.reduce((s,v)=>s+v,0)/periods.length:null,frequency=period>0&&Number.isFinite(period)?1/period:null;
+ return {vpp:max-min,vrms:Math.sqrt(y.reduce((s,v)=>s+v*v,0)/y.length),frequency,cross};
 }
-export function desfase(rows,a,b){let x=medir(rows,a),y=medir(rows,b);if(!x.cross.length||!y.cross.length||!Number.isFinite(x.frequency))return NaN;let d=-360*(y.cross.at(-1)-x.cross.at(-1))*x.frequency;return ((d+180)%360+360)%360-180;}
+export function desfase(rows,a,b){let x=medir(rows,a),y=medir(rows,b);if(!x.cross.length||!y.cross.length||!Number.isFinite(x.frequency))return null;let d=-360*(y.cross.at(-1)-x.cross.at(-1))*x.frequency;return Number.isFinite(d)?((d+180)%360+360)%360-180:null;}
 export const pasos125=Array.from({length:16},(_,i)=>i-12).flatMap(e=>[1,2,5].map(n=>Number((n*10**e).toPrecision(12))));
 export function paso125(v){if(!(Number.isFinite(v)&&v>0))throw Error('Escala positiva requerida');return pasos125.reduce((a,b)=>Math.abs(b-v)<Math.abs(a-v)?b:a);}
 export function division(v,unit){let e=Math.max(-12,Math.min(3,Math.floor(Math.log10(v)/3)*3)),prefix={[-12]:'p',[-9]:'n',[-6]:'µ',[-3]:'m',0:'',3:'k'};return `${Number((v/10**e).toPrecision(10))} ${prefix[e]}${unit}/div`;}

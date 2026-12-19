@@ -1,3 +1,4 @@
+await import('../../nucleo/montar-barra.mjs');
 import {leerTextos, traducir} from './textos.mjs';
 import {analizarWhos, snapshotCode, seccionActual, indiceScript, estadoArchivo, lineaError, cerrarEjecucion, modoEstudio} from './variables.mjs';
 import {NucleoWeb} from './nucleo.mjs';
@@ -18,6 +19,8 @@ const storage = {
   get(key) { try { return localStorage.getItem(key); } catch { return null; } },
   set(key,value) { try { localStorage.setItem(key,value); } catch (error) { console.warn(error); } }
 };
+const themeControl = document.querySelector('.bar-mount .tema select');
+themeControl.id = 'theme';
 let layoutSections=null;
 let editor, model, codeConsole, busy = true, generation = 0, historyIndex = 0, draft = '';
 let original = null, projectPath = null, editing = storage.get('aulac-octave-editing') === '1';
@@ -183,17 +186,18 @@ function syncTheme() {
 }
 // Mismo tema que la barra común de AULA-C (Folio, Laboratorio): clave aulac-theme.
 const savedTheme = storage.get('aulac-theme') ?? storage.get('aulac-octave-theme');
-if (savedTheme === 'dark' || savedTheme === 'light') document.documentElement.dataset.theme = savedTheme;
+if (savedTheme === 'dark' || savedTheme === 'light') themeControl.value = savedTheme;
 function theme() {
-  const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches;
-  document.documentElement.dataset.theme = dark ? 'light' : 'dark';
-  storage.set('aulac-theme',document.documentElement.dataset.theme); syncTheme();
+  const value = themeControl.value;
+  if (value === 'sistema') delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = value;
+  storage.set('aulac-theme',value); syncTheme();
   if(!busy && tabs.entries.size) {
     setBusy(true);
     captureFigures().catch(failure).finally(()=>setBusy(false));
   }
 }
-$('theme').onclick = theme;
+$('theme').addEventListener('change',theme);
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',syncTheme);
 
 async function showFigure(msg) {
@@ -729,13 +733,9 @@ $('figure-actions').className='figure-actions';
 document.querySelector('.panel-tabs').append($('figure-actions'));
 document.querySelector('.panel-tabs').setAttribute('role','tablist');
 // La navegación de herramientas sigue disponible cuando el shell se colapsa.
-const shellMenu=document.createElement('details'), shellSummary=document.createElement('summary'), shellItems=document.createElement('div');
-shellMenu.className='shell-menu';shellSummary.textContent=t('app.apps');
-for(const link of document.querySelectorAll('.shell-links a'))shellItems.append(link.cloneNode(true));
-shellMenu.append(shellSummary,shellItems);document.querySelector('.lab-barra').insertBefore(shellMenu,$('project-context'));
 document.querySelector('.herramienta>[data-action="run-section"]').id='section-tool';
 $('more').firstElementChild.id='more-tool';
-for(const [id,path] of Object.entries({'project-toggle':'M2 4h5l2 2h5v8H2Z','run':'m5 3 8 5-8 5Z','stop':'M4 4h8v8H4Z','section-tool':'M2 3h12M2 13h12M6 6l4 2-4 2Z','more-tool':'M3 8h1m4 0h1m4 0h1','rename-figure':'m3 13 .7-3L11 2.7l2.3 2.3L6 12.3Z','enlarge':'M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5 9 7M2.5 13.5 7 9','remove-figure':'M2.5 4.5h11M6 4.5v-2h4v2M4 4.5l.6 9h6.8l.6-9','theme':'M8 2a6 6 0 1 0 0 12ZM8 2a6 6 0 0 1 0 12'})) {
+for(const [id,path] of Object.entries({'project-toggle':'M2 4h5l2 2h5v8H2Z','project-context':'M2 4h5l2 2h5v8H2Z','run':'m5 3 8 5-8 5Z','stop':'M4 4h8v8H4Z','section-tool':'M2 3h12M2 13h12M6 6l4 2-4 2Z','more-tool':'M3 8h1m4 0h1m4 0h1','rename-figure':'m3 13 .7-3L11 2.7l2.3 2.3L6 12.3Z','enlarge':'M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5 9 7M2.5 13.5 7 9','remove-figure':'M2.5 4.5h11M6 4.5v-2h4v2M4 4.5l.6 9h6.8l.6-9'})) {
   // El analizador HTML asigna el espacio de nombres SVG; así no hace falta escribir su URI.
   $(id).insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${path}"/></svg>`);
 }
@@ -809,13 +809,25 @@ async function offline() {
   $('dismiss').onclick=()=>{storage.set('aulac-octave-notice','1'); $('first').hidden=true;};
   navigator.serviceWorker.addEventListener('message',event=>{
     if(event.data?.type==='aulac-offline') $('offline').textContent=t(event.data.ok?'state.offline':'state.cacheError');
+    if(event.data?.type==='aulac-cache-progress') $('offline').textContent=`${t('state.cache')} ${event.data.completed}/${event.data.total}`;
   });
   const registration=await navigator.serviceWorker.register('../sw.js',{scope:'../'});
   await navigator.serviceWorker.ready;
-  $('offline').textContent=t('state.cache');
-  registration.active?.postMessage({type:'aulac-cache'});
+  return registration;
 }
-offline().catch(error=>{console.warn(error);$('offline').textContent=t('state.cacheError');});
+let cacheRegistration, kernelStarted=false, cacheScheduled=false;
+offline().then(registration=>{cacheRegistration=registration;if(kernelStarted)scheduleOfflineCache();}).catch(error=>{console.warn(error);$('offline').textContent=t('state.cacheError');});
+function cacheForOfflineUse() {
+  if(!cacheRegistration?.active) return;
+  $('offline').textContent=t('state.cache');
+  cacheRegistration.active.postMessage({type:'aulac-cache'});
+}
+function scheduleOfflineCache() {
+  if(cacheScheduled)return;
+  cacheScheduled=true;
+  if('requestIdleCallback' in window) requestIdleCallback(cacheForOfflineUse,{timeout:10000});
+  else setTimeout(cacheForOfflineUse,3000);
+}
 
 try {
   codeConsole=await kernel.iniciar();
@@ -842,4 +854,6 @@ try {
   for(const row of [...$('variables').rows]) if(row.cells[0]?.textContent==='ans') row.remove();
   mountSections(host);
   setBusy(false); editor.refresh?.();
+  // No disputar ancho de banda con el arranque de JupyterLite y el kernel.
+  kernelStarted=true; scheduleOfflineCache();
 } catch(error) { failure(error); }

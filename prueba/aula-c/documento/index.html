@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Documento AULA-C (prototipo)</title>
+<title>Documento | AULA-C</title>
+<script src="../nucleo/tema-inicial.js"></script>
+<link rel="stylesheet" href="../tokens/aulac.css">
+<link rel="stylesheet" href="./vendor/uplot/dist/uPlot.min.css">
 <style>
 :root{--f-fondo:#171819;--f-s1:#1e2022;--f-s2:#272a2d;--f-s3:#323639;--f-linea:#4b5054;--f-texto:#f1eee8;--f-tenue:#bec1c3;--guinda:#7a1f45;--guinda-h:#8d2753;color-scheme:dark}
 @media(prefers-color-scheme:light){:root{--f-fondo:#f5f4f0;--f-s1:#fff;--f-s2:#ecece7;--f-s3:#dedfd9;--f-linea:#d3d5cf;--f-texto:#242724;--f-tenue:#4c534e;color-scheme:light}}
@@ -43,6 +46,32 @@ input[type=file]{display:none}
 .dnd{padding:6px 14px;color:var(--f-tenue);font-size:12px}
 @media (max-width:860px){body{height:auto}.bar{height:auto;min-height:48px;flex-wrap:wrap;white-space:normal;padding:4px 8px;gap:6px}.bar .sp{display:none}.doc{min-width:0;flex:1}.cols{display:block}.izq{border-right:0;border-bottom:1px solid var(--f-linea)}#fuente{height:220px}.estado{display:none}}
 @media (min-width:861px) and (max-width:1100px){.bar{height:auto;min-height:48px;flex-wrap:wrap;white-space:normal;padding:4px 8px;gap:6px}.bar .sp{display:none}.doc{min-width:0;flex:1}.estado{display:none}}
+body.modo-clase{--f-fondo:var(--aulac-fondo);--f-s1:var(--aulac-superficie1);--f-s2:var(--aulac-superficie2);--f-s3:var(--aulac-superficie3);--f-linea:var(--aulac-linea);--f-texto:var(--aulac-texto);--f-tenue:var(--aulac-tenue)}
+body.modo-clase .bar{height:auto;min-height:48px;flex-wrap:wrap;white-space:normal;padding:var(--aulac-s2) var(--aulac-s4)}
+body.modo-clase .bar>label,body.modo-clase .bar>input[type=file],body.modo-clase .bar #ejemplo,body.modo-clase .bar #guardar{display:none}
+body.modo-clase .brand i{display:none}
+body.modo-clase .doc{border:0;padding-left:0;flex:1;min-width:0}
+body.modo-clase .estado{display:none}
+body.modo-clase .cols{display:block;background:var(--aulac-fondo)}
+body.modo-clase:not(.paneles-visibles) .izq{display:none}
+body.modo-clase .der{height:100%;background:var(--aulac-fondo)}
+body.modo-clase .documento{max-width:920px;margin:0 auto;padding:var(--aulac-s5) var(--aulac-s4) var(--aulac-s6)}
+body.modo-clase .snap{display:none}
+body.modo-clase .der{overflow-x:hidden}
+body.modo-clase .documento,body.modo-clase .documento .page{min-width:0;max-width:100%}
+body.modo-clase .documento .page{box-shadow:none;border:1px solid var(--aulac-linea);border-radius:var(--aulac-radio-superficie);margin-bottom:var(--aulac-s5)}
+body.modo-clase.paneles-visibles .cols{display:grid;grid-template-columns:minmax(260px,30%) minmax(0,1fr)}
+.modo-clase-toggle{display:none}
+body.modo-clase .modo-clase-toggle{display:inline-flex;align-items:center}
+.indice-unidades{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:var(--aulac-s2);margin:0 auto var(--aulac-s5);max-width:816px}
+.indice-unidades a,.navegacion-unidad a{display:flex;align-items:center;min-height:40px;padding:var(--aulac-s2) var(--aulac-s3);border:1px solid var(--aulac-linea);border-radius:var(--aulac-radio-superficie);background:var(--aulac-superficie1);color:var(--aulac-texto);text-decoration:none}
+.indice-unidades a[aria-current=page]{border-color:var(--aulac-acento);background:var(--aulac-superficie2);font-weight:700}
+.navegacion-unidad{display:flex;justify-content:space-between;gap:var(--aulac-s3);max-width:816px;margin:var(--aulac-s4) auto 0}
+.navegacion-unidad a:last-child{margin-left:auto}
+body.modo-clase .indice-unidades a:hover,body.modo-clase .navegacion-unidad a:hover{background:var(--aulac-superficie2)}
+body.modo-clase .indice-unidades a:focus-visible,body.modo-clase .navegacion-unidad a:focus-visible{outline:2px solid var(--aulac-acento);outline-offset:2px}
+@media (max-width:860px){body{height:auto}.cols{display:block}.izq{border-right:0;border-bottom:1px solid var(--f-linea)}#fuente{height:220px}.estado{display:none}body.modo-clase{min-height:100%}body.modo-clase .der{height:auto;min-height:calc(100vh - 48px)}}
+@media (max-width:680px){body.modo-clase.paneles-visibles .cols{display:block}body.modo-clase.paneles-visibles .izq{display:flex;border:0;border-bottom:1px solid var(--f-linea)}body.modo-clase .documento{padding:var(--aulac-s3) var(--aulac-s2) var(--aulac-s5)}body.modo-clase .navegacion-unidad a{min-width:0}}
 @media print{
   html,body{height:auto;background:#fff;display:block}
   .bar,.izq,.zoombar{display:none!important}
@@ -51,9 +80,8 @@ input[type=file]{display:none}
 }
 </style>
 <link rel="stylesheet" href="../tokens/aulac.css"><link rel="stylesheet" href="../nucleo/barra-aulac.css"><script type="module" src="../tokens/presentacion.mjs"></script><script type="module" src="../nucleo/montar-barra.mjs"></script></head>
-<body><div class="bar-mount" data-componente="documento" data-base="../"></div>
+<body><div class="bar-mount" data-componente="documento" data-base="../" data-pie-comun></div>
 <header class="bar">
-  <a class="brand" href="../" aria-label="AULA-C, portada"><i aria-hidden="true"></i>AULA-C</a>
   <span class="doc" id="nombre">kirchhoff.aulac</span>
   <span class="sp"></span>
   <span class="estado" id="estado" aria-live="polite"></span>
@@ -64,6 +92,7 @@ input[type=file]{display:none}
   <button type="button" class="btn" id="guardar">Guardar .aulac</button>
   <button type="button" class="btn" id="abrir-folio">Abrir en Estudio LaTeX</button>
   <button type="button" class="btn pri" id="pdf">Exportar PDF</button>
+  <button type="button" class="btn modo-clase-toggle" id="toggle-paneles" aria-expanded="false">Mostrar fuente y verificación</button>
 </header>
 <div class="cols">
   <section class="izq" aria-label="Fuente y verificación">

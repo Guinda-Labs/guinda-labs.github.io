@@ -1,0 +1,87 @@
+{
+  "id": "tc-nodos",
+  "title": "TC · Método de nodos",
+  "course": "Teoría de los Circuitos",
+  "analysis": {
+    "dt": 0.0001,
+    "stop": 0.001,
+    "start": 1,
+    "end": 1000
+  },
+  "probes": [
+    {
+      "id": "P1",
+      "kind": "voltage",
+      "plus": "RC:1",
+      "minus": "G1:0",
+      "direction": "VC respecto a tierra",
+      "x": 700,
+      "y": 300
+    },
+    {
+      "id": "P2",
+      "kind": "current",
+      "component": "RC",
+      "direction": "VCC → colector",
+      "x": 665,
+      "y": 190
+    },
+    {
+      "id": "P3",
+      "kind": "voltage",
+      "plus": "RE:0",
+      "minus": "G1:0",
+      "direction": "VE respecto a tierra",
+      "x": 700,
+      "y": 420
+    },
+    {
+      "id": "P4",
+      "kind": "voltage",
+      "plus": "R1:0",
+      "minus": "G1:0",
+      "direction": "VB respecto a tierra",
+      "x": 250,
+      "y": 390
+    },
+    {
+      "id": "P5",
+      "kind": "current",
+      "component": "VIB",
+      "direction": "divisor → base",
+      "x": 440,
+      "y": 340
+    },
+    {
+      "id": "P6",
+      "kind": "current",
+      "component": "R2",
+      "direction": "VCC → base",
+      "x": 300,
+      "y": 215
+    },
+    {
+      "id": "P7",
+      "kind": "current",
+      "component": "R1",
+      "direction": "base → tierra",
+      "x": 300,
+      "y": 455
+    },
+    {
+      "id": "P8",
+      "kind": "current",
+      "component": "RE",
+      "direction": "emisor → tierra",
+      "x": 665,
+      "y": 460
+    }
+  ],
+  "license": "CC0-1.0",
+  "reference": {},
+  "nodes": {
+    "VB": "n2",
+    "VC": "n3",
+    "VE": "n4"
+  }
+}

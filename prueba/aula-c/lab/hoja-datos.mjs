@@ -26,6 +26,15 @@ export function compatibleConGananciaLazoAbierto(simulada, ficha) {
     simulada >= hoja / 10 && simulada <= hoja * 10;
 }
 
+export function marcasTiempo(maximo, pasos = 5) {
+  const escala = maximo >= 1 ? 1 : maximo >= 1e-3 ? 1e-3 : 1e-6;
+  const unidad = escala === 1 ? 's' : escala === 1e-3 ? 'ms' : 'µs';
+  return { unidad, marcas: Array.from({length: pasos + 1}, (_, i) => {
+    const valor = maximo * i / pasos / escala;
+    return { x: maximo * i / pasos, label: Number(valor.toPrecision(3)).toString() };
+  }) };
+}
+
 export function curvaModelo(ficha, variante, tipo, puntos = 180) {
   const specs = especificacionesDe(ficha, variante);
   const valor = id => Number(specs.find(x => x.id === id)?.tipico);

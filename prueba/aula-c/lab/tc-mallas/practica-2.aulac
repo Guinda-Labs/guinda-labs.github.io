@@ -1,0 +1,411 @@
+---
+aulac: 1
+plantilla: reporte-practica
+portada:
+  plantilla: duenio
+  numero: 2
+  subtitulo: Aplicación del método de mallas
+  grupo: Grupo 2XX0
+  curso: Teoría de los Circuitos
+  alumno: Nombre del alumno
+  profesora: Nombre de la profesora
+  carrera: Nombre de la carrera
+  unidad: Unidad Profesional Interdisciplinaria en Ingeniería y Tecnologías Avanzadas
+  fecha: Fecha de entrega
+pie: "Práctica: Aplicación del método de mallas"
+---
+
+# Práctica 2: Aplicación del método de mallas
+Teoría de los Circuitos · Ingeniería Biónica · Duración: 1 sesión
+
+## 1. Objetivos
+General. Aplicar el método de corrientes de malla para analizar el circuito de la figura 1 y comprobar experimentalmente sus resultados.
+
+Específicos:
+1. Plantear y resolver el sistema de ecuaciones de malla del circuito de la figura 1 a partir de la Ley de Voltajes de Kirchhoff (LVK).
+2. Obtener las corrientes de rama, los voltajes y las potencias de cada elemento a partir de las corrientes de malla.
+3. Cotejar los valores calculados, simulados y medidos con el multímetro, y explicar el origen de las diferencias.
+
+## 2. Fundamento teórico
+El método de mallas asigna una corriente ficticia a cada malla (trayectoria cerrada que no contiene otras trayectorias en su interior) de un circuito plano. Al aplicar la LVK en cada malla se obtiene un sistema de m ecuaciones con m incógnitas, donde m = b − n + 1 (b ramas, n nodos principales).
+
+Las corrientes de malla no se miden directamente: la corriente real de una rama es la corriente de su malla, si la rama pertenece a una sola, o la diferencia de las dos corrientes de malla que la comparten. Un resultado negativo indica que la corriente real circula en sentido opuesto al supuesto.
+
+En biónica e ingeniería biomédica este tipo de análisis se usa para modelar redes resistivas equivalentes de tejidos y de la interfaz electrodo–piel, y para dimensionar etapas de polarización y acondicionamiento de señales en instrumentación.
+
+## 3. Material y equipo
+5 resistencias de ½ W: R1 = 1 kΩ, R2 = 220 Ω, R3 = 1 kΩ, R4 = 680 Ω, R5 = 680 Ω.
+
+3 fuentes de CD: V1 = 5 V, V2 = 9 V y V3 = 9 V. V3 debe ser una batería de 9 V (ver nota).
+
+1 placa de prueba (protoboard) y cables para interconexión.
+
+1 multímetro digital con escala de corriente directa en mA (20 mA o 200 mA) y voltaje de CD.
+
+4 cables banana–caimán para conectar las fuentes al circuito.
+
+### Nota sobre V3
+V3 no tiene ninguna terminal conectada a tierra (es una fuente flotante entre los nodos 4 y 3). Si se usa una salida de fuente de laboratorio cuyo negativo está unido a la tierra del equipo, se pondría en corto parte del circuito. Por eso V3 debe ser una batería o una salida aislada.
+
+### Configuración de las fuentes
+Ajuste las fuentes y mida con el voltímetro su valor real antes de conectarlas: V1 = 5 V y V2 = 9 V. Mida también el voltaje real de la batería V3.
+
+::: requisito
+**Requisito de ingreso.** El análisis por mallas (Anexo 1) y la simulación (Anexo 2) deberán realizarse con los valores reales medidos con el óhmetro, por lo que el día del laboratorio ya deberá tener todos los cálculos de corrientes, voltajes y potencias, así como las tablas impresas para registrar sus mediciones. En caso contrario NO SE ACEPTARÁ SU INGRESO.
+:::
+
+## Tabla A. Sentidos de referencia de las puntas de prueba
+El signo de cada corriente se reporta según el sentido de la flecha de su punta de prueba:
+
+| Punta | Rama | Sentido de referencia |
+|---|---|---|
+| P1 | V1 | De V1 (+) hacia el nodo 1 (↑) |
+| P2 | R1 | Del nodo 5 hacia el nodo 1 (←) |
+| P3 | R4 | De tierra hacia el nodo 5 (↑) |
+| P4 | R2 | Del nodo 5 hacia el nodo 3 (→) |
+| P5 | R5 | Del nodo 1 hacia el nodo 4 (→) |
+| P6 | V3 | Del nodo 3 hacia V3 (+) (↑) |
+| P7 | R3 | Del nodo 2 hacia el nodo 3 (↑) |
+: Tabla A. Sentidos de referencia de las puntas de prueba.
+
+## 4. Circuito de trabajo
+Figura 1. Circuito de tres mallas. Los números en rojo identifican los nodos. En V1 y V2 la terminal + está arriba; en V3 la terminal + está a la derecha (lado del nodo 3).
+
+```circuito id=circ1 analisis=dc
+escenarios: nominal, medido(R=tabla1.R, V1=tabla1b.V1, V2=tabla1b.V2, V3=tabla1b.V3)
+V1 na gnd 5         ; + arriba (lado del nodo 1)
+VA1 na n1 0         ; amperímetro ideal de P1: de V1(+) hacia el nodo 1
+R1 n5 n1 1k
+R4 gnd n5 680
+R2 n5 n3 220
+R5 n1 n4 680
+V3 n3 n4 9
+R3 n2 n3 1k
+V2 n2 gnd 9         ; + arriba (lado del nodo 2)
+.sonda P1 i(VA1) dir="V1(+)→n1"
+.sonda P2 i(R1) dir="n5→n1"
+.sonda P3 i(R4) dir="gnd→n5"
+.sonda P4 i(R2) dir="n5→n3"
+.sonda P5 i(R5) dir="n1→n4"
+.sonda P6 i(V3) dir="n3→n4"
+.sonda P7 i(R3) dir="n2→n3"
+.sonda VR1 v(R1)
+.sonda VR2 v(R2)
+.sonda VR3 v(R3)
+.sonda VR4 v(R4)
+.sonda VR5 v(R5)
+.sonda VN5 v(n5) ref=gnd
+.sonda VN3 v(n3) ref=gnd
+.sonda VN4 v(n4) ref=gnd
+```
+
+![Figura 1](captura:circ1#dc@nominal "Circuito de tres mallas. Los rótulos de componentes indican valores nominales; las lecturas corresponden al escenario seleccionado. Las flechas P1–P7 fijan los sentidos de corriente de la Tabla A. Los voltajes VR1–VR5 se refieren desde el inicio de la flecha de su rama hacia el extremo opuesto: VR1 con P2, VR2 con P4, VR3 con P7, VR4 con P3 y VR5 con P5.")
+
+## 5. Desarrollo de la práctica
+### 5.1 Valores de resistencia
+Medir el valor real de las resistencias fuera del circuito y con las fuentes desconectadas. Anotar el valor de su código de colores y su tolerancia.
+
+| Resistencia | R1 | R2 | R3 | R4 | R5 |
+|---|---|---|---|---|---|
+| Valor propuesto | 1 kΩ | 220 Ω | 1 kΩ | 680 Ω | 680 Ω |
+| Código de colores | café-negro-negro-café-café | rojo-rojo-negro-negro-café | café-negro-negro-café-café | azul-gris-negro-negro-café | azul-gris-negro-negro-café |
+| Tolerancia | ±1 % | ±1 % | ±1 % | ±1 % | ±1 % |
+| Valor medido | 1050 Ω | 230 Ω | 1080 Ω | 685 Ω | 687 Ω |
+| Error % respecto al nominal | {{=desv(R1)}} | {{=desv(R2)}} | {{=desv(R3)}} | {{=desv(R4)}} | {{=desv(R5)}} |
+: Tabla 1a. Registro de resistencias. {#tabla1}
+
+Las cinco resistencias tienen código de cinco bandas con tolerancia de ±1 %. Solo R4 ({{=desv(R4)}}) queda dentro de esa tolerancia; R5 ({{=desv(R5)}}) la rebasa apenas, mientras que R1 ({{=desv(R1)}}), R2 ({{=desv(R2)}}) y R3 ({{=desv(R3)}}) la exceden claramente. Estas diferencias pueden deberse a piezas fuera de especificación o a la medición con el óhmetro, por la resistencia de las puntas y del contacto, que pesa más en valores bajos. Por ello el análisis y la simulación del escenario medido usan los valores medidos y no los nominales.
+
+| Fuente | V1 | V2 | V3 |
+|---|---|---|---|
+| Valor propuesto | 5 V | 9 V | 9 V |
+| Valor medido | 4.99 V | 8.99 V | 8.99 V |
+| Error % respecto al nominal | {{=desv(V1)}} | {{=desv(V2)}} | {{=desv(V3)}} |
+: Tabla 1b. Registro de fuentes. {#tabla1b}
+
+La Tabla 1 se divide en resistencias (1a) y fuentes (1b). El escenario medido emplea los valores reales de ambas tablas. Los cálculos emplean kΩ, mA, V y mW.
+
+### 5.2 Análisis por el método de mallas (Anexo 1)
+Identificar las mallas del circuito, asignar una corriente de malla a cada una (se sugiere sentido horario) y aplicar la LVK. Escribir el sistema en forma matricial y resolverlo por determinantes (Cramer) o por eliminación. A partir de las corrientes de malla, obtener la corriente de cada rama en el sentido de su punta de prueba, el voltaje de cada resistencia y la potencia de cada elemento. Anexar el planteamiento y la solución detallada, con los valores medidos de la Tabla 1.
+
+### 5.3 Simulación (Anexo 2)
+Simular el circuito en Multisim (u otro simulador) con los valores medidos de la Tabla 1, colocando sondas de corriente en P1 a P7 con la misma orientación de la figura 1. Anexar captura de pantalla con las lecturas.
+
+### 5.4 Corrientes en las puntas de prueba
+Medir las corrientes señaladas (PX → Punta X) intercalando el amperímetro en la rama y reportarlas con el signo que corresponde al sentido de la Tabla A. Anotar el porcentaje de error en caso de haber diferencias.
+
+| Punta · mA | P1 | P2 | P3 | P4 | P5 | P6 | P7 |
+|---|---|---|---|---|---|---|---|
+| Calculado | {{P1:calc:mA:3}} | {{P2:calc:mA:3}} | {{P3:calc:mA:3}} | {{P4:calc:mA:3}} | {{P5:calc:mA:3}} | {{P6:calc:mA:3}} | {{P7:calc:mA:3}} |
+| Simulado (nominal) | {{P1@nominal:mA:3}} | {{P2@nominal:mA:3}} | {{P3@nominal:mA:3}} | {{P4@nominal:mA:3}} | {{P5@nominal:mA:3}} | {{P6@nominal:mA:3}} | {{P7@nominal:mA:3}} |
+| Simulado (valores medidos) | {{P1@medido:mA:3}} | {{P2@medido:mA:3}} | {{P3@medido:mA:3}} | {{P4@medido:mA:3}} | {{P5@medido:mA:3}} | {{P6@medido:mA:3}} | {{P7@medido:mA:3}} |
+| Medido | 7.77 | 0.82 | -8.79 | -9.52 | 8.80 | -8.62 | 0.976 |
+| Error % respecto al calculado | {{=err(P1)}} | {{=err(P2)}} | {{=err(P3)}} | {{=err(P4)}} | {{=err(P5)}} | {{=err(P6)}} | {{=err(P7)}} |
+| Error % respecto al simulado (valores medidos) | {{=err(P1@medido)}} | {{=err(P2@medido)}} | {{=err(P3@medido)}} | {{=err(P4@medido)}} | {{=err(P5@medido)}} | {{=err(P6@medido)}} | {{=err(P7@medido)}} |
+: Tabla 2. Registro de corrientes.
+
+### 5.5 Voltajes en las resistencias (Anexo 3)
+Medir el voltaje de cada resistencia colocando la punta roja del voltímetro del lado donde inicia la flecha de la punta de prueba de su rama. Así el signo coincide con el de la corriente de la Tabla 2.
+
+| Voltaje · V | VR1 (R1, P2) | VR2 (R2, P4) | VR3 (R3, P7) | VR4 (R4, P3) | VR5 (R5, P5) |
+|---|---|---|---|---|---|
+| Calculado | {{VR1:calc:V:3}} | {{VR2:calc:V:3}} | {{VR3:calc:V:3}} | {{VR4:calc:V:3}} | {{VR5:calc:V:3}} |
+| Simulado (nominal) | {{VR1@nominal:V:3}} | {{VR2@nominal:V:3}} | {{VR3@nominal:V:3}} | {{VR4@nominal:V:3}} | {{VR5@nominal:V:3}} |
+| Simulado (valores medidos) | {{VR1@medido:V:3}} | {{VR2@medido:V:3}} | {{VR3@medido:V:3}} | {{VR4@medido:V:3}} | {{VR5@medido:V:3}} |
+| Medido | 0.89 | -2.15 | 0.94 | -5.89 | 5.90 |
+| Error % respecto al calculado | {{=err(VR1)}} | {{=err(VR2)}} | {{=err(VR3)}} | {{=err(VR4)}} | {{=err(VR5)}} |
+| Error % respecto al simulado (valores medidos) | {{=err(VR1@medido)}} | {{=err(VR2@medido)}} | {{=err(VR3@medido)}} | {{=err(VR4@medido)}} | {{=err(VR5@medido)}} |
+: Tabla 3. Registro de voltajes.
+
+### 5.6 Comprobación de las Leyes de Kirchhoff
+Con los valores medidos de las Tablas 2 y 3, comprobar que la suma de corrientes en los nodos 1, 3 y 5 y la suma de voltajes en cada malla son cero. Escribir la ecuación usada en cada caso.
+
+```octave nombre=Residuos produce="LCK1 LCK3 LCK5 LVK1 LVK2 LVK3 LCK1med LCK3med LCK5med LVK1med LVK2med LVK3med" ejecuta pliega
+R1 = 1.050; R2 = 0.230; R3 = 1.080; R4 = 0.685; R5 = 0.687;
+V1 = 4.99; V2 = 8.99; V3 = 8.99;
+A = [R1+R4 -R4 -R1; -R4 R4+R2+R3 -R2; -R1 -R2 R1+R2+R5];
+B = [V1; -V2; V3];
+I = A \ B;
+I1 = I(1); I2 = I(2); I3 = I(3);
+P1 = I1; P2 = I3-I1; P3 = I2-I1; P4 = I2-I3; P5 = I3; P6 = -I3; P7 = -I2;
+VR1 = R1*P2; VR2 = R2*P4; VR3 = R3*P7; VR4 = R4*P3; VR5 = R5*P5;
+M1 = 7.77; M2 = 0.82; M3 = -8.79; M4 = -9.52; M5 = 8.80; M6 = -8.62; M7 = 0.976;
+U1 = 0.89; U2 = -2.15; U3 = 0.94; U4 = -5.89; U5 = 5.90;
+LCK1 = P1+P2-P5; LCK3 = P4+P7-P6; LCK5 = P3-P2-P4;
+LVK1 = -V1-VR1-VR4; LVK2 = VR2-VR3+V2+VR4; LVK3 = VR5-V3-VR2+VR1;
+LCK1med = M1+M2-M5; LCK3med = M4+M7-M6; LCK5med = M3-M2-M4;
+LVK1med = -V1-U1-U4; LVK2med = U2-U3+V2+U4; LVK3med = U5-V3-U2+U1;
+printf("LCK1 = %.8f mA\nLCK3 = %.8f mA\nLCK5 = %.8f mA\nLVK1 = %.8f V\nLVK2 = %.8f V\nLVK3 = %.8f V\nLCK1med = %.8f mA\nLCK3med = %.8f mA\nLCK5med = %.8f mA\nLVK1med = %.8f V\nLVK2med = %.8f V\nLVK3med = %.8f V\n", LCK1,LCK3,LCK5,LVK1,LVK2,LVK3,LCK1med,LCK3med,LCK5med,LVK1med,LVK2med,LVK3med);
+```
+
+| Comprobación | Ecuación | Resultado calculado | Resultado medido |
+|---|---|---|---|
+| LCK, nodo 1 | P1 + P2 − P5 = 0 | {{LCK1:calc:mA:3}} | {{LCK1med:calc:mA:3}} |
+| LCK, nodo 3 | P4 + P7 − P6 = 0 | {{LCK3:calc:mA:3}} | {{LCK3med:calc:mA:3}} |
+| LCK, nodo 5 | P3 − P2 − P4 = 0 | {{LCK5:calc:mA:3}} | {{LCK5med:calc:mA:3}} |
+| LVK, malla 1 | −V1 − VR1 − VR4 = 0 | {{LVK1:calc:V:3}} | {{LVK1med:calc:V:3}} |
+| LVK, malla 2 | VR2 − VR3 + V2 + VR4 = 0 | {{LVK2:calc:V:3}} | {{LVK2med:calc:V:3}} |
+| LVK, malla 3 | VR5 − V3 − VR2 + VR1 = 0 | {{LVK3:calc:V:3}} | {{LVK3med:calc:V:3}} |
+: Tabla 4. Comprobación de LCK y LVK. Mallas en sentido horario: 1 = inferior izquierda, V1, R1, R4; 2 = inferior derecha, R2, R3, V2, R4; 3 = superior, R5, V3, R2, R1. Cada VR lleva la polaridad de la sección 5.5, por eso algunas entran restando.
+
+### 5.7 Potencias
+Calcular la potencia de cada elemento e indicar si las fuentes donan o consumen potencia (una fuente dona cuando la corriente sale por su terminal +). Verificar que la potencia donada sea igual a la consumida.
+
+```octave nombre=Potencias produce="PV1 PV2 PV3 PR1 PR2 PR3 PR4 PR5 PTOTAL PV1med PV2med PV3med PR1med PR2med PR3med PR4med PR5med PTOTALmed PDON PCON PDONmed PCONmed" ejecuta pliega
+R1 = 1.050; R2 = 0.230; R3 = 1.080; R4 = 0.685; R5 = 0.687;
+V1 = 4.99; V2 = 8.99; V3 = 8.99;
+A = [R1+R4 -R4 -R1; -R4 R4+R2+R3 -R2; -R1 -R2 R1+R2+R5];
+B = [V1; -V2; V3];
+I = A \ B;
+I1 = I(1); I2 = I(2); I3 = I(3);
+P1 = I1; P2 = I3-I1; P3 = I2-I1; P4 = I2-I3; P5 = I3; P6 = -I3; P7 = -I2;
+VR1 = R1*P2; VR2 = R2*P4; VR3 = R3*P7; VR4 = R4*P3; VR5 = R5*P5;
+M1 = 7.77; M2 = 0.82; M3 = -8.79; M4 = -9.52; M5 = 8.80; M6 = -8.62; M7 = 0.976;
+U1 = 0.89; U2 = -2.15; U3 = 0.94; U4 = -5.89; U5 = 5.90;
+PV1 = -V1*P1; PV2 = -V2*P7; PV3 = V3*P6;
+PR1 = VR1*P2; PR2 = VR2*P4; PR3 = VR3*P7; PR4 = VR4*P3; PR5 = VR5*P5;
+PTOTAL = PV1+PV2+PV3+PR1+PR2+PR3+PR4+PR5;
+PV1med = -V1*M1; PV2med = -V2*M7; PV3med = V3*M6;
+PR1med = U1*M2; PR2med = U2*M4; PR3med = U3*M7; PR4med = U4*M3; PR5med = U5*M5;
+PTOTALmed = PV1med+PV2med+PV3med+PR1med+PR2med+PR3med+PR4med+PR5med;
+PDON = -(PV1+PV2+PV3); PCON = PR1+PR2+PR3+PR4+PR5;
+PDONmed = -(PV1med+PV2med+PV3med); PCONmed = PR1med+PR2med+PR3med+PR4med+PR5med;
+printf("PV1 = %.8f mW\nPV2 = %.8f mW\nPV3 = %.8f mW\nPR1 = %.8f mW\nPR2 = %.8f mW\nPR3 = %.8f mW\nPR4 = %.8f mW\nPR5 = %.8f mW\nPTOTAL = %.8f mW\nPV1med = %.8f mW\nPV2med = %.8f mW\nPV3med = %.8f mW\nPR1med = %.8f mW\nPR2med = %.8f mW\nPR3med = %.8f mW\nPR4med = %.8f mW\nPR5med = %.8f mW\nPTOTALmed = %.8f mW\nPDON = %.8f mW\nPCON = %.8f mW\nPDONmed = %.8f mW\nPCONmed = %.8f mW\n", PV1,PV2,PV3,PR1,PR2,PR3,PR4,PR5,PTOTAL,PV1med,PV2med,PV3med,PR1med,PR2med,PR3med,PR4med,PR5med,PTOTALmed,PDON,PCON,PDONmed,PCONmed);
+```
+
+| Componente | Cálculo de potencia | Calculada · mW | Con lecturas · mW | Dona o consume |
+|---|---|---|---|---|
+| V1 | −V1 · P1 | {{PV1:calc:mW:3}} | {{PV1med:calc:mW:3}} | Dona |
+| V2 | −V2 · P7 | {{PV2:calc:mW:3}} | {{PV2med:calc:mW:3}} | Dona |
+| V3 | V3 · P6 | {{PV3:calc:mW:3}} | {{PV3med:calc:mW:3}} | Dona |
+| R1 | R1 · P2² | {{PR1:calc:mW:3}} | {{PR1med:calc:mW:3}} | Consume |
+| R2 | R2 · P4² | {{PR2:calc:mW:3}} | {{PR2med:calc:mW:3}} | Consume |
+| R3 | R3 · P7² | {{PR3:calc:mW:3}} | {{PR3med:calc:mW:3}} | Consume |
+| R4 | R4 · P3² | {{PR4:calc:mW:3}} | {{PR4med:calc:mW:3}} | Consume |
+| R5 | R5 · P5² | {{PR5:calc:mW:3}} | {{PR5med:calc:mW:3}} | Consume |
+| Total de potencia del sistema | Suma algebraica | {{PTOTAL:calc:mW:3}} | {{PTOTALmed:calc:mW:3}} | Balance |
+: Tabla 5. Registro de potencias. Convención pasiva: P > 0 consume, P < 0 dona. En las tres fuentes la corriente sale por su terminal +, por eso donan; la suma calculada es cero. La columna con lecturas emplea V·I, no I²R: combina los voltajes y corrientes registrados en las Tablas 2 y 3; en las fuentes usa sus voltajes reales. Su residuo es {{PTOTALmed:calc:mW:3}}. No constituye una medición directa de potencia ni una adquisición simultánea.
+
+## Anexo 1 · Desarrollo
+Se asignan tres corrientes de malla en sentido horario: I1 inferior izquierda, I2 inferior derecha e I3 superior. Las ecuaciones se obtienen sumando las caídas de tensión de cada recorrido. En una resistencia compartida aparece la diferencia de las dos corrientes que la atraviesan.
+
+::: desarrollo n=1 circuito=circ1
+- ramas: P1=P1 (V1, V1(+)→nodo 1); P2=P2 (R1, nodo 5→nodo 1); P3=P3 (R4, GND→nodo 5); P4=P4 (R2, nodo 5→nodo 3); P5=P5 (R5, nodo 1→nodo 4); P6=P6 (V3, nodo 3→nodo 4); P7=P7 (R3, nodo 2→nodo 3)
+- lkv M1 "V1 · R1 · R4":
+  $$ -V_1 + R_1(I_1-I_3) + R_4(I_1-I_2) = 0 $$
+- lkv M2 "R2 · R3 · V2 · R4":
+  $$ R_4(I_2-I_1) + R_2(I_2-I_3) + R_3 I_2 + V_2 = 0 $$
+- lkv M3 "R5 · V3 · R2 · R1":
+  $$ R_1(I_3-I_1) + R_2(I_3-I_2) + R_5 I_3 - V_3 = 0 $$
+- lck N1: $$ P_1+P_2-P_5=0 $$
+- lck N3: $$ P_4+P_7-P_6=0 $$
+- lck N5: $$ P_3-P_2-P_4=0 $$
+- sistema (Tabla 1; kΩ·mA = V): matriz=[[1.735,-0.685,-1.050],[-0.685,1.995,-0.230],[-1.050,-0.230,1.967]] incognitas=[I1,I2,I3] rhs=[4.99,-8.99,8.99] resuelve=Mallas
+:::
+
+La diagonal de la matriz suma las resistencias de cada malla; cada coeficiente fuera de la diagonal es el negativo de la resistencia compartida. El vector de excitación es [V1, −V2, V3]. Se resuelve por eliminación mediante el operador de división izquierda. La primera eliminación produce coeficientes a22 = {{E22:calc:kΩ:6}}, a23 = {{E23:calc:kΩ:6}}, a33 = {{E33:calc:kΩ:6}} y términos b2 = {{B2:calc:V:6}}, b3 = {{B3:calc:V:6}}. La segunda eliminación deja a33 = {{F33:calc:kΩ:6}} y b3 = {{C3:calc:V:6}}. La sustitución regresiva da I3 = {{I3:calc:mA:6}}, I2 = {{I2:calc:mA:6}} e I1 = {{I1:calc:mA:6}}.
+
+```octave nombre=Mallas produce="I1 I2 I3 P1 P2 P3 P4 P5 P6 P7 SERIE IOHM3 P3LCK VR1 VR2 VR3 VR4 VR5 E22 E23 E33 F33 B2 B3 C3" ejecuta pliega
+R1 = 1.050; R2 = 0.230; R3 = 1.080; R4 = 0.685; R5 = 0.687;
+V1 = 4.99; V2 = 8.99; V3 = 8.99;
+A = [R1+R4 -R4 -R1; -R4 R4+R2+R3 -R2; -R1 -R2 R1+R2+R5];
+B = [V1; -V2; V3];
+I = A \ B;
+I1 = I(1); I2 = I(2); I3 = I(3);
+P1 = I1; P2 = I3-I1; P3 = I2-I1; P4 = I2-I3; P5 = I3; P6 = -I3; P7 = -I2;
+VR1 = R1*P2; VR2 = R2*P4; VR3 = R3*P7; VR4 = R4*P3; VR5 = R5*P5;
+E22 = R4+R2+R3-R4^2/(R1+R4);
+E23 = -R2-R4*R1/(R1+R4);
+E33 = R1+R2+R5-R1^2/(R1+R4);
+B2 = -V2+R4*V1/(R1+R4); B3 = V3+R1*V1/(R1+R4);
+F33 = E33-E23^2/E22; C3 = B3-E23*B2/E22;
+SERIE = 8.80-8.62; IOHM3 = 0.94/R3; P3LCK = 0.82-9.52;
+printf("I1 = %.8f mA\nI2 = %.8f mA\nI3 = %.8f mA\nP1 = %.8f mA\nP2 = %.8f mA\nP3 = %.8f mA\nP4 = %.8f mA\nP5 = %.8f mA\nP6 = %.8f mA\nP7 = %.8f mA\nSERIE = %.8f mA\nIOHM3 = %.8f mA\nP3LCK = %.8f mA\nVR1 = %.8f V\nVR2 = %.8f V\nVR3 = %.8f V\nVR4 = %.8f V\nVR5 = %.8f V\nE22 = %.8f kΩ\nE23 = %.8f kΩ\nE33 = %.8f kΩ\nF33 = %.8f kΩ\nB2 = %.8f V\nB3 = %.8f V\nC3 = %.8f V\n", I1,I2,I3,P1,P2,P3,P4,P5,P6,P7,SERIE,IOHM3,P3LCK,VR1,VR2,VR3,VR4,VR5,E22,E23,E33,F33,B2,B3,C3);
+```
+
+Las corrientes de rama son P1 = I1, P2 = I3 − I1, P3 = I2 − I1, P4 = I2 − I3, P5 = I3, P6 = −I3 y P7 = −I2. Los voltajes se obtienen como VR1 = R1·P2, VR2 = R2·P4, VR3 = R3·P7, VR4 = R4·P3 y VR5 = R5·P5. La potencia de cada resistencia es VR·P en mW; para las fuentes se respeta la convención pasiva.
+
+## Anexo 2 · Simulación
+Se resolvió el punto de operación en CD para los escenarios nominal y medido. Las Tablas 2 y 3 presentan las corrientes y los voltajes de ambos escenarios. El escenario medido emplea las resistencias de la Tabla 1a y las fuentes de la Tabla 1b. La figura 1 muestra el circuito y las referencias de las puntas de prueba.
+
+## Anexo 3 · Método de medición y análisis experimental
+Las resistencias se miden fuera del circuito, las corrientes intercalando el amperímetro y los voltajes con la punta roja en el inicio de cada flecha de la Tabla A. V1 y V2 se conectan respecto a GND, con positivo arriba, y V3 flotante con positivo hacia el nodo 3. Antes de insertar el amperímetro se desenergiza y abre la rama; se restituye su conexión antes de medir otra corriente. El voltímetro se conecta en paralelo con cada resistencia, sin abrir la rama.
+
+Las lecturas no forman un único estado que satisfaga exactamente las leyes del circuito: las LCK dejan {{LCK1med:calc:mA:3}}, {{LCK3med:calc:mA:3}} y {{LCK5med:calc:mA:3}}; las LVK dejan {{LVK1med:calc:V:3}}, {{LVK2med:calc:V:3}} y {{LVK3med:calc:V:3}}. Además, P5 y −P6 deberían coincidir por estar en serie, pero su suma medida es {{SERIE:calc:mA:3}}. La inserción sucesiva del amperímetro, contactos, variación de fuentes y resolución de lectura son causas posibles; sin especificaciones ni mediciones repetidas no puede identificarse una causa dominante ni estimarse la incertidumbre.
+
+La primera lectura de P7, 1.09 mA, se apartaba del resto de las mediciones, por lo que se revisó la conexión y se repitió la medición. La lectura definitiva es {{P7:med:mA:3}} frente a {{P7:calc:mA:3}} calculados, con un error relativo de {{=err(P7)}}. Es la rama de menor corriente: para valores inferiores a 1 mA, la resolución de la escala del amperímetro representa una fracción apreciable de la lectura, y la inserción del instrumento en serie modifica la rama. La corriente inferida de VR3/R3 es {{IOHM3:calc:mA:3}} y el error de VR3 es {{=err(VR3)}}.
+
+## 6. Preguntas de investigación (previas al laboratorio)
+Responder con base en la bibliografía y citar la fuente consultada.
+
+1. ¿Qué es un circuito plano y por qué el método de mallas solo puede aplicarse directamente a circuitos planos?
+
+::: respuesta
+Un circuito plano admite un dibujo en el que las ramas solo se cruzan en nodos comunes. Sus caras interiores permiten elegir mallas independientes y aplicar una ecuación de LVK a cada una. En un circuito no plano pueden emplearse lazos independientes o análisis nodal, pero no la selección directa de caras del método de mallas. Referencia: Alexander y Sadiku (2013), cap. 3.
+:::
+
+2. ¿Qué es una supermalla, en qué situación se requiere y cómo se plantean sus ecuaciones? Dé un ejemplo.
+
+::: respuesta
+Una supermalla aparece cuando una fuente ideal de corriente pertenece a la rama común de dos mallas. Como se desconoce el voltaje de la fuente, se aplica LVK al contorno exterior que evita esa rama y se añade la restricción de corriente. Por ejemplo, si la fuente Is atraviesa la rama compartida en el sentido de Ia, entonces Ia − Ib = Is; para dos ramas exteriores resistivas con fuentes orientadas a favor del recorrido, Ra·Ia + Rb·Ib = Va + Vb. Las dos ecuaciones determinan Ia e Ib sin suponer el voltaje de la fuente de corriente. Referencia: Alexander y Sadiku (2013), cap. 3.
+:::
+
+3. Plantee el circuito de la figura 1 por corrientes de rama (Leyes de Kirchhoff) y compárelo con el método de mallas: ¿cuántas incógnitas y ecuaciones requiere cada uno? ¿Por qué en el método de mallas no es necesario escribir las ecuaciones de LCK?
+
+::: respuesta
+Se agrupan los elementos en serie entre nodos esenciales. Hay seis corrientes independientes de rama: P1, P2, P3, P4, P5 y P7; P6 = −P5. Se requieren tres LCK independientes, P1 + P2 − P5 = 0, P3 − P2 − P4 = 0 y P4 + P7 + P5 = 0; y tres LVK: −V1 − R1·P2 − R4·P3 = 0, R2·P4 − R3·P7 + V2 + R4·P3 = 0 y R5·P5 − V3 − R2·P4 + R1·P2 = 0. Son seis ecuaciones para seis incógnitas. Si se conservan las siete puntas como incógnitas, se añade la ecuación P5 + P6 = 0.
+
+Por mallas solo se necesitan I1, I2 e I3 y las tres LVK del Anexo 1. Las LCK quedan satisfechas por construcción al expresar cada corriente de rama como suma algebraica de corrientes cerradas. Referencia: Hayt, Kemmerly y Durbin (2012), cap. 4.
+:::
+
+4. ¿Qué es la resistencia interna (o voltaje de carga, burden voltage) de un amperímetro y cómo afecta la medición de corrientes en circuitos con resistencias del orden de cientos de ohms?
+
+::: respuesta
+El amperímetro presenta una impedancia en serie que produce una caída de tensión, llamada voltaje de carga o burden voltage. En CD puede aproximarse por una resistencia Ra y una caída Vb = I·Ra. Si el resto del circuito visto desde la apertura tiene tensión de Thévenin Vth y resistencia Rth, la corriente sin instrumento es I0 = Vth/Rth y la medida es Im = Vth/(Rth + Ra). Por tanto, (I0 − Im)/I0 = Ra/(Rth + Ra). En ramas con resistencias de cientos de ohms, Ra puede modificar apreciablemente la lectura si no es pequeña frente a Rth. No se conoce Ra ni el modelo del instrumento usado, por lo que no se puede cuantificar este efecto en las lecturas disponibles. Referencia general de medición: Floyd (2007).
+:::
+
+5. Investigue un modelo eléctrico usado en biónica o ingeniería biomédica (por ejemplo, la interfaz electrodo–piel en un electrocardiograma o el modelo de una membrana celular). Dibuje su circuito equivalente e indique cómo se resolvería por mallas.
+
+::: respuesta
+Un modelo lineal de membrana celular representa la capacitancia de la bicapa Cm en paralelo con una rama formada por la resistencia de fuga Rm y una fuente Em de potencial de equilibrio. Una fuente de excitación Vs con resistencia de acceso Rs completa el circuito de estimulación. La figura 2 expresa la topología sin asignar valores experimentales.
+
+
+
+Se definen dos mallas horarias que comparten Cm. Con corriente capacitiva ia − ib, la primera LVK es Rs·ia + vc − Vs = 0 y la segunda Rm·ib + Em − vc = 0. La relación del capacitor es ia − ib = Cm·dvc/dt. Estas ecuaciones permiten resolver el transitorio con una condición inicial; en régimen permanente de CD el capacitor queda abierto y se resuelve la rama resistiva. Es un modelo pasivo linealizado de fuga y almacenamiento, sin canales dependientes del voltaje. Referencia: Webster (2010), modelos eléctricos de sistemas bioeléctricos.
+:::
+
+
+![Figura 2](data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22245%22%20viewBox%3D%220%200%20640%20245%22%3E%0A%20%20%3Crect%20width%3D%22640%22%20height%3D%22245%22%20fill%3D%22white%22%2F%3E%0A%20%20%3Cg%20fill%3D%22none%22%20stroke%3D%22%2325232a%22%20stroke-width%3D%222%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M100%2080V45H175l8%20-9%2012%2018%2012%20-18%2012%2018%2012%20-18%2012%2018%208%20-9H510V85M100%20130V205H510V170M330%2045V105M330%20121V205%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22100%22%20cy%3D%22105%22%20r%3D%2225%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M330%20105H310M310%20105H350M310%20121H350M510%2085l-9%208%2018%2012%20-18%2012%2018%2012%20-9%208V145%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22510%22%20cy%3D%22157%22%20r%3D%2222%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M95%2095H105M100%2090V100M95%20115H105M505%20148H515M510%20143V153M505%20167H515%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M330%20205V218M315%20218H345M320%20224H340M326%20230H334%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20fill%3D%22%2325232a%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2217%22%3E%0A%20%20%20%20%3Ctext%20x%3D%22200%22%20y%3D%2224%22%3ERs%3C%2Ftext%3E%3Ctext%20x%3D%22354%22%20y%3D%22117%22%3ECm%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22534%22%20y%3D%22111%22%3ERm%3C%2Ftext%3E%3Ctext%20x%3D%22540%22%20y%3D%22163%22%3EEm%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%2245%22%20y%3D%22110%22%3EVs%3C%2Ftext%3E%3Ctext%20x%3D%22342%22%20y%3D%2237%22%3EVm%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22153%22%20y%3D%22166%22%3Eia%20%E2%86%BB%3C%2Ftext%3E%3Ctext%20x%3D%22394%22%20y%3D%22166%22%3Eib%20%E2%86%BB%3C%2Ftext%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20fill%3D%22%2325232a%22%3E%3Ccircle%20cx%3D%22330%22%20cy%3D%2245%22%20r%3D%223%22%2F%3E%3Ccircle%20cx%3D%22330%22%20cy%3D%22205%22%20r%3D%223%22%2F%3E%3C%2Fg%3E%0A%3C%2Fsvg%3E%0A "Modelo lineal de membrana: Rs representa el acceso; Cm, la bicapa; Rm y Em, la fuga y su potencial de equilibrio. Las mallas ia e ib comparten Cm. Diagrama conceptual sin parámetros experimentales.")
+
+## 7. Preguntas de comprobación (al momento de la entrega)
+1. ¿Cuántas ramas, nodos principales y mallas tiene el circuito de la figura 1? Verifique que m = b − n + 1.
+
+::: respuesta
+Con nodos esenciales hay n = 4: nodo 1, nodo 3, nodo 5 y GND. Las seis ramas son V1; R1; R4; R2; R5–V3; y R3–V2. Entonces m = 6 − 4 + 1 = 3. Los nodos 2 y 4 unen elementos en serie y no son principales. Contando cada elemento físico por separado hay b = 8 y n = 6, y se obtiene también m = 8 − 6 + 1 = 3. Los amperímetros ideales del netlist no añaden mallas.
+:::
+
+2. Algunas corrientes de la Tabla 2 resultaron negativas. ¿Significa esto un error? ¿Qué indica físicamente el signo?
+
+::: respuesta
+El signo negativo indica circulación contraria al sentido de referencia; no invalida el planteamiento. P3 = {{P3:med:mA:2}} circula del nodo 5 hacia tierra; P4 = {{P4:med:mA:2}}, del nodo 3 hacia el nodo 5; P6 = {{P6:med:mA:2}}, desde el nodo 4 hacia el positivo de V3 en el nodo 3. Estas tres lecturas concuerdan en signo con el cálculo.
+:::
+
+3. Exprese la corriente de R1, R2 y R4 en función de las corrientes de malla. ¿Por qué ninguna de ellas es igual a una sola corriente de malla?
+
+::: respuesta
+En la numeración del Anexo 1, IR1 = P2 = I3 − I1; IR2 = P4 = I2 − I3; e IR4 = P3 = I2 − I1. Cada resistencia pertenece a dos mallas que la recorren en sentidos contrarios. Sus corrientes calculadas son {{P2:calc:mA:3}}, {{P4:calc:mA:3}} y {{P3:calc:mA:3}}, respectivamente.
+:::
+
+4. Con sus mediciones, compruebe la LCK en el nodo 5. ¿Cuál fue la diferencia respecto a cero y a qué la atribuye?
+
+::: respuesta
+Con los sentidos de la Tabla A, el residuo es P3 − P2 − P4 = {{LCK5med:calc:mA:3}}. La corriente inferida por LCK sería P3 = P2 + P4 = {{P3LCK:calc:mA:3}}, frente a {{P3:med:mA:2}} registrada. La diferencia no es nula. Las lecturas se toman abriendo ramas distintas y pueden corresponder a estados diferentes; también intervienen carga del amperímetro, contactos y resolución. Los datos no permiten separar esas contribuciones.
+:::
+
+5. ¿Alguna fuente consume potencia? Justifique con el sentido de la corriente medida y verifique el balance de potencias del circuito.
+
+::: respuesta
+Las tres fuentes donan potencia. P1 = {{P1:med:mA:2}} y P7 = {{P7:med:mA:2}} salen del positivo de V1 y V2; P6 = {{P6:med:mA:2}} implica salida del positivo de V3 en sentido opuesto a su referencia. Sus potencias con lecturas son {{PV1med:calc:mW:3}}, {{PV2med:calc:mW:3}} y {{PV3med:calc:mW:3}}, todas negativas bajo convención pasiva.
+
+El modelo entrega {{PDON:calc:mW:3}} y consume {{PCON:calc:mW:3}}, con balance {{PTOTAL:calc:mW:3}}. Con lecturas, entrega {{PDONmed:calc:mW:3}} y consume {{PCONmed:calc:mW:3}}; el residuo es {{PTOTALmed:calc:mW:3}}. Se verifica el balance en el modelo, pero las mediciones no cierran exactamente y no debe forzarse la igualdad.
+:::
+
+
+## 8. Conclusiones
+Registrar sus conclusiones individuales acerca del aprendizaje obtenido con el método de mallas y de la concordancia entre los valores calculados, simulados y medidos.
+
+::: respuesta
+El sistema de tres mallas resuelto con los valores reales de resistencias y fuentes reproduce la simulación del escenario medido. Las resistencias compartidas exigen diferencias de corrientes de malla, y la referencia de cada punta determina el signo que debe compararse con el multímetro. De acuerdo con la Tabla A, P6 = −I3, P7 = −I2, VR1 = R1·(I3 − I1) y VR3 = −R3·I2.
+
+La concordancia experimental depende de la magnitud: P1 presenta {{=err(P1)}}, P7 presenta {{=err(P7)}} y VR3 presenta {{=err(VR3)}}. El residuo de LCK en el nodo 5 es {{LCK5med:calc:mA:3}} y el balance de potencias con las lecturas deja {{PTOTALmed:calc:mW:3}}. Por ello las mediciones no permiten afirmar un cierre exacto de las leyes de Kirchhoff. La repetición de P7 redujo su error, pero la diferencia remanente en la rama de menor corriente indica que la resolución y la inserción del amperímetro pesan más cuanto menor es la corriente medida.
+
+Las tres fuentes entregan energía y las cinco resistencias la absorben. El modelo conserva la potencia con balance {{PTOTAL:calc:mW:3}}; la diferencia experimental se mantiene reportada, sin sustituir ninguna lectura por una predicción.
+:::
+
+## 9. Entrega y evaluación
+Al término de sus mediciones y de la comprobación de valores, avisar al profesor para que realice el cotejo de sus resultados. Deberán estar presentes todos los integrantes del equipo.
+
+| Criterio | Ponderación |
+|---|---|
+| Concluye todas sus mediciones y el cotejo con el análisis | 40 % |
+| Reporte (anexos 1 a 3, tablas, preguntas de investigación y conclusiones) | 30 % |
+| Contesta las preguntas de comprobación al momento de la entrega | 30 % |
+| Total | 100 % |
+
+## 10. Bibliografía
+Alexander, C. K., & Sadiku, M. N. O. (2013). Fundamentos de circuitos eléctricos (5.ª ed.). McGraw-Hill. Cap. 3: Métodos de análisis.
+
+Boylestad, R. L. (2011). Introducción al análisis de circuitos (12.ª ed.). Pearson Educación. Cap. 8: Métodos de análisis y temas selectos (cd).
+
+Hayt, W. H., Kemmerly, J. E., & Durbin, S. M. (2012). Análisis de circuitos en ingeniería (8.ª ed.). McGraw-Hill. Cap. 4: Análisis nodal y de malla básicos.
+
+Dorf, R. C., & Svoboda, J. A. (2015). Circuitos eléctricos (9.ª ed.). Alfaomega. Cap. 4: Métodos de análisis de circuitos resistivos.
+
+Floyd, T. L. (2007). Principios de circuitos eléctricos (8.ª ed.). Pearson Educación.
+
+Webster, J. G. (Ed.). (2010). Medical instrumentation: Application and design (4th ed.). John Wiley & Sons.
+
+
+
+<!--
+Comprobación nominal por nodos: n1 = 5 V, n2 = 9 V, n4 = n3 − 9 V.
+(n5−5)/1 + n5/0.680 + (n5−n3)/0.220 = 0.
+(n3−n5)/0.220 + (n3−9)/1 + (n3−14)/0.680 = 0.
+P7 se compara con -i2 porque la punta apunta de nodo 2 a nodo 3.
+esperado: P1@nominal = 7.794 mA
+esperado: P5@nominal = 8.73 mA
+esperado: P7@nominal = 0.937 mA
+esperado: PTOTAL = 0 mW
+esperado: LCK1 = 0 mA
+esperado: LCK3 = 0 mA
+esperado: LCK5 = 0 mA
+esperado: LVK1 = 0 V
+esperado: LVK2 = 0 V
+esperado: LVK3 = 0 V
+esperado: LCK1med = -0.21 mA
+esperado: LCK3med = 0.076 mA
+esperado: LCK5med = -0.09 mA
+esperado: LVK1med = 0.01 V
+esperado: LVK2med = 0.01 V
+esperado: LVK3med = -0.05 V
+-->
