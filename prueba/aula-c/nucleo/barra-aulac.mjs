@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Barra compartida de AULA-C con destinos que existen en la salida web.
 import textos from './barra-aulac-textos.json' with { type: 'json' };
-const links = [['lab', textos.laboratorio, 'lab/'], ['fisicoquimica', textos.fisicoquimica, 'lab-fq/'], ['documento', textos.documento, 'documento/'], ['folio', textos.folio, 'folio/'], ['octave', textos.octave, 'octave/'], ['clases', textos.clases, '#clases']];
+const links = [['lab', textos.laboratorio, 'lab/'], ['folio', textos.folio, 'folio-doc/'], ['latex', textos.estudioLatex, 'folio/'], ['octave', textos.octave, 'octave/'], ['clases', textos.clases, '#clases']];
 
 export function montarBarra(host) {
   const activo = host.dataset.componente || 'inicio';
