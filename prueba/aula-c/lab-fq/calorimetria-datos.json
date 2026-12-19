@@ -1,0 +1,9 @@
+{
+  "cpAgua": { "valor": 4.184, "unidad": "J/(g K)", "fuente": "NIST Chemistry WebBook, agua líquida, Cp a 298 K", "url": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C7732185&Mask=2", "estado": "valor aproximado; verificar base y condiciones" },
+  "metales": {
+    "cobre": { "valor": 0.385, "unidad": "J/(g K)", "fuente": "CRC Handbook of Chemistry and Physics, capacidad calorífica específica a temperatura ambiente", "url": "https://hbcp.chemnetbase.com/", "estado": "por verificar en edición licenciada" },
+    "aluminio": { "valor": 0.897, "unidad": "J/(g K)", "fuente": "CRC Handbook of Chemistry and Physics, capacidad calorífica específica a temperatura ambiente", "url": "https://hbcp.chemnetbase.com/", "estado": "por verificar en edición licenciada" },
+    "hierro": { "valor": 0.449, "unidad": "J/(g K)", "fuente": "CRC Handbook of Chemistry and Physics, capacidad calorífica específica a temperatura ambiente", "url": "https://hbcp.chemnetbase.com/", "estado": "por verificar en edición licenciada" }
+  },
+  "neutralizacion": { "deltaH": -57.3, "unidad": "kJ/mol", "fuente": "CRC Handbook, entalpía de neutralización de ácido fuerte y base fuerte", "url": "https://hbcp.chemnetbase.com/", "estado": "por verificar; valor escolar aproximado" }
+}

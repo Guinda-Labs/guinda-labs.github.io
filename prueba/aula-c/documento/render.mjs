@@ -153,7 +153,7 @@ export const ESTILOS = `
   .documento .print-medido{display:none}.documento figure:has(.seg button[data-esc="medido"][aria-pressed="true"]) .print-medido{display:inline}
   .documento .paso-interactivo,.documento .bloque-laboratorio,.documento .bloque-estudio,.documento .paso-modos{display:none!important}
   .documento .respuesta-texto{margin:8px 0 12px;background:none;border:0;padding:0;color:#000}
-  .documento .respuesta-lineas{border:0!important;border-radius:0!important;background:repeating-linear-gradient(to bottom,transparent 0,transparent calc(1.7em - 1px),#aeb4bc calc(1.7em - 1px),#aeb4bc 1.7em)!important;padding:0!important;margin:8px 0!important}
+  .documento .respuesta-lineas{border:0!important;border-radius:0!important;/* forma: no-control */background:repeating-linear-gradient(to bottom,transparent 0,transparent calc(1.7em - 1px),#aeb4bc calc(1.7em - 1px),#aeb4bc 1.7em)!important;padding:0!important;margin:8px 0!important}
   .documento .v,.documento .med,.documento .pend,.documento .pendv{color:#000!important;background:none!important;border:0!important;text-decoration:none!important}
   .documento .pend{font-size:0!important}.documento .pend::after{content:"          ";display:inline-block;width:3cm;border-bottom:1px solid #888;font-size:9pt}.documento .v::after{display:none!important}
   .documento h1,.documento h2,.documento h3,.documento h4{break-after:avoid;page-break-after:avoid}
@@ -226,7 +226,7 @@ export const ESTILOS = `
   .documento .anexo .calc-print pre.code{break-inside:avoid;page-break-inside:avoid}
   .documento .anexo .calc-print h4{break-after:avoid;page-break-after:avoid}
   html,body,.cols,.der,#doc,.documento,.documento .page{background:#fff!important}
-  .documento .req{background:none!important;border:.5pt solid #9a9a9a!important;border-radius:0!important;padding:6px 10px!important;color:#111}
+  .documento .req{background:none!important;border:.5pt solid #9a9a9a!important;border-radius:0!important;/* forma: no-control */padding:6px 10px!important;color:#111}
   .documento .req b:first-child{color:#111!important}
   .documento .anexo pre.code{background:#f6f6f6!important;padding:6px 8px!important;line-height:1.3}
   .documento .anexo .code-line{display:block;background:none!important;padding-left:3.8em;text-indent:-3.8em}
@@ -242,7 +242,7 @@ export const ESTILOS = `
 .documento .duenio .cv-column{display:flex;flex-direction:column;height:9in}
 .documento .duenio .cv-column> :not(.cv-gap){flex-shrink:0}
 .documento .duenio .logos{height:.78in;justify-content:flex-end;align-items:center;gap:.08in;margin:0}
-.documento .duenio .logo{display:block;width:auto;height:.62in;border:0;border-radius:0;background:none}
+.documento .duenio .logo{display:block;width:auto;height:.62in;border:0;border-radius:0;background:none/* forma: no-control */}
 .documento .duenio .logo[data-logo="ipn"]{height:.77in}
 .documento .duenio .logo img{display:block;width:auto;height:100%}
 .documento .duenio .cv-title{font:700 48pt/1.05 "Courier New",Courier,monospace;color:#000;margin:0 0 .12in}

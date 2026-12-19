@@ -178,6 +178,7 @@ document.querySelectorAll('[data-model]').forEach((button) => button.addEventLis
   document.querySelectorAll('.pressures p').forEach((row, index) => { row.style.opacity = String(index === (ideal ? 0 : 1) ? 1 : 0.5); });
 }));
 $('tomar').addEventListener('click', () => {
+  if ($('instrumento-selector').value === 'calorimetria') { document.dispatchEvent(new Event('fq-tomar-calorimetria')); return; }
   if ($('instrumento-selector').value === 'equilibrio') { document.dispatchEvent(new Event('fq-tomar-equilibrio')); return; }
   const current = estado(); if (!current) return;
   lecturas.push({ gasId: current.gas.id, temperaturaK: current.temperaturaK, volumenL: current.volumenL, ideal: current.ideal, real: current.real });
