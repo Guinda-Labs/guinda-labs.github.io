@@ -1,0 +1,5 @@
+.millikan-note{font-size:var(--aulac-t1)}
+.instrument-rail :is(h2,.tool-button,.help,summary,p){font-size:12px!important;line-height:1.35}
+.instrument-rail .tool-button{height:auto;min-height:48px;white-space:normal}
+.instrument-rail .tool-button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.millikan-note,.controls p,.controls label,.panel-head span,.chart .incertidumbre,.chart svg text,.mount-panel>p{font-size:12px!important}

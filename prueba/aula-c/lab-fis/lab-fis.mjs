@@ -3,6 +3,21 @@ const $ = (id) => document.getElementById(id);
 const lecturas = [];
 let modelo = 'ideal';
 const knob = $('volt-knob');
+const millikanOption = document.createElement('option'); millikanOption.value = '#millikan'; millikanOption.textContent = 'Gota de aceite de Millikan'; $('instrumento-selector').append(millikanOption);
+$('instrumento-selector').addEventListener('change', async (event) => {
+  if (event.target.value === '#millikan') {
+    const response = await fetch('./millikan.html');
+    const parsed = new DOMParser().parseFromString(await response.text(), 'text/html');
+    const sharedBar = document.querySelector('.bar-mount');
+    document.body.innerHTML = parsed.body.innerHTML;
+    document.body.prepend(sharedBar);
+    document.title = parsed.title;
+    const stylesheet = document.createElement('link'); stylesheet.rel = 'stylesheet'; stylesheet.href = './millikan.css'; document.head.append(stylesheet);
+    await import('./millikan-ui.mjs');
+    return;
+  }
+  location.href = './';
+});
 
 document.querySelectorAll('[data-tool]').forEach((button) => button.addEventListener('click', () => {
   document.querySelectorAll('[data-tool]').forEach((tool) => {
