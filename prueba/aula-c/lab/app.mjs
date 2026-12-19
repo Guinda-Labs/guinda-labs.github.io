@@ -8,6 +8,7 @@ const HERRAMIENTAS=[...INSTRUMENTOS,{id:'mallas',nombre:'Mallas',selectores:['#a
 import {crearBarra} from './menus.mjs';
 var schemeNavigation=null,schemeBounds=null,distribuir=null;
 import {MotorNgspiceWeb} from './motor/ngspice-web.mjs';
+import {crearProgresoCarga} from './nucleo/progreso-carga.mjs';
 import {velocidadCorriente,preferenciasCorriente,posicionMenu,muestraCorriente,escalaTiempo,flujosCorriente} from './instrumentos.mjs';
 import {bibliotecaUI} from './componentes-ui.mjs';
 import {paletaUI} from './paleta.mjs';
@@ -52,7 +53,9 @@ function pintarTermica(thermal){$('thermalReadout').textContent=thermal.map(p=>`
 const webStatic=window.AULAC_WEB===true;
 const incrustado=new URLSearchParams(location.search).get('incrustado')==='1';
 if(incrustado){document.documentElement.dataset.incrustado='true';const embedStyle=document.createElement('link');embedStyle.rel='stylesheet';embedStyle.href=new URL('./incrustado.css',import.meta.url);document.head.append(embedStyle);}
-const webMotor=webStatic?new MotorNgspiceWeb({peso:window.AULAC_MOTOR?.bytes,estado:message=>{$('aulac-state').textContent=message;}}):null;
+const progresoMotor=webStatic?crearProgresoCarga({total:window.AULAC_MOTOR?.bytes||20_000_000,visible:false}):null;
+let bytesNgspice=0;
+const webMotor=webStatic?new MotorNgspiceWeb({peso:window.AULAC_MOTOR?.bytes,progreso:event=>{progresoMotor?.agregar(Math.max(0,event.bytes-bytesNgspice));bytesNgspice=event.bytes;if(event.local){progresoMotor?.local();$('aulac-state').textContent='Cargando desde este equipo…';}else{const estado=progresoMotor?.estado(),porcentaje=estado?.porcentaje===null?'':` ${Math.floor(estado.porcentaje)} %`,restante=estado?.restante===null?'':estado.restante<60?` · aprox. ${Math.ceil(estado.restante)} s`:` · aprox. ${Math.ceil(estado.restante/60)} min`;$('aulac-state').textContent=`Descargando ngspice${porcentaje}${restante}`;}},estado:message=>{$('aulac-state').textContent=message;if(message.includes('descargando'))progresoMotor?.fase('Descargando ngspice');if(message.includes('listo'))progresoMotor?.listo();}}):null;
 let webReady=null;
 if(webStatic){
  webReady=webMotor.iniciar();

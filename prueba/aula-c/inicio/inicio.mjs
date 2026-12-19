@@ -81,6 +81,10 @@ async function renderClases() {
     enlace.href = './clases/equilibrio-b1/';
     enlace.textContent = 'Cuando una reacción puede ir hacia atrás · Equilibrio químico B1';
     leccion.append(enlace); list.append(leccion);
+    const leccionB2 = document.createElement('li'), enlaceB2 = document.createElement('a');
+    enlaceB2.href = './clases/equilibrio-b2/';
+    enlaceB2.textContent = 'Q frente a K y el lago de Berthollet · Equilibrio químico B2';
+    leccionB2.append(enlaceB2); list.append(leccionB2);
     for (const practice of practices) {
       const item = document.createElement('li'), link = document.createElement('a');
       link.href = `./lab/?practica=${encodeURIComponent(practice.id)}`;

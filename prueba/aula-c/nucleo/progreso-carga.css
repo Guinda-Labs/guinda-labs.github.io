@@ -1,0 +1,3 @@
+.progreso-carga{position:fixed;z-index:100;right:1rem;bottom:2.5rem;color:var(--ipn-texto,var(--aulac-texto));background:var(--ipn-fondo,var(--aulac-fondo));border:1px solid var(--ipn-borde,var(--aulac-borde));border-radius:.4rem;padding:.35rem .65rem;font:inherit;font-size:.8rem;opacity:.72;max-width:min(32rem,90vw)}
+.progreso-carga__detalle{display:none}.progreso-carga:focus .progreso-carga__detalle,.progreso-carga:hover .progreso-carga__detalle{display:block}.progreso-carga__resumen{display:block}.progreso-carga__resumen[aria-valuenow]::before{content:attr(aria-valuenow) ' % · '}.progreso-carga__resumen:not([aria-valuenow])::before{content:'Cargando · '}
+@media(prefers-reduced-motion:reduce){.progreso-carga{scroll-behavior:auto;transition:none}}

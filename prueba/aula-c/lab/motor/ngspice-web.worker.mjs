@@ -2,10 +2,10 @@ import {analizarRaw,comprobarAnalisis,MotorNgspiceBase} from './spice-compartido
 import {MotorComponentesBase,deckPrueba} from './modelos-compartido.mjs';
 
 // El proveedor se importa sólo dentro del Worker. No bloquea el editor ni MNA.
-export function crearRuntime({cargar=()=>import('../vendor/eecircuit-engine/eecircuit-engine.mjs')}={}){
+export function crearRuntime({cargar=()=>import('../vendor/eecircuit-engine/eecircuit-engine.mjs'),progreso=()=>{}}={}){
  let simulation,starting,version='sin verificar',lastVariables={};
- async function iniciar(){
-  if(!starting)starting=(async()=>{const {Simulation}=await cargar();simulation=new Simulation();await simulation.start();version=simulation.getInitInfo().match(/ngspice[-\s]+([\w.]+)/i)?.[1]||'sin verificar';})();
+ async function iniciar({peso=20_000_000}={}){
+  if(!starting)starting=(async()=>{const original=globalThis.fetch;let bytes=0;globalThis.fetch=async(...args)=>{const response=await original(...args);if(!response.body)return response;const local=performance.getEntriesByName(String(args[0])).at(-1)?.transferSize===0,reader=response.body.getReader(),headers=new Headers(response.headers);headers.delete('content-length');headers.delete('content-encoding');const body=new ReadableStream({async pull(controller){const {done,value}=await reader.read();if(done){controller.close();return;}bytes+=value.byteLength;progreso({bytes,total:peso,local});controller.enqueue(value);},cancel:reason=>reader.cancel(reason)});return new Response(body,{status:response.status,statusText:response.statusText,headers});};try{const {Simulation}=await cargar();simulation=new Simulation();await simulation.start();version=simulation.getInitInfo().match(/ngspice[-\s]+([\w.]+)/i)?.[1]||'sin verificar';}finally{globalThis.fetch=original;}})();
   try{await starting;}catch(e){starting=null;throw e;}
  }
  async function ejecutar({codigo,limiteMs=120000}){
@@ -60,4 +60,4 @@ export function conectarWorker(port,runtime=crearRuntime()){
   queue=queue.then(async()=>{try{if(!Object.hasOwn(runtime,method))throw Error('Operación de motor desconocida');port.postMessage({id,result:await runtime[method](args)});}catch(e){port.postMessage({id,error:e.message});}});
  };
 }
-if(typeof WorkerGlobalScope!=='undefined'&&globalThis instanceof WorkerGlobalScope)conectarWorker(globalThis);
+if(typeof WorkerGlobalScope!=='undefined'&&globalThis instanceof WorkerGlobalScope)conectarWorker(globalThis,crearRuntime({progreso:value=>globalThis.postMessage({type:'progress',...value})}));

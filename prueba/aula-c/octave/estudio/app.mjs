@@ -5,6 +5,7 @@ import {NucleoWeb} from './nucleo.mjs';
 import {decodificarImagen,rutaProyecto,guardarArchivo,leerBinario,pngDesdeRaw,instalarPDI,iniciarPDI} from './archivos.mjs';
 import {analizarFiguras,PestanasFiguras,analizarEje,dibujarEje,comandoFigura,texPlano} from './figuras.mjs';
 import {EntradaEstudio} from './entrada.mjs';
+import {crearProgresoCarga} from '../../nucleo/progreso-carga.mjs';
 
 const $ = id => document.getElementById(id);
 const response = await fetch('./contenido/textos/es.toml');
@@ -805,18 +806,33 @@ updateReview();
 async function offline() {
   if (!('serviceWorker' in navigator)) return;
   const sizes=await (await fetch('../recursos.json')).json();
+  window.progresoOctave ??= crearProgresoCarga({total:sizes.startupBytes||sizes.bytes,raiz:$('state').parentElement,visible:false});
   if (!storage.get('aulac-octave-notice')) { $('first').hidden=false; $('first-text').textContent=t('notice.first',{mb:Math.ceil(sizes.bytes/1000000)}); }
   $('dismiss').onclick=()=>{storage.set('aulac-octave-notice','1'); $('first').hidden=true;};
   navigator.serviceWorker.addEventListener('message',event=>{
     if(event.data?.type==='aulac-offline') $('offline').textContent=t(event.data.ok?'state.offline':'state.cacheError');
-    if(event.data?.type==='aulac-cache-progress') $('offline').textContent=`${t('state.cache')} ${event.data.completed}/${event.data.total}`;
+    if(event.data?.type==='aulac-cache-progress') { $('offline').textContent=`${t('state.cache')} ${event.data.completed}/${event.data.total}`; if(event.data.bytes)window.progresoOctave?.agregar(event.data.bytes); }
   });
+  const controlado=!!navigator.serviceWorker.controller;
   const registration=await navigator.serviceWorker.register('../sw.js',{scope:'../'});
   await navigator.serviceWorker.ready;
+  if(!controlado&&!navigator.serviceWorker.controller){
+    const cambio=new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true}));
+    await Promise.race([cambio,new Promise((_,reject)=>setTimeout(()=>reject(Error(t('state.cacheError'))),10000))]);
+  }
   return registration;
 }
 let cacheRegistration, kernelStarted=false, cacheScheduled=false;
-offline().then(registration=>{cacheRegistration=registration;if(kernelStarted)scheduleOfflineCache();}).catch(error=>{console.warn(error);$('offline').textContent=t('state.cacheError');});
+cacheRegistration=await offline();
+if(navigator.serviceWorker?.controller)await new Promise(resolve=>{const ready=event=>{if(event.data?.type!=='aulac-load-client-ready')return;navigator.serviceWorker.removeEventListener('message',ready);resolve();};navigator.serviceWorker.addEventListener('message',ready);navigator.serviceWorker.controller.postMessage({type:'aulac-load-client'});});
+frame.src=frame.dataset.src;
+navigator.serviceWorker?.addEventListener('message',event=>{
+  if(event.data?.type!=='aulac-load-progress')return;
+  const fuente=event.source?.scriptURL||'worker',valores=window.__octaveProgressFuentes??=new Map(),anterior=valores.get(fuente)||0;valores.set(fuente,event.data.bytes);
+  window.progresoOctave?.agregar(Math.max(0,event.data.bytes-anterior));
+  if(event.data.local){window.progresoOctave?.local();$('state').textContent=t('state.loadLocal');}
+  else {const estado=window.progresoOctave?.estado(),porcentaje=estado?.porcentaje===null?'':` ${Math.floor(estado.porcentaje)} %`,restante=estado?.restante===null?'':estado.restante<60?` · aprox. ${Math.ceil(estado.restante)} s`:` · aprox. ${Math.ceil(estado.restante/60)} min`;$('state').textContent=`${t('state.loadProgress')}${porcentaje}${restante}`;}
+});
 function cacheForOfflineUse() {
   if(!cacheRegistration?.active) return;
   $('offline').textContent=t('state.cache');
@@ -830,9 +846,11 @@ function scheduleOfflineCache() {
 }
 
 try {
+  window.progresoOctave?.fase(t('state.loadKernel'));$('state').textContent=t('state.loadKernel');
   codeConsole=await kernel.iniciar();
   await instalarPDI(contents()); await kernel.preparar();
   await kernel.ejecutar('clear ans;',()=>{},true);
+  window.progresoOctave?.listo();
   await listProject();
   await restoreProject();
   const doc=frame.contentDocument;

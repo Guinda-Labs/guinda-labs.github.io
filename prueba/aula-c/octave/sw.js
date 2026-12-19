@@ -1,8 +1,12 @@
 // Caché propia, separada de JupyterLite; sólo URLs del directorio publicado.
 const CACHE = 'precache';
 self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()));
-self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{await cargarManifest();await self.clients.claim();})()));
 let caching;
+let archivosArranque=new Set(), bytesTotales=0;
+const avances=new Map(), ultimoAviso=new Map();
+const pendientes=new Map();
+let clienteCarga=null;
 // Mismo protocolo de FS que el SW de JupyterLite. También atiende el intervalo
 // en que este SW controla el iframe antes de que el SW anidado tome el control.
 const driveChannel = new BroadcastChannel('/sw-api.v1');
@@ -21,7 +25,7 @@ async function virtualRequest(request,url) {
 }
 async function precache(client) {
   const cache=await caches.open(CACHE), root=new URL('./',self.location.href);
-  const manifest=await (await fetch(new URL('recursos.json',root),{cache:'no-store'})).json();
+  const manifest=await cargarManifest();
   const previous=await cache.match(new URL('recursos.json',root));
   const previousManifest=previous ? await previous.json() : {};
   const refresh=previous && previousManifest.revision!==manifest.revision;
@@ -42,13 +46,25 @@ async function precache(client) {
   }
   await cache.put(new URL('recursos.json',root),new Response(JSON.stringify(manifest),{headers:{'Content-Type':'application/json'}}));
 }
+async function cargarManifest(){const root=new URL('./',self.location.href),manifest=await(await fetch(new URL('recursos.json',root),{cache:'no-store'})).json();archivosArranque=new Set((manifest.startup||manifest.files).map(path=>new URL(path,root).pathname));bytesTotales=manifest.startupBytes||manifest.bytes;return manifest;}
 self.addEventListener('message',event=>{
+  if(event.data?.type==='aulac-load-client'){clienteCarga=event.source?.id||null;if(clienteCarga){avances.set(clienteCarga,0);ultimoAviso.delete(clienteCarga);event.source.postMessage({type:'aulac-load-client-ready'});}return;}
   if(event.data?.type!=='aulac-cache')return;
   caching??=precache(event.source).finally(()=>{caching=null;});
   event.waitUntil(caching.then(()=>event.source?.postMessage({type:'aulac-offline',ok:true}),error=>{
     console.error(error);event.source?.postMessage({type:'aulac-offline',ok:false});
   }));
 });
+function contarRespuesta(response,clientId,desdeCache) {
+  if(!response.body||!clientId)return response;
+  const reader=response.body.getReader(),headers=new Headers(response.headers);
+  headers.delete('content-length');headers.delete('content-encoding');
+  const body=new ReadableStream({async pull(controller){try{const {done,value}=await reader.read();if(done){controller.close();return;}controller.enqueue(value);acumular(value.byteLength);}catch(error){controller.error(error);}},cancel(reason){return reader.cancel(reason);}});
+  const destino=clienteCarga||clientId;
+  function acumular(n){let p=pendientes.get(destino);if(!p){p={bytes:0,local:desdeCache,timer:null};pendientes.set(destino,p);}p.local&&=desdeCache;p.bytes+=n;const espera=200-(Date.now()-(ultimoAviso.get(destino)||0));if(espera<=0)publicar();else if(!p.timer)p.timer=setTimeout(publicar,espera);}
+  function publicar(){const p=pendientes.get(destino);if(!p)return;p.timer=null;const acumulado=(avances.get(destino)||0)+p.bytes;p.bytes=0;avances.set(destino,Math.min(bytesTotales,acumulado));ultimoAviso.set(destino,Date.now());self.clients.get?.(destino)?.then(client=>client?.postMessage({type:'aulac-load-progress',bytes:avances.get(destino),total:bytesTotales,local:p.local}));if(!p.bytes)pendientes.delete(destino);}
+  return new Response(body,{status:response.status,statusText:response.statusText,headers});
+}
 self.addEventListener('fetch',event=>{
   const url=new URL(event.request.url),root=new URL('./',self.location.href);
   if(url.origin!==root.origin)return;
@@ -76,6 +92,8 @@ self.addEventListener('fetch',event=>{
         throw error;
       }
     }
-    return cached||fetch(event.request);
+    const response=cached||await fetch(event.request);
+    if(archivosArranque.has(key.pathname))return contarRespuesta(response,event.clientId,!!cached);
+    return response;
   })());
 });

@@ -1,10 +1,10 @@
 export class MotorNgspiceWeb {
  id='ngspice';
- constructor({crearWorker=()=>new Worker(new URL('./ngspice-web.worker.mjs',import.meta.url),{type:'module'}),estado=()=>{},peso=0}={}){this.crearWorker=crearWorker;this.estado=estado;this.peso=peso;this.pending=new Map();this.sequence=0;this.generation=0;this.listo=false;}
+ constructor({crearWorker=()=>new Worker(new URL('./ngspice-web.worker.mjs',import.meta.url),{type:'module'}),estado=()=>{},progreso=()=>{},peso=0}={}){this.crearWorker=crearWorker;this.estado=estado;this.progreso=progreso;this.peso=peso;this.pending=new Map();this.sequence=0;this.generation=0;this.listo=false;}
  conectar(){
   if(this.worker)return;
   this.worker=this.crearWorker();
-  this.worker.onmessage=({data})=>{const p=this.pending.get(data.id);if(!p)return;clearTimeout(p.timer);this.pending.delete(data.id);data.error?p.reject(Error(data.error)):p.resolve(data.result);};
+  this.worker.onmessage=({data})=>{if(data.type==='progress'){this.progreso(data);return;}const p=this.pending.get(data.id);if(!p)return;clearTimeout(p.timer);this.pending.delete(data.id);data.error?p.reject(Error(data.error)):p.resolve(data.result);};
   this.worker.onerror=e=>this.detener(Error('Worker ngspice: '+e.message));
  }
  llamar(method,args,limiteMs=120000){
@@ -12,7 +12,7 @@ export class MotorNgspiceWeb {
   return new Promise((resolve,reject)=>{const timer=setTimeout(()=>this.detener(Error(`ngspice excedió ${limiteMs} ms (${method})`)),limiteMs);this.pending.set(id,{resolve,reject,timer});this.worker.postMessage({id,method,args});});
  }
  async iniciar(){
-  if(!this.starting){const generation=this.generation;this.estado('Motor ngspice: descargando'+(this.peso?' '+(this.peso/1e6).toFixed(1)+' MB':'')+'…');this.starting=this.llamar('iniciar').then(()=>{if(generation!==this.generation)throw Error('Inicio cancelado');this.listo=true;this.estado('Motor ngspice: listo');}).catch(e=>{if(generation===this.generation){this.starting=null;this.estado('Motor ngspice: no disponible · '+e.message);}throw e;});}
+  if(!this.starting){const generation=this.generation;this.estado('Motor ngspice: descargando'+(this.peso?' '+(this.peso/1e6).toFixed(1)+' MB':'')+'…');this.starting=this.llamar('iniciar',{peso:this.peso||20_000_000}).then(()=>{if(generation!==this.generation)throw Error('Inicio cancelado');this.listo=true;this.estado('Motor ngspice: listo');}).catch(e=>{if(generation===this.generation){this.starting=null;this.estado('Motor ngspice: no disponible · '+e.message);}throw e;});}
   return this.starting;
  }
  async info(){return {...await this.llamar('info'),peso:this.peso};}
