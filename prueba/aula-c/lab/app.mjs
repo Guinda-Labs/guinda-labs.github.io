@@ -36,7 +36,7 @@ import {leerAulac,escribirAulac} from './nucleo/aulac-archivo.mjs';
 import {exportarEsquema} from './exportar-esquema.mjs';
 import {MNA,valor} from './motor/mna.mjs';
 import {diagnosticarCircuito} from './diagnostico.mjs';
-import {medir,desfase,autoescala,disparo,resistencia} from './instrumentos.mjs';
+import {medir,desfase,autoescala,disparo,resistencia,formatoMultimetro} from './instrumentos.mjs';
 import {amplificador,simbolos,simboloEsquematico,ruta,terminal,libre,extremo,patillas} from './circuito.mjs';
 import {canal,ganancia} from './instrumentos.mjs';
 import {dispersar,termica,ajustarTemperatura} from './termico.mjs';
@@ -266,7 +266,7 @@ text(s,42,285,`${formato(vd,'V')}/div · ${formato(td,'s')}/div · ${clipped?'RE
 for(let id of ['ca','cb']){let t=Number($(id).value)/1000*td*10;el('path',{d:`M${40+t/(td*10)*520} 20V260`,stroke:'var(--aulac-canal3)','stroke-dasharray':'4 4'},s);}
 let times=['ca','cb'].map(id=>start+Number($(id).value)/1000*td*10),at=t=>tran.reduce((a,b)=>Math.abs(a.t-t)<Math.abs(b.t-t)?a:b);$('cursor').textContent=`Δt ${formato(times[1]-times[0],'s')} · CH2 A ${formato(at(times[0]).voltages[b][0],'V')} · B ${formato(at(times[1]).voltages[b][0],'V')}`;
 $('measurements').textContent=[a,b].map((n,i)=>{let m=medir(tran,n);return `CH${i+1}: Vpp ${formato(m.vpp,'V')}, Vrms ${formato(m.vrms,'V')}, f ${formato(m.frequency,'Hz')}`;}).join(' | ')+` | CH2−CH1 ${formato(desfase(tran,a,b),'°')}`;
-try{$('meter').textContent=mode.value==='V'?formato(dc.voltages[$('plus').value][0]-dc.voltages[$('minus').value][0],'V'):mode.value==='I'?formato(dc.currents[$('amp').value]?.[0],'A')+' · '+$('amp').value:formato(resistencia(compilar(circuit).components,$('plus').value,$('minus').value,MNA),'Ω');}catch(e){$('meter').textContent=e.message;}
+try{$('meter').textContent=mode.value==='V'?formatoMultimetro(dc.voltages[$('plus').value][0]-dc.voltages[$('minus').value][0],'V'):mode.value==='I'?formatoMultimetro(dc.currents[$('amp').value]?.[0],'A')+' · '+$('amp').value:formatoMultimetro(resistencia(compilar(circuit).components,$('plus').value,$('minus').value,MNA),'Ω');}catch(e){$('meter').textContent=e.message;}
 };
 $('autoscale').onclick=()=>{if(result){if(circuit.b309){autoescalaPractica(circuit,result,Object.fromEntries(['vdiv','vdiv2','position1','position2','tdiv'].map(id=>[id,$(id)])));instruments();return;}for(let i of [1,2]){let n=$('ch'+i).value,rows=canal(result.tran,n,$('coupling'+i).value);asignarDivision($(i===1?'vdiv':'vdiv2'),autoescala(rows,[n],true));$('position'+i).value='0';}let span=result.tran.at(-1).t-result.tran[0].t;asignarDivision($('tdiv'),paso125(span/10));instruments();}};
 for(let e of [edge,$('trigger'),mode])e.oninput=instruments;

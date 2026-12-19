@@ -59,6 +59,17 @@ export function medir(rows,node){
  let period=periods.length?periods.reduce((s,v)=>s+v,0)/periods.length:null,frequency=period>0&&Number.isFinite(period)?1/period:null;
  return {vpp:max-min,vrms:Math.sqrt(y.reduce((s,v)=>s+v*v,0)/y.length),frequency,cross};
 }
+export function formatoMultimetro(value,unit=''){
+ if(!Number.isFinite(value))return '—';
+ if(value===0)return `0 ${unit}`.trim();
+ const prefixes=[[-12,'p'],[-9,'n'],[-6,'µ'],[-3,'m'],[0,''],[3,'k'],[6,'M'],[9,'G']];
+ const exponent=Math.max(-12,Math.min(9,Math.floor(Math.log10(Math.abs(value))/3)*3));
+ const prefix=prefixes.find(([power])=>power===exponent)[1];
+ let scaled=Number((value/10**exponent).toPrecision(3));
+ if(scaled===0)return `0 ${prefix}${unit}`.trim();
+ const sign=scaled<0?'−':'',number=Math.abs(scaled).toPrecision(3);
+ return `${sign}${number} ${prefix}${unit}`.trim();
+}
 export function desfase(rows,a,b){let x=medir(rows,a),y=medir(rows,b);if(!x.cross.length||!y.cross.length||!Number.isFinite(x.frequency))return null;let d=-360*(y.cross.at(-1)-x.cross.at(-1))*x.frequency;return Number.isFinite(d)?((d+180)%360+360)%360-180:null;}
 export const pasos125=Array.from({length:16},(_,i)=>i-12).flatMap(e=>[1,2,5].map(n=>Number((n*10**e).toPrecision(12))));
 export function paso125(v){if(!(Number.isFinite(v)&&v>0))throw Error('Escala positiva requerida');return pasos125.reduce((a,b)=>Math.abs(b-v)<Math.abs(a-v)?b:a);}

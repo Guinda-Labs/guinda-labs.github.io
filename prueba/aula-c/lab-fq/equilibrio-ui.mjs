@@ -50,7 +50,7 @@ $('eq-gas').ownerSVGElement.insertBefore(bath, $('eq-gas'));
 // Mantiene la etiqueta del baño fuera del recorrido del émbolo y las graduaciones.
 const thermometer = document.createElementNS(ns, 'g');
 thermometer.setAttribute('aria-label', 'Termómetro del baño térmico');
-thermometer.setAttribute('transform', 'translate(-112 -20) scale(.8)');
+thermometer.setAttribute('transform', 'translate(-80 -20) scale(.8)');
 thermometer.innerHTML = '<path d="M160 95v105a12 12 0 1 0 14 0V95a7 7 0 0 0-14 0Z" fill="var(--ipn-superficie)" stroke="var(--ipn-linea)" stroke-width="3"/><path id="eq-termometro-columna" d="M167 202V160" stroke="var(--ipn-acento)" stroke-width="5" stroke-linecap="round"/><circle cx="167" cy="210" r="7" fill="var(--ipn-acento)"/><path d="M151 115h7m-7 26h7m-7 26h7" stroke="var(--ipn-texto)" stroke-width="2"/><text x="145" y="119" text-anchor="end" fill="var(--ipn-tenue)" font-size="9">500</text><text x="145" y="148" text-anchor="end" fill="var(--ipn-tenue)" font-size="9">375</text><text x="151" y="177" text-anchor="end" fill="var(--ipn-tenue)" font-size="9">250 K</text><text id="eq-termometro-lectura" x="165" y="70" text-anchor="middle" fill="var(--ipn-texto)" font-size="10">298 K</text>';
 $('eq-gas').ownerSVGElement.append(thermometer);
 const manometer = document.createElementNS(ns, 'svg');
@@ -88,7 +88,7 @@ document.addEventListener('keydown', (event) => {
 });
 
 function dibujarGrafica() {
-  const svg = $('eq-plot'), W = 520, H = 280, l = 48, r = 12, t = 12, b = 34;
+  const svg = $('eq-plot'), W = 520, H = 280, l = 48, r = 12, t = 12, b = 52;
   const eixo = $('eq-eje').value;
   const lo = eixo === 'presion' ? .05 : 250, hi = eixo === 'presion' ? 20 : 500;
   const x = (v) => l + (v - lo) / (hi - lo || 1) * (W - l - r);
@@ -99,6 +99,10 @@ function dibujarGrafica() {
   for (let i = 0; i <= 4; i++) {
     const fy = i / 4;
     parts.push(`<path d="M${l} ${y(fy)}H${W-r}" stroke="var(--ipn-linea)" stroke-opacity=".45"/><text x="${l+8}" y="${y(fy)+4}" text-anchor="end" fill="var(--ipn-tenue)" font-size="11">${fy.toFixed(2)}</text>`);
+  }
+  for (let i = 0; i <= 4; i++) {
+    const value = lo + (hi - lo) * i / 4;
+    if (i) parts.push(`<path d="M${x(value)} ${H-b}v5" stroke="var(--ipn-texto)"/><text x="${x(value)}" y="${H-b+17}" text-anchor="middle" fill="var(--ipn-tenue)" font-size="11">${eixo === 'presion' ? value.toFixed(1) : value}</text>`);
   }
   const curva = [];
   for (let i = 0; i <= 120; i++) {

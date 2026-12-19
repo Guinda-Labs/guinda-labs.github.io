@@ -185,6 +185,7 @@ document.querySelectorAll('[data-model]').forEach((button) => button.addEventLis
   document.querySelectorAll('.pressures p').forEach((row, index) => { row.style.opacity = String(index === (ideal ? 0 : 1) ? 1 : 0.5); });
 }));
 $('tomar').addEventListener('click', () => {
+  if ($('instrumento-selector').value === 'titulacion') { document.dispatchEvent(new Event('fq-tomar-titulacion')); return; }
   if ($('instrumento-selector').value === 'calorimetria') { document.dispatchEvent(new Event('fq-tomar-calorimetria')); return; }
   if ($('instrumento-selector').value === 'espectrofotometria') { document.dispatchEvent(new Event('fq-tomar-espectro')); return; }
   if ($('instrumento-selector').value === 'equilibrio') { document.dispatchEvent(new Event('fq-tomar-equilibrio')); return; }
