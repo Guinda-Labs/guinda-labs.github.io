@@ -1,58 +1,57 @@
 import { crearGotas, e, estimarE, estimarRadio, velocidadStokes, cargaDesdeVelocidad, voltajeSuspension } from './millikan.mjs';
 const $ = (id) => document.getElementById(id), drops = crearGotas(), readings = [];
-let active = drops[0], real = false, field = false;
-const svg = $('montaje');
-svg.innerHTML = `<defs><radialGradient id="oilGlow"><stop stop-color="#fff"/><stop offset=".35" stop-color="#ffe88a"/><stop offset="1" stop-color="#e7a41c" stop-opacity=".2"/></radialGradient></defs>
+let active = drops[0], real = false, voltage = 0, running = false, elapsed = 0, startedAt = 0, timerId;
+const svg = $('montaje'), mobileLayout = matchMedia('(max-width: 650px)').matches;
+svg.innerHTML = `<defs><radialGradient id="oilGlow"><stop stop-color="#fff"/><stop offset=".4" stop-color="#ffe88a"/><stop offset="1" stop-color="#e7a41c" stop-opacity=".1"/></radialGradient><linearGradient id="plate"><stop stop-color="var(--ipn-hundido)"/><stop offset=".45" stop-color="var(--ipn-superficie)"/><stop offset="1" stop-color="var(--ipn-linea)"/></linearGradient><clipPath id="scope"><circle cx="748" cy="300" r="142"/></clipPath></defs>
 <g fill="none" stroke="var(--ipn-linea)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-<path d="M80 100h55v72H80zM108 78v22m27 38h34M115 172v95h145M270 185v120M270 185h330M270 305h330"/>
-<path d="M260 185h24M260 305h24M470 170l45 30v90l-45 30M515 200h72"/>
-<circle cx="652" cy="245" r="105"/><path d="M652 140v210m-105-105h210M578 171l148 148m0-148L578 319" stroke-width="2"/>
-<path d="M552 245h200M652 140v210" stroke-dasharray="3 14" stroke-width="4"/>
-<rect x="656" y="105" width="90" height="46" rx="7"/><path d="M670 116v24m12-24v24m12-24v24m12-24v24m12-24v24m12-24v24" stroke-width="2"/>
-</g><g id="drops"></g><g id="scope-drops"></g>
-<g fill="var(--ipn-texto)" font-family="var(--aulac-sans)" font-size="26"><text x="108" y="205" text-anchor="middle">Atomizador</text><text x="270" y="345" text-anchor="middle">Placas horizontales</text><text x="495" y="150" text-anchor="middle">Microscopio</text><text x="652" y="380" text-anchor="middle">Retícula</text><text x="701" y="92" text-anchor="middle">Cronómetro</text></g>`;
+<path d="M105 188H545M105 412H545" stroke="url(#plate)" stroke-width="18"/><path d="M124 197v205m402-205v205M325 179v18m0 215v18"/><path d="M525 197h20M525 403h20M535 197v206M535 230h50M535 370h50"/>
+<path d="M275 135q35-42 70 0v28q-35 37-70 0zM310 163v16m-9-62v42" fill="var(--ipn-hundido)"/><path d="M310 179v10" stroke-dasharray="3 8"/><path d="M354 185v-16h24v16m-12-16v-12"/><path d="M350 155h32"/>
+<path d="M1120 272h-35l-42 28 42 28h35"/><path d="M1043 300H805"/><path d="M1010 267v66m0-66h24m-24 66h24" stroke-width="3"/>
+<path d="M340 179V120h112v59M340 421v50h112v-50"/><path d="M382 120v-24h24v24M382 495v24h24v-24"/><path d="M406 92h72v46h-72z"/><path d="M420 106h44m-44 12h30" stroke-width="3"/>
+</g><path d="M545 300H606" stroke="var(--ipn-acento)" stroke-opacity=".28" stroke-width="3" stroke-dasharray="6 9"/>
+<g id="scope-lines" clip-path="url(#scope)" stroke="var(--ipn-texto)" fill="none"><circle cx="748" cy="300" r="142" stroke-width="5"/><path d="M606 300h284M748 158v284" stroke-width="2"/><path d="M690 300h116M748 242v116" stroke-width="3"/><path d="M716 300v9m32-9v14m32-14v9M748 268h-9m9 32h-14m14 32h-9" stroke-width="3"/><circle cx="748" cy="300" r="5" fill="var(--ipn-texto)"/><path d="M626 300h244M748 178v244" stroke-width="1" stroke-dasharray="2 10" opacity=".45"/></g>
+<g id="drops"></g><g id="scope-drops" clip-path="url(#scope)"></g>
+<g fill="var(--ipn-texto)" font-family="var(--aulac-sans)" font-size="23"><text x="324" y="224" text-anchor="middle">Placa superior</text><text x="324" y="456" text-anchor="middle">Placa inferior · d = 5 mm</text><text x="245" y="77" text-anchor="middle">Atomizador</text><text x="460" y="74" text-anchor="middle">Fuente de voltaje</text><text x="748" y="475" text-anchor="middle">Retícula · 0,5 mm por división</text><text x="687" y="82" text-anchor="middle">Microscopio</text><text x="1040" y="230" text-anchor="middle">Lámpara</text><text x="1040" y="260" text-anchor="middle">de iluminación</text><text x="960" y="382" text-anchor="middle">Cronómetro</text></g>
+<g id="volt-knob" role="slider" tabindex="0" aria-label="Voltaje entre placas; flechas para ajustar" aria-valuemin="0" aria-valuemax="500" aria-valuenow="0" style="cursor:grab;touch-action:none"><circle cx="442" cy="117" r="23" fill="var(--ipn-hundido)" stroke="var(--ipn-linea)" stroke-width="4"/><path id="perilla" d="M442 117V102" stroke="var(--ipn-acento)" stroke-width="4" stroke-linecap="round"/><text id="v-knob" x="442" y="161" text-anchor="middle" fill="var(--ipn-texto)" font-size="17">0 V</text></g>
+<g id="timer-hit" role="button" tabindex="0" aria-label="Iniciar o detener el cronómetro haciendo clic en la retícula" style="cursor:pointer"><rect x="908" y="263" width="104" height="74" rx="10" fill="var(--ipn-fondo)" stroke="var(--ipn-linea)" stroke-width="3"/><text id="timer-readout" x="960" y="308" text-anchor="middle" fill="var(--ipn-texto)" font-family="var(--aulac-mono)" font-size="24">0.0 s</text></g>`;
+if (mobileLayout) {
+  svg.setAttribute('viewBox', '0 0 500 740');
+  svg.innerHTML = `<defs><radialGradient id="oilGlow"><stop stop-color="#fff"/><stop offset=".4" stop-color="#ffe88a"/><stop offset="1" stop-color="#e7a41c" stop-opacity=".1"/></radialGradient><linearGradient id="plate"><stop stop-color="var(--ipn-hundido)"/><stop offset="1" stop-color="var(--ipn-linea)"/></linearGradient><clipPath id="scope"><circle cx="220" cy="530" r="132"/></clipPath></defs><g fill="none" stroke="var(--ipn-linea)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M130 220H360M130 310H360" stroke="url(#plate)" stroke-width="15"/><path d="M145 230v70m200-70v70M250 208v12m0 90v12M250 185v24"/><path d="M205 130q30-38 60 0v28q-30 32-60 0zM235 158v50"/><path d="M355 115h84v70h-84zM367 132h58m-58 18h40"/><path d="M140 270H55l-28 26 28 26h85"/><path d="M470 270h-24l-26 26 26 26h24"/><path d="M140 415V300m200 0v115" stroke-dasharray="5 10"/><circle cx="220" cy="530" r="132" stroke-width="5"/><path d="M88 530h264M220 398v264M164 530h112M220 474v112" stroke-width="2"/><path d="M192 530v8m28-8v13m28-13v8" stroke-width="3"/><circle cx="220" cy="530" r="5" fill="var(--ipn-texto)"/></g><g id="drops"></g><g id="scope-drops" clip-path="url(#scope)"></g><g fill="var(--ipn-texto)" font-family="var(--aulac-sans)" font-size="20"><text x="235" y="90" text-anchor="middle">Atomizador</text><text x="397" y="95" text-anchor="middle">Fuente</text><text x="245" y="370" text-anchor="middle">Placas paralelas · d = 5 mm</text><text x="84" y="210" text-anchor="middle">Microscopio</text><text x="220" y="690" text-anchor="middle">Retícula graduada · 0,5 mm</text><text x="440" y="210" text-anchor="middle">Lámpara</text><text x="440" y="236" text-anchor="middle">de iluminación</text><text x="395" y="420" text-anchor="middle">Cronómetro</text></g><g id="volt-knob" role="slider" tabindex="0" aria-label="Voltaje entre placas; flechas para ajustar" aria-valuemin="0" aria-valuemax="500" aria-valuenow="0" style="cursor:grab;touch-action:none"><circle cx="395" cy="143" r="22" fill="var(--ipn-hundido)" stroke="var(--ipn-linea)" stroke-width="4"/><path id="perilla" d="M395 143V128" stroke="var(--ipn-acento)" stroke-width="4" stroke-linecap="round"/><text id="v-knob" x="395" y="182" text-anchor="middle" fill="var(--ipn-texto)" font-size="20">0 V</text></g><g id="timer-hit" role="button" tabindex="0" aria-label="Iniciar o detener cronómetro al pulsar" style="cursor:pointer"><rect x="360" y="470" width="112" height="72" rx="10" fill="var(--ipn-fondo)" stroke="var(--ipn-linea)" stroke-width="3"/><text id="timer-readout" x="416" y="514" text-anchor="middle" fill="var(--ipn-texto)" font-family="var(--aulac-mono)" font-size="23">0.0 s</text></g>`;
+}
+const illuminationLabel = [...svg.querySelectorAll('text')].find((label) => label.textContent === 'de iluminación');
+if (illuminationLabel) illuminationLabel.setAttribute('dy', '6');
+if (mobileLayout) {
+  [...svg.querySelectorAll('text')].find((label) => label.textContent === 'Lámpara')?.setAttribute('x', '395');
+  [...svg.querySelectorAll('text')].find((label) => label.textContent === 'Lámpara')?.setAttribute('y', '240');
+  illuminationLabel?.setAttribute('x', '395'); illuminationLabel?.setAttribute('y', '270');
+}
+const reticleHit = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+reticleHit.id = 'reticle-hit'; reticleHit.setAttribute('cx', mobileLayout ? '220' : '748'); reticleHit.setAttribute('cy', mobileLayout ? '530' : '300'); reticleHit.setAttribute('r', mobileLayout ? '132' : '142'); reticleHit.setAttribute('fill', 'transparent'); reticleHit.setAttribute('pointer-events', 'all'); reticleHit.setAttribute('aria-label', 'Iniciar o detener el cronómetro al pulsar la retícula'); svg.append(reticleHit);
+reticleHit.addEventListener('click', toggleTimer);
 const railButtons = [...document.querySelectorAll('.instrument-rail .tool-button')];
 const icons = ['<path d="M8 4h8l-1 5 5 4-2 2-6-3-4 8-2-1 4-9-3-3z"/>', '<path d="M4 5h16v5H4zm0 9h16v5H4z"/>', '<path d="M3 5h7l3 4-3 4H3zm10 4h7v10h-7z"/>', '<circle cx="12" cy="13" r="8"/><path d="M12 8v5l4 2M9 2h6"/>'];
 railButtons.forEach((button, i) => { const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); icon.setAttribute('viewBox', '0 0 24 24'); icon.innerHTML = icons[i]; button.dataset.tool = ['atomizador', 'placas', 'microscopio', 'cronometro'][i]; button.prepend(icon); button.setAttribute('aria-label', button.textContent.trim()); });
 document.querySelector('.instrument-rail details')?.removeAttribute('open');
 function draw() {
-  $('drops').innerHTML = drops.map((drop) => `<circle data-drop="${drop.id}" cx="270" cy="${192 + (drop.id - 1) * 13}" r="6" fill="var(--ipn-acento-fuerte)" tabindex="0"/>`).join('');
-  $('scope-drops').innerHTML = drops.map((drop) => `<circle data-drop="${drop.id}" cx="${652 + (drop.id % 3 - 1) * 4}" cy="${245 + (drop.id % 4 - 1.5) * 4}" r="${drop.id === active.id ? 9 : 4}" fill="${drop.id === active.id ? 'url(#oilGlow)' : 'var(--ipn-acento-fuerte)'}" tabindex="0"><title>Gota ${drop.id}</title>${drop.id === active.id ? '<animate attributeName="cy" values="237;253;237" dur="1.8s" repeatCount="indefinite"/>' : ''}</circle>`).join('');
-  svg.querySelectorAll('[data-drop]').forEach((circle) => circle.addEventListener('click', () => select(Number(circle.dataset.drop))));
+  const cy = 300 + (active.y || 0);
+  const chamberX = mobileLayout ? 240 : 325, scopeX = mobileLayout ? 220 : 748, scopeY = mobileLayout ? 530 : 300, baseY = mobileLayout ? 265 : 300;
+  $('drops').innerHTML = drops.map((drop) => `<circle data-drop="${drop.id}" cx="${(mobileLayout ? 220 : 300) + ((drop.id - 1) % 4) * (mobileLayout ? 13 : 18)}" cy="${drop.id === active.id ? baseY + (active.y || 0) : (mobileLayout ? 240 : 270) + Math.floor((drop.id - 1) / 4) * (mobileLayout ? 12 : 20)}" r="${drop.id === active.id ? 8 : 4}" fill="${drop.id === active.id ? 'url(#oilGlow)' : 'var(--ipn-acento-fuerte)'}" opacity="${drop.id === active.id ? 1 : .65}" stroke="${drop.id === active.id ? '#fff2ae' : 'none'}" stroke-width="2" tabindex="0"><title>Gota ${drop.id}</title></circle>`).join('');
+  $('scope-drops').innerHTML = `<circle id="selected-drop" data-drop="${active.id}" cx="${scopeX}" cy="${scopeY + (active.y || 0)}" r="13" fill="url(#oilGlow)" stroke="#fff2ae" stroke-width="2" tabindex="0"><title>Gota ${active.id}, seleccionada</title></circle>`;
   const plot = $('plot'), lines = Array.from({ length: 9 }, (_, i) => `<path d="M55 ${250 - i * 25}H505" stroke="var(--ipn-acento)" stroke-opacity=".2"/><text x="48" y="${254 - i * 25}" text-anchor="end" fill="var(--ipn-tenue)" font-size="20">${i}e</text>`);
-  readings.forEach((reading, i) => lines.push(`<circle class="reading" data-n="${reading.n.toFixed(3)}" cx="${90 + i * 65}" cy="${250 - reading.n * 25}" r="8" fill="var(--ipn-acento-fuerte)" stroke="var(--ipn-texto)" stroke-width="2"/>`));
-  plot.innerHTML = lines.join('');
+  readings.forEach((reading, i) => lines.push(`<circle class="reading" data-n="${reading.n.toFixed(3)}" cx="${90 + i * 65}" cy="${250 - reading.n * 25}" r="8" fill="var(--ipn-acento-fuerte)" stroke="var(--ipn-texto)" stroke-width="2"/>`)); plot.innerHTML = lines.join('');
+  $('timer-hit').onclick = toggleTimer; $('timer-hit').onkeydown = (event) => { if (event.key === 'Enter') { event.preventDefault(); toggleTimer(); } };
+  $('scope-drops').onclick = toggleTimer;
+  svg.querySelectorAll('#drops [data-drop]').forEach((circle) => { circle.onclick = (event) => { event.stopPropagation(); select(Number(circle.dataset.drop)); }; });
 }
-function select(id) { active = drops[id - 1]; $('gota-activa').textContent = id; $('estado').textContent = `Gota ${id} seleccionada`; }
-function measurement() {
-  const velocity = velocidadStokes(active.radio, real), radius = estimarRadio(velocity, real), voltage = Number($('voltaje').value);
-  $('velocidad').textContent = `${(velocity * 1e6).toFixed(1)} µm/s`; $('radio').textContent = `${(radius * 1e6).toFixed(3)} µm`;
-  const q = field && voltage ? cargaDesdeVelocidad(velocity, radius, voltage, real) : 0;
-  $('carga').textContent = q ? `${(q / e).toFixed(2)} e · ${(q / 1e-19).toFixed(2)} × 10⁻¹⁹ C` : 'Activa el campo para medir q';
-  $('voltaje-valor').textContent = `${voltage} V`;
-}
-$('instrumento-selector').innerHTML = '<option value="./">Efecto fotoeléctrico</option><option value="#millikan" selected>Gota de aceite de Millikan</option>';
-$('instrumento-selector').addEventListener('change', () => { location.href = './'; });
+function select(id) { active = drops[id - 1]; active.y ??= 0; $('gota-activa').textContent = id; $('estado').textContent = `Gota ${id} seleccionada`; draw(); }
+function setVoltage(value) { voltage = Math.max(0, Math.min(500, value)); $('volt-knob').setAttribute('aria-valuenow', String(Math.round(voltage))); $('v-knob').textContent = `${Math.round(voltage)} V`; $('perilla').setAttribute('transform', `rotate(${voltage / 500 * 270 - 135} ${mobileLayout ? 395 : 442} ${mobileLayout ? 143 : 117})`); measurement(); }
+function measurement() { const velocity = velocidadStokes(active.radio, real), radius = estimarRadio(velocity, real); $('velocidad').textContent = `${(velocity * 1e6).toFixed(1)} µm/s`; $('radio').textContent = `${(radius * 1e6).toFixed(3)} µm`; const q = voltage ? cargaDesdeVelocidad(velocity, radius, voltage, real) : 0; $('carga').textContent = q ? `${(q / e).toFixed(2)} e · ${(q / 1e-19).toFixed(2)} × 10⁻¹⁹ C` : 'Ajusta el campo para medir q'; }
+function toggleTimer() { if (running) { elapsed += (performance.now() - startedAt) / 1000; running = false; clearInterval(timerId); $('estado').textContent = 'Cronómetro detenido'; } else { startedAt = performance.now(); running = true; $('estado').textContent = 'Cronometrando'; timerId = setInterval(() => { const t = elapsed + (performance.now() - startedAt) / 1000, travel = (t * (mobileLayout ? 6 : 12)) % (mobileLayout ? 60 : 96), limit = mobileLayout ? 30 : 48; $('timer-readout').textContent = `${t.toFixed(1)} s`; active.y = voltage ? limit - travel : -limit + travel; const chamber = $('drops').querySelector(`[data-drop="${active.id}"]`), scope = $('selected-drop'); if (chamber) chamber.setAttribute('cy', (mobileLayout ? 265 : 300) + active.y); if (scope) scope.setAttribute('cy', (mobileLayout ? 530 : 300) + active.y); }, 40); } $('timer-readout').textContent = `${elapsed.toFixed(1)} s`; }
+document.addEventListener('keydown', (event) => { if (event.code === 'Space' && !['BUTTON','INPUT','SELECT'].includes(document.activeElement.tagName)) { event.preventDefault(); toggleTimer(); } });
+$('instrumento-selector').innerHTML = '<option value="./">Efecto fotoeléctrico</option><option value="#millikan" selected>Gota de aceite de Millikan</option>'; $('instrumento-selector').addEventListener('change', () => { location.href = './'; });
 document.querySelectorAll('[data-model]').forEach((button) => button.addEventListener('click', () => { real = button.dataset.model === 'real'; document.querySelectorAll('[data-model]').forEach((item) => item.setAttribute('aria-pressed', String(item === button))); measurement(); }));
-$('atomizar').addEventListener('click', () => { $('estado').textContent = 'Gotas liberadas'; });
-$('voltaje').addEventListener('input', () => { field = Number($('voltaje').value) > 0; $('campo').textContent = field ? 'Campo activo' : 'Campo apagado'; measurement(); });
-$('campo').addEventListener('click', () => { field = !field; $('campo').textContent = field ? 'Campo activo' : 'Campo apagado'; $('voltaje').value = field ? voltajeSuspension(active.radio, active.n, real).toFixed(0) : 0; measurement(); });
-$('tomar').addEventListener('click', () => {
-  const velocity = velocidadStokes(active.radio, real), voltage = Number($('voltaje').value);
-  if (!field) {
-    const elapsed = .0005 / velocity;
-    $('timer').textContent = `Cronómetro ${elapsed.toFixed(1)} s · v_caída ${(0.5 / elapsed).toFixed(1)} µm/s`;
-    $('estado').textContent = 'Caída cronometrada';
-  } else if (voltage) {
-    const suspensionVoltage = voltajeSuspension(active.radio, active.n, real);
-    $('voltaje').value = suspensionVoltage.toFixed(0);
-    const q = cargaDesdeVelocidad(velocity, active.radio, suspensionVoltage, real), n = q / e;
-    readings.push({ q, n, id: active.id });
-    $('timer').textContent = `Suspensión registrada · ${suspensionVoltage.toFixed(0)} V`;
-    $('estado').textContent = 'Carga registrada';
-    $('carga').textContent = `${n.toFixed(2)} e · ${(q / 1e-19).toFixed(2)} × 10⁻¹⁹ C`;
-  }
-  measurement(); draw();
-  if (readings.length >= 2) { const fit = estimarE(readings.map((reading) => reading.q)); $('estimacion').textContent = `e estimada = ${(fit.e / 1e-19).toFixed(2)} × 10⁻¹⁹ C · error ${fit.errorPorcentaje.toFixed(2)} %`; }
-});
-draw(); select(1); measurement();
+svg.addEventListener('click', (event) => { const point = svg.createSVGPoint(); point.x = event.clientX; point.y = event.clientY; const p = point.matrixTransform(svg.getScreenCTM().inverse()); if (mobileLayout ? p.x >= 190 && p.x <= 280 && p.y >= 110 && p.y <= 180 : p.x >= 200 && p.x <= 300 && p.y >= 90 && p.y <= 180) $('estado').textContent = 'Gotas liberadas'; });
+const knob = $('volt-knob'); knob.addEventListener('keydown', (event) => { const steps = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5, PageUp: 50, PageDown: -50 }; if (event.key in steps) { event.preventDefault(); setVoltage(voltage + steps[event.key]); } else if (event.key === 'Home' || event.key === 'End') setVoltage(event.key === 'Home' ? 0 : 500); });
+let dragging = false; knob.addEventListener('pointerdown', (event) => { dragging = true; knob.setPointerCapture(event.pointerId); setVoltage(voltage + (event.clientY < knob.getBoundingClientRect().top ? 10 : 1)); }); knob.addEventListener('pointermove', (event) => { if (dragging) setVoltage(voltage + (event.movementY < 0 ? 2 : -2)); }); knob.addEventListener('pointerup', () => { dragging = false; });
+$('tomar').addEventListener('click', () => { const velocity = velocidadStokes(active.radio, real); if (!voltage) { const elapsedDrop = .0005 / velocity; $('timer-readout').textContent = `${elapsedDrop.toFixed(1)} s`; $('estado').textContent = 'Caída cronometrada'; } else { const suspensionVoltage = voltajeSuspension(active.radio, active.n, real); setVoltage(suspensionVoltage); const q = cargaDesdeVelocidad(velocity, active.radio, suspensionVoltage, real), n = q / e; readings.push({ q, n, id: active.id }); $('estado').textContent = 'Carga registrada'; $('carga').textContent = `${n.toFixed(2)} e · ${(q / 1e-19).toFixed(2)} × 10⁻¹⁹ C`; } draw(); if (readings.length >= 2) { const fit = estimarE(readings.map((reading) => reading.q)); $('estimacion').textContent = `e estimada = ${(fit.e / 1e-19).toFixed(2)} × 10⁻¹⁹ C · error ${fit.errorPorcentaje.toFixed(2)} %`; } });
+draw(); select(1); setVoltage(0);
