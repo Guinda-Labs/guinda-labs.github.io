@@ -1,0 +1,42 @@
+{
+  "salida/build/4680.2688ada.js": {
+    "bytes": 1463059,
+    "bytesGz": 436990,
+    "sha256Gz": "1571e8d2e7cd7e8605f2e3cb189de4cda0b31c990cac25969921c90cc0d9572c"
+  },
+  "salida/build/jlab_core.41dc500.js": {
+    "bytes": 2910997,
+    "bytesGz": 671804,
+    "sha256Gz": "d69390c8279fdee9c74af17b7f100484873de5675b1aa27580c5800b8781fb65"
+  },
+  "salida/extensions/@jupyterlite/xeus-extension/static/327.555daf661ad8964f.js": {
+    "bytes": 4808600,
+    "bytesGz": 1769936,
+    "sha256Gz": "e4ab5e58b35215634351edab723e5466b0e9f00e6b518a7cf52555390e8d2b7a"
+  },
+  "salida/extensions/@jupyterlite/xeus-extension/static/4.1325db7e558a1bbc.js": {
+    "bytes": 4518657,
+    "bytesGz": 1692034,
+    "sha256Gz": "cf1ace083f7f791c42adb15273c6bf2c27a09053c560b117b84eeee29c7262d6"
+  },
+  "salida/extensions/@jupyterlite/xeus-extension/static/654.01688496c997e850.js": {
+    "bytes": 4807426,
+    "bytesGz": 1769740,
+    "sha256Gz": "bafd5b7a765f572733b4cf133f4baff3a1a1891629ff9ea61bb4ca2d7b936799"
+  },
+  "salida/extensions/@jupyterlite/xeus-extension/static/unpack-YMEPRZT6.wasm": {
+    "bytes": 1520252,
+    "bytesGz": 881612,
+    "sha256Gz": "90a413ccecbd344351e1d8eee29eb6e4a41da1a39bdc5e3f846a5c210d38bb5e"
+  },
+  "salida/extensions/jupyterlab-plotly/static/0.03957c7088ad5ed0.js": {
+    "bytes": 4843340,
+    "bytesGz": 1452577,
+    "sha256Gz": "5f2e57de22f88031ea2dae3a7b08dc62d51dcb6e8e4e8a57d3249e1593650654"
+  },
+  "salida/xeus/xeus-octave/bin/xoctave.wasm": {
+    "bytes": 38577284,
+    "bytesGz": 8777981,
+    "sha256Gz": "cbd879261752b30a483d907176180aaf438a5c6b0d0c6afa64edbba2655a7bd2"
+  }
+}

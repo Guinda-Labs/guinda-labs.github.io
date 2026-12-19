@@ -1,5 +1,5 @@
 {
-  "bytes": 136844767,
+  "bytes": 136846764,
   "files": [
     "estudio/app.mjs",
     "estudio/archivos.mjs",
@@ -1162,7 +1162,7 @@
     "salida/xeus/xeus-octave/xoctave/logo-32x32.png": "286b2e012548db4fa0d5da59f6e0cc89e4de0469834702845316ec818d43e440",
     "salida/xeus/xeus-octave/xoctave/logo-64x64.png": "f5f12ca112cb731c91ba4c4afb8f08593074ab9bdc53aec379c68a189bf38c6f",
     "index.html": "feb94eb3113791a12a60db661cee9b653f55c33317a6f77a1ff30137e0508c8a",
-    "sw.js": "830a78b40f7dbac80911ca750f8d01a13d1be071e4aad69d63dab678bacb6f63"
+    "sw.js": "4d7258e98683cc3cb65fdb5da31e1cf7ae9eef17bcfdd9f5383c586b133baf3e"
   },
   "revision": "97c9eeea1e99e16994a63c7e78621b3a0d94330e742453049f298b729d186148",
   "startup": [
