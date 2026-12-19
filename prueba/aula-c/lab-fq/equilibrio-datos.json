@@ -1,0 +1,21 @@
+{
+  "temperaturaInicialK": 298,
+  "presionInicialBar": 1,
+  "rangoTemperaturaK": [250, 500],
+  "rangoPresionBar": [0, 20],
+  "presionEstandarBar": 1,
+  "constanteGasJMolK": 8.314462618,
+  "entalpiaReaccionKJMol": 57.12,
+  "entropiaReaccionJMolK": 175.70,
+  "fuente": "NIST Chemistry WebBook, SRD 69; Chase, 1998. ΔH°r = 2ΔfH°(NO₂,g) − ΔfH°(N₂O₄,g); ΔS°r = 2S°(NO₂,g) − S°(N₂O₄,g).",
+  "fuentes": {
+    "NO2": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C10102440&Mask=225",
+    "N2O4": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C10544726&Mask=1E9F"
+  },
+  "supuestos": [
+    "ΔH°r y ΔS°r se mantienen constantes en 250–500 K; aproximación de van 't Hoff.",
+    "Mezcla gaseosa ideal, p° = 1 bar; P=0 es límite matemático para la prueba, no estado realizable.",
+    "Corrección de fugacidad para gas real: por verificar, sin parámetros de mezcla citados.",
+    "El color del cilindro representa cualitativamente x(NO₂), no una medición espectrofotométrica."
+  ]
+}

@@ -1,7 +1,32 @@
 import { datos, presion } from './modelo.mjs';
+import './equilibrio-ui.mjs';
 
 const $ = (id) => document.getElementById(id);
 const gasInput = $('gas'), tempInput = $('temperatura'), volInput = $('volumen');
+const toolButtons = [...document.querySelectorAll('[data-tool]')];
+function selectTool(tool) {
+  toolButtons.forEach((button) => {
+    const selected = button.dataset.tool === tool;
+    button.classList.toggle('selected', selected);
+    button.setAttribute('aria-pressed', String(selected));
+  });
+  const target = tool === 'termometro' || tool === 'bano' ? tempInput : tool === 'cilindro' || tool === 'jeringa' ? volInput : tool === 'cronometro' ? $('eq-temperatura') : null;
+  if (target && !target.closest('[hidden]')) target.focus({ preventScroll: true });
+}
+toolButtons.forEach((button) => button.addEventListener('click', () => selectTool(button.dataset.tool)));
+document.querySelectorAll('[data-model]').forEach((button) => button.addEventListener('click', () => {
+  document.querySelectorAll('[data-model]').forEach((option) => {
+    const selected = option === button;
+    option.setAttribute('aria-pressed', String(selected));
+    option.classList.toggle('selected', selected);
+  });
+}));
+document.querySelector('.assembly').addEventListener('click', () => $('instrumento-selector').focus());
+document.addEventListener('keydown', (event) => {
+  if (event.altKey || event.ctrlKey || event.metaKey || /^(INPUT|SELECT|TEXTAREA)$/.test(event.target.tagName)) return;
+  const tool = toolButtons[Number(event.key) - 1];
+  if (tool) { event.preventDefault(); selectTool(tool.dataset.tool); }
+});
 let lecturas = [], modelosVisibles = false;
 const [tMin, tMax] = datos.rangoTemperaturaK;
 const [vMin, vMax] = datos.rangoVolumenVisibleL;
@@ -148,7 +173,12 @@ function updateGaugeLabels(max) {
 }
 
 for (const input of [gasInput, tempInput, volInput]) input.addEventListener('input', estado);
+document.querySelectorAll('[data-model]').forEach((button) => button.addEventListener('click', () => {
+  const ideal = button.dataset.model === 'ideal';
+  document.querySelectorAll('.pressures p').forEach((row, index) => { row.style.opacity = String(index === (ideal ? 0 : 1) ? 1 : 0.5); });
+}));
 $('tomar').addEventListener('click', () => {
+  if ($('instrumento-selector').value === 'equilibrio') { document.dispatchEvent(new Event('fq-tomar-equilibrio')); return; }
   const current = estado(); if (!current) return;
   lecturas.push({ gasId: current.gas.id, temperaturaK: current.temperaturaK, volumenL: current.volumenL, ideal: current.ideal, real: current.real });
   $('mostrar-modelos').disabled = lecturas.filter((item) => item.gasId === current.gas.id).length < 3;
