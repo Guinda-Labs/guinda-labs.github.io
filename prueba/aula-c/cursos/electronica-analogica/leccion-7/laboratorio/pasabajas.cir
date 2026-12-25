@@ -1,0 +1,26 @@
+* Filtro pasabajas: RC solo, RC con carga y filtro activo. AULA-C, Electronica Analogica, modulo 2, leccion 1.
+* Corrida 1: RC sin carga, 5 V de amplitud a 159.155 Hz (su frecuencia de corte).
+V1   a1 0 SIN(0 5 159.155)
+Ra   a1 s1 10k
+Ca   s1 0 0.1u
+* Corrida 2: el mismo RC con una carga de 10 kohm, 5 V a 10 Hz.
+V2   a2 0 SIN(0 5 10)
+Rb   a2 s2 10k
+Cb   s2 0 0.1u
+Rc   s2 0 10k
+* Corrida 3: filtro activo. Entran 2 V a 100 Hz (senal) y 1 V a 1000 Hz (ruido).
+V3a  x3 0 SIN(0 2 100)
+V3b  a3 x3 SIN(0 1 1000)
+R1   a3 n3 10k
+R2   s3 n3 20k
+C2   s3 n3 0.047u
+* Amplificador: modelo de comportamiento propio, no de un fabricante. GBW 1 MHz, 0.5 V/us, limite de 8 V.
+B1   0 y3 I = max(-0.5, min(0.5, -6.2832*V(n3)))
+C1   y3 0 1u
+R1p  y3 0 15915
+B2   s3 0 V = max(-8, min(8, V(y3)))
+.tran 0.05m 240m 0 0.01m
+.control
+run
+.endc
+.end

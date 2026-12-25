@@ -44,6 +44,11 @@
       <div><p class="n">Módulo 1, lección 6 · unos 15 minutos</p><h2>Los límites reales del amplificador</h2><ul><li>Calcular la rapidez que pide una señal.</li><li>Cambiar ganancia por ancho de banda.</li><li>Decidir si un amplificador sirve para tu señal.</li></ul></div>
       <a class="boton principal" id="abrir6" href="leccion-6/index.html">Empezar</a>
     </li>
+    <li>
+      <svg viewBox="0 0 96 96" fill="none" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 6V90" stroke="var(--tenue)"/><path d="M8 48H92" stroke="var(--tenue)"/><path d="M8 48L12 24L16 42L20 12L24 30L28 6L32 28L36 12L40 38L44 26L48 52L52 40L56 70L60 56L64 84L68 66L72 90L76 66L80 80L84 54L88 62" stroke="var(--guinda)" stroke-width="2"/><path d="M8 54C20 22 30 18 38 24C52 34 56 76 72 78C82 78 88 66 92 56" stroke="var(--tinta)" stroke-width="4"/></svg>
+      <div><p class="n">Módulo 2, lección 1 · unos 15 minutos</p><h2>El filtro pasabajas</h2><ul><li>Explicar por qué un capacitor baja lo rápido.</li><li>Calcular el corte y cuánto sale a cada frecuencia.</li><li>Elegir el capacitor de un filtro activo.</li></ul></div>
+      <a class="boton principal" id="abrir7" href="leccion-7/index.html">Empezar</a>
+    </li>
   </ol>
   <h2 class="mapa">Mapa del curso</h2>
   <p class="orden">El orden (V, III, IV, II, I) difiere del temario oficial: el amplificador operacional solo pide divisor y Kirchhoff, y los opto-tiristores suponen lo demás.</p>
@@ -60,8 +65,8 @@
     </li>
     <li>
       <p class="n">Módulo 2<br>unidad V</p>
-      <div><h2>Filtros activos</h2><p>Quitar el ruido y obtener el esfuerzo.</p><ol><li>Pasabajas</li><li>Pasaaltas</li><li>Pasabanda</li><li>Segundo orden</li><li>Rectificador y envolvente</li></ol></div>
-      <p class="estado">En preparación</p>
+      <div><h2>Filtros activos</h2><p>Quitar el ruido y obtener el esfuerzo.</p><ol><li><a href="leccion-7/index.html">El filtro pasabajas</a></li><li>Pasaaltas</li><li>Pasabanda</li><li>Segundo orden</li><li>Rectificador y envolvente</li></ol></div>
+      <p class="estado">Lección 1 lista</p>
     </li>
     <li>
       <p class="n">Módulo 3<br>unidad III</p>
@@ -88,7 +93,7 @@
 <script src="../comun-lecciones/entrada.js"></script><script src="leccion-1/modelo.js"></script>
 <script>
 (function () {
-  let t = null, d = null, d2 = null, d3 = null, d4 = null, d5 = null, d6 = null; try { t = localStorage.getItem("aula-tema"); d = localStorage.getItem("aulac-electronica-l1"); d2 = localStorage.getItem("aulac-electronica-l2"); d3 = localStorage.getItem("aulac-electronica-l3"); d4 = localStorage.getItem("aulac-electronica-l4"); d5 = localStorage.getItem("aulac-electronica-l5"); d6 = localStorage.getItem("aulac-electronica-l6"); } catch { /* sin memoria */ }
+  let t = null, d = null, d2 = null, d3 = null, d4 = null, d5 = null, d6 = null, d7 = null; try { t = localStorage.getItem("aula-tema"); d = localStorage.getItem("aulac-electronica-l1"); d2 = localStorage.getItem("aulac-electronica-l2"); d3 = localStorage.getItem("aulac-electronica-l3"); d4 = localStorage.getItem("aulac-electronica-l4"); d5 = localStorage.getItem("aulac-electronica-l5"); d6 = localStorage.getItem("aulac-electronica-l6"); d7 = localStorage.getItem("aulac-electronica-l7"); } catch { /* sin memoria */ }
   if (t !== "claro" && t !== "oscuro") t = matchMedia("(prefers-color-scheme:dark)").matches ? "oscuro" : "claro"; const r = document.documentElement; r.dataset.tema = t;
   document.getElementById("tema").onclick = () => { r.dataset.tema = t = t === "claro" ? "oscuro" : "claro"; try { localStorage.setItem("aula-tema", t); } catch { /* idem */ } };
   const q = window.Modelo.restaurar(d, 17); if (q.i > 0) document.getElementById("abrir").textContent = "Continuar en el paso " + (q.i + 1);
@@ -96,6 +101,7 @@
   const q3 = window.Modelo.restaurar(d3, 18); if (q3.i > 0) document.getElementById("abrir3").textContent = "Continuar en el paso " + (q3.i + 1);
   const q5 = window.Modelo.restaurar(d5, 17); if (q5.i > 0) document.getElementById("abrir5").textContent = "Continuar en el paso " + (q5.i + 1);
   const q6 = window.Modelo.restaurar(d6, 17); if (q6.i > 0) document.getElementById("abrir6").textContent = "Continuar en el paso " + (q6.i + 1);
+  const q7 = window.Modelo.restaurar(d7, 17); if (q7.i > 0) document.getElementById("abrir7").textContent = "Continuar en el paso " + (q7.i + 1);
   const q4 = window.Modelo.restaurar(d4, 19); if (q4.i > 0) document.getElementById("abrir4").textContent = "Continuar en el paso " + (q4.i + 1);
 })();
 </script>
