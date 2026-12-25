@@ -1,0 +1,5 @@
+@import url("../../comun-lecciones/estilos.css");
+#cuentas dl{margin:0 0 16px}#cuentas dt{margin-top:10px}#cuentas dt:first-child{margin-top:0}#cuentas dd{margin:0;font-size:var(--t3);color:var(--tinta);font-variant-numeric:tabular-nums}#cuentas dd.g{color:var(--guinda);font-weight:700}#cuentas dd.n{font-size:var(--t1)}
+@media(max-width:860px){#cuentas dl.sim{display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:baseline}#cuentas .sim dt{margin:0}#cuentas .sim :nth-child(n+5){grid-column:1/-1}#cuentas dd{font-size:var(--t2)}#cuentas dt{margin-top:4px}#cuentas dl{margin-bottom:8px}}
+.cuenta{counter-reset:paso}.cuenta li{counter-increment:paso}.cuenta li::before{content:counter(paso) "."}
+@media (max-width:860px){.listo li:has([aria-pressed=false]){display:none}#panel{padding-top:12px;gap:10px}#cuerpo{gap:10px}.texto{gap:4px}#aviso{padding-top:10px}.opciones{gap:6px}}
