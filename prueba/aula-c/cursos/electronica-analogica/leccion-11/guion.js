@@ -1,0 +1,180 @@
+/* Guion: todo lo que la lección dice. Ninguna oración pasa de 15 palabras (lo revisa modelo.test.cjs).
+   `pregunta` es el título del paso, sin pregunta; la única pregunta va en `tarea`.
+   v_entr, v_sal, v_op, v_rect, v_prom, v_m, v_+, R_a, R_b y f_c se dibujan con subíndice. */
+(typeof window === "undefined" ? globalThis : window).GUION = {
+  titulo: "Rectificador y envolvente", leccion: "Módulo 2, lección 5",
+  partes: ["El problema", "Precisión", "Promedio y ganancia", "La envolvente", "Comprobación", "Al simulador"],
+  pasos: [
+    { id: "promedio", parte: 0, indice: "El promedio directo", pregunta: "Promediar la señal muscular",
+      texto: ["La señal limpia del músculo oscila a 100 Hz alrededor de 0 V.", "Con esfuerzo fuerte sube hasta +1.5 V y baja igual hasta −1.5 V.", "Para mandar la prótesis simulada intentas promediarla directo con un pasabajas de 2 Hz."],
+      tarea: "¿Alrededor de cuántos volts sale ese promedio directo?", campo: { k: "promedio", t: "Promedio", u: "V" },
+      ayudas: ["En cada ciclo la onda pasa el mismo tiempo arriba de 0 V que abajo.", "Lo que el medio ciclo positivo mete al capacitor, el negativo lo saca.", "Suma +1.5 V con −1.5 V para ver dónde queda el centro."],
+      bien: "Sale en 0 V tanto con esfuerzo suave como con esfuerzo fuerte.</p><p>Mientras la mitad negativa cancele a la positiva, el pasabajas no distingue cuánto aprietas.",
+      mal: { pico: "Esa es la amplitud de subida. La bajada a −1.5 V la cancela al promediar.", mitad: "Sacaste la mitad del pico positivo, pero olvidaste los medios ciclos negativos.", pp: "Eso mide de pico a pico. Las mitades de signo opuesto se restan.", media: "Todavía no se quita la parte negativa: sigue restando lo mismo que suma.", neg: "Ese es solo el pico de abajo. La mitad positiva tira igual hacia arriba.", otro: "Compara cuánto empuja hacia arriba medio ciclo y cuánto hacia abajo el siguiente.", ilegible: "Escribe un número de volts." } },
+
+    { id: "diodo", parte: 0, indice: "Un diodo solo", pregunta: "Explora un diodo solo", libre: 1, antes: "Primero baja el esfuerzo desde 1.5 V hasta 0.4 V o menos.",
+      texto: ["Ahora vemos 20 ms: dos ciclos de 100 Hz.", "El diodo conduce hacia su barra y bloquea al revés.", "Baja el asa ámbar de 1.5 V a 0.4 V."],
+      tarea: "¿Qué pasa con v_sal cuando el esfuerzo baja a 0.4 V?", opciones: [
+        { id: "cero", t: "Queda plana en 0 V durante todo el ciclo", bien: 1, r: "Sí: un diodo de silicio necesita unos 0.6 V a favor para conducir.</p><p>Con 0.4 V nunca conduce y la prótesis no detecta los esfuerzos suaves." },
+        { id: "igual", t: "Conserva jorobas positivas con picos de 0.4 V", r: "Mira la línea gruesa con 0.4 V: ni siquiera despega de 0 V." },
+        { id: "neg", t: "Conserva jorobas negativas con picos de −0.4 V", r: "En sentido contrario el diodo bloquea y tampoco deja pasar voltaje negativo." }] },
+
+    { id: "perdida", parte: 0, indice: "La caída de 0.6 V", pregunta: "Al conducir, el diodo descuenta 0.6 V",
+      texto: ["Ahora el esfuerzo es fuerte: v_entr llega a 1.5 V de amplitud.", "Arriba de 0.6 V, el diodo conduce y se queda con 0.6 V.", "El resto del voltaje aparece en R como v_sal."],
+      tarea: "¿Qué voltaje alcanza v_sal en su pico positivo?", campo: { k: "perdida", t: "Pico", u: "V" },
+      ayudas: ["La entrada de 1.5 V se reparte entre el diodo y la resistencia R.", "Al conducir en el pico, el diodo se queda con 0.6 V.", "Resta 0.6 V a 1.5 V."],
+      bien: "1.5 V − 0.6 V = 0.9 V: pierde más de un tercio, y abajo de 0.6 V perdía todo.",
+      mal: { entra: "Esa es la entrada completa. El diodo se queda con 0.6 V.", suma: "Sumaste los 0.6 V. El diodo los descuenta de la entrada.", diodo: "Eso es lo que cae en el diodo, no lo que llega a R.", corrSin: "Esa sería la corriente en mA sin diodo. Se pide el voltaje en R.", corr: "Esa es la corriente en mA. El campo pide el pico en volts.", otro: "Revisa cómo se reparte el voltaje entre el diodo y R.", ilegible: "Escribe un número de volts." } },
+
+    { id: "recupera", parte: 1, indice: "Picos pequeños", pregunta: "Explora el circuito con amplificador", libre: 1, antes: "Primero prueba con el punto ámbar en 0.4 V y luego en 1.2 V.",
+      texto: ["Inversor con R1 = R2 = 1 kΩ y dos diodos.", "v_op es la salida del amplificador; v_rect, la del circuito.", "La escala vertical llega ahora a 2.5 V.", "Mueve el asa entre 0.2 V y 1.5 V."],
+      tarea: "¿Cómo logra v_rect conservar completos los picos pequeños?", opciones: [
+        { id: "paga", t: "v_op aporta 0.6 V adicionales para compensar D2", bien: 1, r: "Sí: para mantener v_m en 0 V, el amplificador sube v_op hasta 1.0 V.</p><p>D2 descuenta sus 0.6 V y en v_rect quedan los 0.4 V íntegros. Este circuito es un <b>rectificador de precisión</b>." },
+        { id: "quita", t: "v_op reduce a 0 V la caída interna de D2", r: "Mira la separación entre v_op y v_rect: D2 sigue cobrando 0.6 V." },
+        { id: "juntos", t: "D1 y D2 conducen juntos y duplican la corriente", r: "Nunca conducen a la vez: cuando v_entr es negativa conduce D2; cuando es positiva, D1." }] },
+
+    { id: "vop", parte: 1, indice: "Cuánto sube v_op", pregunta: "Cuánto sube la salida del amplificador",
+      texto: ["Cuando v_entr es positiva, D1 conduce y v_op queda en −0.6 V.", "D2 bloquea y v_rect = 0 V. Así v_op no se pega en −8 V.", "Ahora mira cuando v_entr llega a −0.8 V.", "Con R1 = R2 = 1 kΩ, en ese pico salen v_rect = 0.8 V."],
+      tarea: "¿A qué voltaje sube v_op en ese instante para sostener v_rect = 0.8 V?", campo: { k: "vop", t: "v_op", u: "V" },
+      ayudas: ["La corriente sale de v_op, cruza D2 y llega a v_rect.", "Al conducir, D2 baja 0.6 V desde v_op hasta v_rect.", "Suma 0.8 V más 0.6 V."],
+      bien: "0.8 V + 0.6 V = 1.4 V: lejos del tope de 8 V.</p><p>Ya tienes medias ondas positivas exactas desde esfuerzos muy chicos.",
+      mal: { rect: "Ese es v_rect, después de D2. Antes de D2 hacen falta 0.6 V más.", resta: "Restaste 0.6 V. v_op debe estar arriba de v_rect para que D2 conduzca.", diodo: "Eso es solo lo que cae en D2. Falta sumarle los 0.8 V de v_rect.", entra: "Esa es v_entr. El inversor sube v_op a un valor positivo.", neg: "Con −1.4 V el diodo D2 no conduciría. El inversor lleva v_op hacia arriba.", otro: "Revisa cuál nodo está antes de D2 y cuál está después.", ilegible: "Escribe un número de volts." } },
+
+    { id: "media", parte: 1, indice: "Promedio de media onda", pregunta: "Los pulsos positivos ya tienen promedio",
+      texto: ["Ahora vemos 40 ms y de 0 V a 2 V.", "Los pulsos de v_rect alcanzan 1.5 V.", "El promedio reparte cada joroba en todo el ciclo."],
+      tarea: "Si duplicas los picos, ¿qué pasa con el promedio?", opciones: [
+        { id: "duplica", t: "Se duplica, porque se duplica el área de cada pulso", bien: 1, r: "Sí: el pulso ocupa medio ciclo y la otra mitad vale 0 V.</p><p>Al repartir la joroba en el ciclo entero queda <b>v_prom = A ÷ 3.14</b>. Con 1.5 V da 0.48 V; con 3 V daría 0.96 V." },
+        { id: "igual", t: "Queda igual, porque la frecuencia sigue en 100 Hz", r: "Si cada joroba tiene el doble de voltaje, encierra el doble de área por ciclo." },
+        { id: "cuatro", t: "Se cuadruplica, porque también se duplica la duración", r: "A 100 Hz cada pulso sigue durando 5 ms; solo se duplica su pico." }] },
+
+    { id: "completa", parte: 2, indice: "Promedio con ganancia", pregunta: "Promedio con ganancia: completa la cuenta",
+      texto: ["Agregamos un pasabajas (R3 = 100 kΩ y C) y un no inversor de salida.", "Con R_a = 10 kΩ y R_b = 20 kΩ, la salida multiplica por K = 3.", "Cada mitad de la gráfica muestra un esfuerzo ya estable."],
+      cuenta: ["Del rectificador salen pulsos de pico A = 1.5 V.", "El pasabajas deja en C el promedio: v_prom = 1.5 V ÷ 3.14 = 0.478 V.", "El no inversor multiplica por K = 3: 3 · 0.478 V = 1.43 V. Son promedios estables, no una transición de 20 ms. Ahora prueba esfuerzo suave: A = 0.4 V."], boton: "Ver el paso {n} de 3",
+      tarea: "Con esfuerzo suave de 0.4 V, ¿qué voltaje promedio sale en v_sal?", campo: { k: "completa", t: "Promedio", u: "V" },
+      ayudas: ["Primero saca el promedio en el capacitor: v_prom = A ÷ 3.14.", "0.4 V ÷ 3.14 = 0.127 V.", "Multiplica 0.127 V por la ganancia K = 3."],
+      bien: "(0.4 V ÷ 3.14) · 3 = 0.38 V.</p><p>Ahora la prótesis distingue reposo (0 V), suave (0.38 V) y fuerte (1.43 V).",
+      mal: { sinK: "Ese es el promedio en C. Falta multiplicarlo por la ganancia K = 3.", sinProm: "Multiplicaste el pico por 3 sin sacar el promedio. Falta dividir entre 3.14.", sinUno: "Usaste K = 2. En el no inversor, K = 1 + 20 ÷ 10 = 3.", entra: "Esa es la amplitud de entrada. Saca el promedio y multiplícalo por 3.", cero: "0 V daba el diodo solo. El rectificador de precisión sí recupera los 0.4 V.", multi: "Multiplicaste por 3.14. El promedio es menor que el pico: divide entre 3.14.", fuerte: "Eso salía con 1.5 V. Ahora entran 0.4 V.", otro: "Distingue el pico de entrada del promedio de salida.", ilegible: "Escribe un número de volts." } },
+
+    { id: "ejercicio", parte: 2, indice: "Ejercicio: voltaje continuo", pregunta: "Ejercicio: voltaje continuo según el esfuerzo",
+      texto: ["La etapa final tiene R_a = 10 kΩ y R_b = {rb} kΩ.", "Entra una señal muscular limpia de {a} V de amplitud a 100 Hz."],
+      tarea: "¿Qué voltaje promedio sale en v_sal?", campo: { k: "ejercicio", t: "Promedio", u: "V" },
+      ayudas: ["Calcula primero el promedio en el capacitor: v_prom = {a} V ÷ 3.14.", "Saca luego la ganancia del no inversor: K = 1 + {rb} ÷ 10 = {k}.", "Multiplica {vp} V por {k}."],
+      bien: "v_prom = {vp} V y K = {k}: salen {k} · {vp} V = {s} V.",
+      variantes: {
+        ejercicio: { rb: "30", a: "1.0", k: "4", k1: "3", vp: "0.318", s: "1.27", solucion: ["El promedio en C es 1.0 V ÷ 3.14 = 0.318 V.", "La ganancia no inversora es K = 1 + 30 ÷ 10 = 4.", "Al salir: 4 · 0.318 V = 1.27 V."] },
+        ejerciciob: { rb: "15", a: "0.8", k: "2.5", k1: "1.5", vp: "0.255", s: "0.64", solucion: ["El promedio en C es 0.8 V ÷ 3.14 = 0.255 V.", "La ganancia no inversora es K = 1 + 15 ÷ 10 = 2.5.", "Al salir: 2.5 · 0.255 V = 0.64 V."] } },
+      mal: { sinK: "Ese es el promedio antes de amplificar. Falta multiplicar por K = {k}.", sinUno: "Usaste K = {k1}. Recuerda que K = 1 + {rb} ÷ 10 = {k}.", dosPi: "Dividiste entre 6.28. El promedio de media onda divide entre 3.14.", diodo: "Restaste 0.6 V, pero el rectificador de precisión no pierde esa caída.", sinProm: "Ese es el pico amplificado. Falta dividir entre 3.14 para el promedio.", multi: "Multiplicaste por 3.14 en vez de dividir.", entra: "Esa es la amplitud de entrada. Faltan el promedio y la ganancia K.", doble: "Usaste el doble, como en onda completa. Aquí hay media onda: A ÷ 3.14.", otro: "Calcula el promedio en C y aplica la ganancia K del no inversor.", ilegible: "Escribe un número de volts." } },
+
+    { id: "envolvente", parte: 3, indice: "Contorno del esfuerzo", pregunta: "Prueba distintos cortes del pasabajas", libre: 1, antes: "Prueba primero arriba de 15 Hz y luego abajo de 1.5 Hz.",
+      texto: ["Ahora vemos 400 ms; hay esfuerzo entre 50 ms y 250 ms.", "Pulsos tenues: v_rect. Línea gruesa: v_sal, con K = 3.", "Mueve el asa entre 0.7 Hz y 25 Hz."],
+      tarea: "¿Qué ocurre si f_c baja a menos de 1.5 Hz?", opciones: [
+        { id: "lenta", t: "Disminuye el temblor y tarda más en subir y bajar", bien: 1, r: "Sí: un corte muy alto deja temblando los pulsos de 100 Hz; uno muy bajo vuelve lenta la respuesta.</p><p>Con un corte intermedio, v_sal dibuja el contorno del esfuerzo: es la <b>envolvente</b>." },
+        { id: "instante", t: "Responde al instante y elimina todo el temblor", r: "Un corte bajo pide un capacitor grande, que tarda más en llenarse y vaciarse." },
+        { id: "mitad", t: "Reduce a la mitad el promedio, incluso tras esperar", r: "El capacitor no resta nivel fijo: esperando más, sí llegaría a 1.43 V." }] },
+
+    { id: "aisla_env", parte: 3, indice: "La carga y el capacitor", pregunta: "Una carga de 1 kΩ y el capacitor",
+      texto: ["El filtro de envolvente usa R3 = 100 kΩ para no requerir capacitores enormes.", "El controlador simulado de la prótesis equivale a una carga de 1 kΩ."],
+      tarea: "¿Qué pasaría al conectar esa carga de 1 kΩ directo al capacitor C?",
+      ayudas: ["Recuerda qué le hacía una carga directa al filtro RC en la lección 1.", "Compara 100 kΩ en serie con solo 1 kΩ a tierra.", "Casi todo el voltaje caería en 100 kΩ y C se vaciaría por 1 kΩ."],
+      opciones: [
+        { id: "hunde", t: "Cae casi a 0 V y el corte sube unas cien veces", bien: 1, r: "Sí: el divisor de 100 kΩ y 1 kΩ hundiría el voltaje y movería f_c.</p><p>La entrada v_+ no descarga a C. El amplificador multiplica por 3 y alimenta la carga." },
+        { id: "ganancia", t: "Baja la ganancia de 3 a 1 y conserva el corte", r: "Recuerda la lección 1: una carga en paralelo con C abre otro camino y mueve f_c." },
+        { id: "quema", t: "Quema los diodos por pedirles demasiada corriente", r: "Los 100 kΩ de R3 limitan la corriente hacia la carga." }] },
+
+    { id: "decide", parte: 3, indice: "Elige el capacitor", pregunta: "Elige el capacitor de la envolvente",
+      texto: ["Comparamos tres capacitores con R3 = 100 kΩ. El tiempo corresponde al nivel medio.", "Con 1 µF: R3 · C = 100 ms y f_c = 1 ÷ 628 ms = 1.59 Hz."],
+      huecos: [
+        { tarea: "¿Cuál es la frecuencia de corte f_c con C = 0.33 µF?", campo: { k: "fc1", t: "f_c", u: "Hz" },
+          ayudas: ["Multiplica primero R3 · C = 100 kΩ · 0.33 µF = 33 ms.", "6.28 · 33 ms = 207.2 ms.", "Divide 1 entre 207.2 ms (sale en kHz) y multiplica por 1000 para Hz."],
+          bien: "Con 6.28 da 4.83 Hz; con 2π, 4.82 Hz. Ambos redondeos sirven.",
+          mal: { khz: "Eso está en kHz. Multiplica por 1000 para pasarlo a Hz.", diez: "Usaste 10 kΩ. Aquí R3 vale 100 kΩ.", sin: "Falta el 6.28 en el denominador.", inverso: "Eso es 6.28 · R3 · C, en ms. Divide 1 entre eso y pasa a Hz.", cien: "Revisa la conversión de kHz a Hz: 100 kΩ · 0.33 µF son 33 ms.", tau: "Esos son los 33 ms de R3 · C. Falta calcular f_c.", otro: "Calcula R3 · C en ms y luego el corte en Hz.", ilegible: "Escribe un número de hertz." } },
+        { texto: ["El nivel medio debe llegar al 90 % en 100 ms o menos.", "Para que no vibre, el temblor debe ser 0.15 V o menos."],
+          tarea: "¿Qué capacitor cumple las dos condiciones?", corto: 1, fijo: 1,
+          ayudas: ["Descarta primero la fila que tarde más de 100 ms en llegar al 90 %.", "Entre las que quedan, revisa la columna del temblor.", "Elige la que tenga temblor de 0.15 V o menos."],
+          opciones: [
+            { id: "c1", t: "1 µF", r: "Casi no tiembla (0.04 V), pero tarda 230 ms en reaccionar: se siente lento." },
+            { id: "c2", t: "0.33 µF", bien: 1, r: "Sí: con f_c = 4.82 Hz, el nivel medio llega al 90 % en 76 ms.</p><p>El temblor queda en 0.12 V alrededor de los 1.43 V de mando." },
+            { id: "c3", t: "0.1 µF", r: "Su nivel medio tarda 23 ms, pero el temblor de 0.39 V excede el límite." }] }],
+      nota: "Es simulación educativa: nunca conectes electrodos ni circuitos de red a una persona." },
+
+    { id: "recuerda", parte: 4, indice: "Sin mirar la figura", pregunta: "Sin mirar la figura",
+      texto: ["Una senoidal de 0.35 V de amplitud entra a un diodo solo.", "Después del diodo hay una resistencia de 10 kΩ a tierra."],
+      huecos: [
+        { tarea: "¿Qué voltaje pico sale en la resistencia?", campo: { k: "recuerda1", t: "Pico", u: "V" },
+          ayudas: ["Recuerda cuántos volts necesita a favor un diodo de silicio para conducir.", "Necesita alrededor de 0.6 V, y la señal apenas llega a 0.35 V.", "Si el diodo nunca conduce, piensa qué corriente llega a la resistencia."],
+          bien: "0 V: nunca alcanza los 0.6 V. Por eso hacía falta el rectificador de precisión.",
+          mal: { prec: "Eso saldría con un rectificador de precisión. Un diodo solo pide unos 0.6 V.", resta: "Restaste 0.6 V, pero un diodo que no conduce no genera voltaje negativo: queda en 0 V.", abs: "Abajo de 0.6 V el diodo no conduce y en R hay 0 V.", media: "Con 0.35 V el diodo solo ni siquiera conduce: no salen pulsos que promediar.", otro: "Compara los 0.35 V disponibles con los 0.6 V que necesita el diodo.", ilegible: "Escribe un número de volts." } },
+        { texto: ["Ya rectificaste la señal del músculo con el amplificador y los dos diodos.", "De ahí salen pulsos positivos de 100 Hz separados por huecos en 0 V."],
+          tarea: "¿Para qué sirve el pasabajas con C = 0.33 µF que pusiste después?",
+          ayudas: ["Mira qué forma tiene v_rect antes de entrar a R3 y C.", "Todavía sube y baja cien veces por segundo entre el pico y 0 V.", "Recuerda qué le hace un pasabajas de 4.82 Hz a 100 Hz."],
+          opciones: [
+            { id: "suaviza", t: "Para suavizar los pulsos y conservar el nivel de esfuerzo", bien: 1, r: "Sí: C guarda carga durante los 5 ms entre un pulso y otro.</p><p>Así convierte el tren de pulsos en la envolvente del esfuerzo." },
+            { id: "recupera", t: "Para recuperar los 0.6 V perdidos al cruzar D2", r: "Esos 0.6 V ya los compensó el primer amplificador antes del pasabajas." },
+            { id: "centra", t: "Para quitar el nivel fijo y centrarla en 0 V", r: "Eso haría un pasaaltas, y volvería a borrar el nivel de esfuerzo." }] }] },
+
+    { id: "simulador", parte: 5, indice: "Predice el simulador", pregunta: "Predice antes de simular", prediccion: 1,
+      texto: ["Las tres entradas oscilan a 100 Hz.", "Predice los picos en 1 y 2; el promedio en 3."],
+      tarea: "¿Cuánto mide el resultado pedido en cada corrida?", boton: "Ver el resultado",
+      campos: [
+        { k: "c1", t: "Pico de v_sal, corrida 1", u: "V", f: "Diodo solo", pide: "0.4 V", mide: "pico v_sal" },
+        { k: "c2", t: "Pico de v_rect, corrida 2", u: "V", f: "Precisión", pide: "0.4 V", mide: "pico v_rect" },
+        { k: "c3", t: "Promedio de v_sal, corrida 3", u: "V", f: "Completo ×3", pide: "1.5 V", mide: "prom. v_sal" }],
+      ayudas: ["En la 1, revisa si 0.4 V alcanzan para que un diodo solo conduzca.", "En la 2, el amplificador compensa los 0.6 V y R2 = R1.", "En la 3, calcula (1.5 V ÷ 3.14) y multiplica por K = 3."], ilegible: "Falta un número en la corrida {n}.",
+      mal: {
+        c1: { pasa: "En la 1 es el diodo solo: con 0.4 V no alcanza a conducir.", resta: "En la 1 restaste 0.6 V, pero sin conducir queda en 0 V.", abs: "En la 1, abajo de 0.6 V el diodo no conduce.", otro: "En la 1 compara los 0.4 V con los 0.6 V del diodo." },
+        c2: { cero: "En la 2 ya actúa el amplificador con diodos y recupera los 0.4 V.", vop: "En la 2, 1.0 V es v_op antes del diodo; se pide v_rect.", media: "En la 2 no hay pasabajas: se pide el pico de los pulsos.", comp: "En la 2 se mide el pico de v_rect, antes del pasabajas.", otro: "En la 2, con R1 = R2 = 1 kΩ, mira qué pico recupera v_rect." },
+        c3: { sinK: "En la 3 faltó multiplicar por la ganancia K = 3.", sinProm: "En la 3 diste el pico por 3: falta dividir entre 3.14.", entra: "En la 3 pusiste la amplitud de entrada.", sinUno: "En la 3 olvidaste el 1 en K = 1 + 20 ÷ 10 = 3.", diodo: "En la 3 restaste 0.6 V: el rectificador de precisión no los pierde.", suave: "En la 3 entran 1.5 V de esfuerzo fuerte, no 0.4 V.", doble: "En la 3 usaste el doble: la media onda divide entre 3.14.", otro: "En la 3 saca el promedio de 1.5 V y aplica K = 3." } },
+      bien: "Acertaste {n} de 3.", cierre: "En la 3 salió un promedio de 1.44 V. Con su temblor, v_sal tocó el 90 % desde los 59 ms.</p><p>El temblor quedó en 0.12 V: cerraste toda la cadena del módulo.",
+      nota: "Resultados de {version}. Diodo de silicio estándar y amplificador de modelo propio.", archivo: "Descargar el circuito (.cir)", ver: "Ver la {n}" },
+
+    { id: "fin", parte: 5, indice: "Lo que ya sabes", pregunta: "Lo que ya sabes hacer",
+      texto: ["Explicas por qué una onda simétrica promedia cero y un diodo pierde señales chicas.", "Recuperas señales menores de 0.6 V con un rectificador de precisión.", "Conviertes los pulsos en envolvente y calculas su promedio con ganancia.", "Eliges el corte equilibrando rapidez de respuesta y poco temblor."],
+      nota: "Quedan fuera onda completa, histéresis del motor y aislamiento médico real.",
+      queda: "Queda estudiada. Para dominarla, repite los ejercicios sin ayudas en una semana.", falta: "Te faltan por resolver: {lista}.", completa: "Resolviste todos los pasos.", curso: "Volver al curso" }
+  ],
+  tabla: { nombre: "Corridas del simulador", corrida: "Nº", f: "Circuito", pide: "Entra", mide: "Mide", tuyo: "Tu valor, V", salio: "Simulador" },
+  capacitores: { nombre: "Capacitores comerciales con R3 = 100 kΩ y K = 3", c: "C", fc: "f_c", t90: "90 % medio", temblor: "Temblor", falta: "?" },
+  rotulos: { entra: "v_entr", sale: "v_sal", rect: "v_rect", op: "v_op", prom: "v_prom", ms: "ms", Hz: "Hz",
+    diodo: "D", d1: "D1", d2: "D2", R: "R = 10 kΩ", R1: "R1 = 1 kΩ", R2: "R2 = 1 kΩ", R3: "R3 = 100 kΩ",
+    C: "C = {c} µF", Ra: "R_a = 10 kΩ", Rb: "R_b = {r} kΩ", RL: "1 kΩ",
+    bloquePB: "Pasabajas 2 Hz", bloqueRect: "1. Rectificador", bloqueEnv: "2. Envolvente ×{k}", bloqueDiodo: "Diodo + 10 kΩ", bloquePrec: "Rectificador ×1",
+    caida: "0.6 V", oculta: "La figura vuelve cuando respondas.", c1: "Corrida 1", c2: "Corrida 2", c3: "Corrida 3",
+    esfuerzo: "esfuerzo: {a} V · pico v_sal: {s} V", esfuerzoPrec: "v_entr: {a} V · v_op: {op} V · v_rect: {r} V",
+    corteEnv: "f_c = {f} Hz · 90 % medio: {t} ms · temblor ±{r} V",
+    limiteT: "límite 100 ms", banda: "±0.15 V", sinAislar: "sin aislar (~0 V)",
+    suave: "suave 0.4 V", fuerte: "fuerte 1.5 V" },
+  asas: { esfuerzo: "Amplitud de la señal muscular", esfuerzoV: "{a} volts; salida {s} volts",
+    esfuerzoPrecV: "{a} volts; v op {op} volts; v rect {r} volts",
+    fc: "Frecuencia de corte de la envolvente", fcV: "{f} hertz; el nivel medio tarda {t} milisegundos" },
+  figura: {
+    promedio: "Voltaje contra tiempo. La entrada oscila 0.4 volts y luego 1.5 volts a 100 hertz.",
+    promedioSale: "La salida oscila muy poco alrededor de cero; su promedio estable es nulo.",
+    diodo: "Voltaje contra tiempo, de 0 a 20 milisegundos. Entrada de {a} volts; pico v sal de {s} volts.",
+    diodoCirc: "Circuito: v entrada, un diodo en serie y resistencia de 10 kΩ a tierra.",
+    perdida: "Entrada de 1.5 volts en un diodo y resistencia de 10 kΩ. Se marca la caída de 0.6 volts.",
+    perdidaSale: "v sal alcanza su pico positivo tras descontar la caída del diodo.",
+    recupera: "Rectificador con amplificador y dos diodos. Entrada de {a} volts; v op llega a {op} volts; v rect a {r} volts.",
+    rectCirc: "Inversor con R1 y R2 de 1 kiloohm. Lleva D1 hacia v op y D2 hacia v rect.",
+    vop: "Entrada de 0.8 volts en el rectificador de precisión. v rect alcanza 0.8 volts.",
+    vopSale: "v op sube sobre v rect para compensar D2. Con D1 baja a −0.6 volts.",
+    media: "Cuatro pulsos positivos de 1.5 volts en 40 milisegundos, con su línea promedio.",
+    completa: "Pulsos de v rect y salida amplificada por 3 tras pasabajas. Se muestra el caso de 1.5 volts.",
+    completaSale: "También aparece la salida de esfuerzo suave junto al esquema de dos etapas.",
+    ejercicio: "Ejes de voltaje contra tiempo y dos etapas. R_a vale 10 kiloohms y R_b, {rb} kiloohms.",
+    ejercicioSale: "Se dibujan los pulsos y el promedio final en v sal.",
+    envolvente: "Ráfaga de 400 milisegundos con corte en {f} hertz. v sal dibuja el contorno del esfuerzo.",
+    aisla: "Circuito completo que resalta v más en el capacitor. La salida tiene carga de 1 kiloohm.",
+    aislaSale: "Sin amplificador final, la carga de 1 kiloohm hunde la envolvente casi a cero.",
+    decide: "Ráfaga de 400 milisegundos con límite de 100 milisegundos y banda de temblor permitido.",
+    decideCurvas: "Las tres envolventes de 1, 0.33 y 0.1 microfarads sobre la ráfaga.",
+    oculta: "La figura vuelve cuando respondas.",
+    recuerdaCirc: "Esquema completo: rectificador de precisión, pasabajas de 100 kiloohms con 0.33 microfarads y ganancia 3.",
+    simAntes: "Los tres circuitos de las corridas: diodo solo, rectificador de precisión y circuito completo.",
+    sim: "Corrida {n}: v entrada y salida contra el tiempo." },
+  botones: { atras: "Atrás", seguir: "Continuar", saltar: "Saltar", revisar: "Revisar", ayuda: "Pedir ayuda", otraAyuda: "Más ayuda ({n} de 3)", repetir: "Hacerlo otra vez", solucion: "Ver la solución", variante: "Intentar con otros números", porAyuda: "Usaste las tres ayudas. Inténtalo con otros números, sin ellas.", resumen: "Resumen", tema: "Cambiar entre claro y oscuro", cerrar: "Cerrar", indice: "Pasos de la lección", hecho: "resuelto", paso: "Paso {n} de {m}", pusiste: "Pusiste {v}." },
+  resumen: { titulo: "Resumen de la lección", nota: "A es la amplitud de los pulsos rectificados; K = 1 + R_b ÷ R_a, la ganancia final.", filas: [
+    { fig: "diodo", t: "Diodo solo", d: "Frena un sentido, pero cobra unos 0.6 V para conducir: pierde las señales menores de 0.6 V." },
+    { fig: "rect", t: "Rectificador de precisión", d: "El amplificador sube a <span class=\"v\">v_rect + 0.6 V</span> para pagar el diodo. Así recupera señales chicas." },
+    { fig: "media", t: "Promedio y envolvente", d: "Un pasabajas suaviza los pulsos de media onda. En régimen estable sale <span class=\"v\">v_sal = K · (A ÷ 3.14).</span>" },
+    { fig: "corte", t: "Elección del corte", d: "<span class=\"v\">f_c = 1 ÷ (6.28 · R3 · C).</span> Muy alto deja temblor de 100 Hz; muy bajo vuelve lenta la respuesta." }] }
+};

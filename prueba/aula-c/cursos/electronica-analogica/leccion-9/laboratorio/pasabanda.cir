@@ -1,0 +1,38 @@
+* Filtro pasabanda: dos etapas activas en cascada. AULA-C, Electronica Analogica, modulo 2, leccion 3.
+* Amplificador: modelo de comportamiento propio, no de un fabricante. GBW 1 MHz, 0.5 V/us, limite de 8 V.
+.subckt opamp m s
+B1   0 y I = max(-0.5, min(0.5, -6.2832*V(m)))
+Cp   y 0 1u
+Rp   y 0 15915
+B2   s 0 V = max(-8, min(8, V(y)))
+.ends opamp
+
+* Corrida 1: dos etapas de ganancia -1 con cortes iguales en 159.155 Hz (10 kohm, 0.1 uF); entran 6 V a 159.155 Hz.
+V1   a1 0 SIN(0 6 159.155)
+C1a  a1 m1 0.1u
+R1a  m1 n1 10k
+R2a  v1 n1 10k
+X1a  n1 v1 opamp
+R3a  v1 p1 10k
+R4a  s1 p1 10k
+C2a  s1 p1 0.1u
+X1b  p1 s1 opamp
+
+* Corridas 2 y 3: pasabanda elegido (ganancia total 20). Entran 1 V fijo, 0.5 V a 2 Hz, 0.1 V a 100 Hz y 0.15 V a 1000 Hz.
+V2a  x2 0 SIN(1 0.5 2)
+V2b  y2 x2 SIN(0 0.1 100)
+V2c  a2 y2 SIN(0 0.15 1000)
+C1b  a2 m2 0.47u
+R1b  m2 n2 10k
+R2b  v2 n2 100k
+X2a  n2 v2 opamp
+R3b  v2 p2 10k
+R4b  s2 p2 20k
+C2b  s2 p2 0.033u
+X2b  p2 s2 opamp
+
+.tran 0.05m 1000m 0 0.01m
+.control
+run
+.endc
+.end

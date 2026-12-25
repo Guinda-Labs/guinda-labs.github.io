@@ -1,0 +1,46 @@
+* Filtros de segundo orden: dos etapas iguales en cascada y Sallen-Key. AULA-C, Electronica Analogica, modulo 2, leccion 4.
+* Amplificador: modelo de comportamiento propio, no de un fabricante. GBW 1 MHz, 0.5 V/us, limite de 8 V.
+.subckt amp vp vm sal
+B1   0 y I = max(-0.5, min(0.5, 6.2832*(V(vp)-V(vm))))
+C1   y 0 1u
+R1p  y 0 15915
+B2   sal 0 V = max(-8, min(8, V(y)))
+.ends amp
+
+* Corrida 1: dos pasabajas inversores iguales en cascada (10 k y 0.1 uF, f0 = 159.155 Hz), entran 4 V a 159.155 Hz.
+V1   a1 0 SIN(0 4 159.155)
+R11  a1 n1 10k
+R12  m1 n1 10k
+C11  m1 n1 0.1u
+X1   0 n1 m1 amp
+R13  m1 n2 10k
+R14  s1 n2 10k
+C12  s1 n2 0.1u
+X2   0 n2 s1 amp
+
+* Corrida 2: Sallen-Key elegido (R = 10 k, C = 0.1 uF, Ra = 10 k, Rb = 5.6 k; K = 1.56, Q = 0.694), entran 2 V a 159.155 Hz.
+V2   a2 0 SIN(0 2 159.155)
+R21  a2 x2 10k
+R22  x2 p2 10k
+C21  x2 s2 0.1u
+C22  p2 0 0.1u
+Ra2  m2 0 10k
+Rb2  s2 m2 5.6k
+X3   p2 m2 s2 amp
+
+* Corrida 3: mismo Sallen-Key; entran 2 V a 100 Hz (senal) mas 0.8 V a 500 Hz (ruido).
+V3a  x3 0 SIN(0 2 100)
+V3b  a3 x3 SIN(0 0.8 500)
+R31  a3 k3 10k
+R32  k3 p3 10k
+C31  k3 s3 0.1u
+C32  p3 0 0.1u
+Ra3  m3 0 10k
+Rb3  s3 m3 5.6k
+X4   p3 m3 s3 amp
+
+.tran 0.05m 120m 0 0.01m
+.control
+run
+.endc
+.end

@@ -1,0 +1,43 @@
+* Rectificador y envolvente: diodo solo, rectificador de precision y circuito completo. AULA-C, Electronica Analogica, modulo 2, leccion 5.
+.model DMOD D(IS=1e-14 N=1)
+
+* Amplificador: modelo de comportamiento propio, no de un fabricante. GBW 1 MHz, 0.5 V/us, limite de 8 V.
+.subckt OPAMP vp vm sal
+B1   0 y I = max(-0.5, min(0.5, 6.2832*(V(vp)-V(vm))))
+C1   y 0 1u
+Rp   y 0 15915
+B2   sal 0 V = max(-8, min(8, V(y)))
+.ends
+
+* Corrida 1: diodo de silicio solo con R = 10 kOhm y esfuerzo suave (0.4 V a 100 Hz).
+V1   a1 0 SIN(0 0.4 100)
+D0   a1 s1 DMOD
+R0   s1 0 10k
+
+* Corrida 2: rectificador de precision inversor (R1 = R2 = 1 kOhm) con 0.4 V a 100 Hz.
+V2   a2 0 SIN(0 0.4 100)
+R1a  a2 m2 1k
+R2a  s2 m2 1k
+X1   0 m2 op2 OPAMP
+D1a  m2 op2 DMOD
+D2a  op2 s2 DMOD
+
+* Corrida 3: circuito completo con pasabajas (100 kOhm, 0.33 uF), ganancia K = 3 y carga 1 kOhm (1.5 V a 100 Hz).
+V3   a3 0 SIN(0 1.5 100)
+R1b  a3 m3 1k
+R2b  r3 m3 1k
+X2   0 m3 op3 OPAMP
+D1b  m3 op3 DMOD
+D2b  op3 r3 DMOD
+R3   r3 c3 100k
+C3   c3 0 0.33u
+X3   c3 f3 s3 OPAMP
+Ra   f3 0 10k
+Rb   s3 f3 20k
+RL   s3 0 1k
+
+.tran 0.05m 400m 0 0.01m
+.control
+run
+.endc
+.end
