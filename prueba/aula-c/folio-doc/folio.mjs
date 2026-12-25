@@ -24,19 +24,19 @@ const pantalla = enEscritorio ? { alCambiar: null, alGuardar: null, alAbrir: nul
 
 // Estas operaciones no dependen del DOM y conservan la versión sólo tras una lectura válida.
 export async function leerFolioProyecto(anfitrion, ruta) {
-  if (!/\.aulac$/i.test(ruta)) throw errorFolio('E_FORMATO', 'Seleccione un archivo .aulac.');
+  if (!/\.aulac$/i.test(ruta)) throw errorFolio('E_FORMATO', 'Selecciona un archivo .aulac.');
   const proyecto = await anfitrion.proyecto.actual();
   if (!proyecto) throw errorFolio('E_SIN_PROYECTO', 'Abra una carpeta de proyecto primero.');
   const archivo = await anfitrion.archivos.leer(ruta, { binario: true });
   const contenido = await leerAulac(new Uint8Array(archivo.contenido));
-  if ((await anfitrion.proyecto.actual())?.ruta !== proyecto.ruta) throw errorFolio('E_PROYECTO_CAMBIO', 'El proyecto cambió durante la lectura. Vuelva a abrir el archivo.');
+  if ((await anfitrion.proyecto.actual())?.ruta !== proyecto.ruta) throw errorFolio('E_PROYECTO_CAMBIO', 'El proyecto cambió durante la lectura. Vuelve a abrir el archivo.');
   return { ...contenido, ruta, version: archivo.version, proyecto: proyecto.ruta };
 }
 
 export async function guardarFolioProyecto(anfitrion, ruta, bytes, anterior = null) {
   const proyecto = await anfitrion.proyecto.actual();
   if (!proyecto) throw errorFolio('E_SIN_PROYECTO', 'Abra una carpeta de proyecto primero.');
-  if (anterior && anterior.proyecto !== proyecto.ruta) throw errorFolio('E_PROYECTO_CAMBIO', 'El proyecto cambió. Vuelva a abrir el documento antes de guardar.');
+  if (anterior && anterior.proyecto !== proyecto.ruta) throw errorFolio('E_PROYECTO_CAMBIO', 'El proyecto cambió. Vuelve a abrir el documento antes de guardar.');
   if (!/\.aulac$/i.test(ruta)) throw errorFolio('E_FORMATO', 'Use un nombre terminado en .aulac.');
   const resultado = await anfitrion.archivos.guardar(ruta, bytes, { version: anterior?.version ?? null });
   return { ruta, version: resultado.version, proyecto: proyecto.ruta };
@@ -49,7 +49,7 @@ export async function abrirFolio(ruta) {
   if (!(await anfitrion.proyecto.actual()) && !(await anfitrion.proyecto.abrir())) return;
   if (!ruta) {
     const documentos = (await anfitrion.proyecto.listar()).filter(f => !f.carpeta && /\.aulac$/i.test(f.ruta));
-    if (documentos.length !== 1) throw errorFolio('E_SELECCION', 'Seleccione un archivo .aulac de la carpeta del proyecto.');
+    if (documentos.length !== 1) throw errorFolio('E_SELECCION', 'Selecciona un archivo .aulac de la carpeta del proyecto.');
     ruta = documentos[0].ruta;
   }
   const contenido = await leerFolioProyecto(anfitrion, ruta);

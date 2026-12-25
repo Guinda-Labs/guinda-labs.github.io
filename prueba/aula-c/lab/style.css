@@ -119,7 +119,7 @@ body>header.lab-barra{height:48px;min-height:48px;flex:0 0 48px;padding:0 12px;g
 .lab-barra #tabs{margin:0;flex-wrap:nowrap;padding:2px;background:var(--aulac-superficie2);border-radius:var(--aulac-radio-control);gap:2px}
 .lab-barra #tabs button{height:28px;min-height:28px;white-space:nowrap;border:0;background:none;padding:0 12px}
 .lab-barra #tabs button[aria-selected=true]{background:var(--aulac-superficie1);box-shadow:0 0 0 1px var(--aulac-linea)}
-body>header.lab-barra #simulate{background:#70193d;color:#fff;border:1px solid #70193d;height:36px;padding:0 16px;border-radius:var(--aulac-radio-control);font-weight:700;white-space:nowrap}
+body>header.lab-barra #simulate{background:var(--aulac-acento);color:var(--aulac-sobre-acento);border:1px solid var(--aulac-acento);height:36px;padding:0 16px;border-radius:var(--aulac-radio-control);font-weight:700;white-space:nowrap}
 body>header.lab-barra #simulate:hover{background:#8b2551}
 .lab-barra .barra-estado{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--aulac-tenue);font:13px var(--aulac-sans);padding:0;background:none;position:static}
 .lab-barra .animation{display:grid;gap:12px;margin:0}.lab-barra .animation label{display:grid;gap:5px}.lab-barra .animation input{width:100%}
@@ -354,6 +354,10 @@ dialog.catalogo-popup{width:min(860px,calc(100vw - 48px));max-width:calc(100vw -
 .instrumentos-rail section:first-child button:first-child span{white-space:normal;text-overflow:clip}
 /* En la ventana de escritorio el riel tiene menos alto que la pantalla completa. */
 html[data-escritorio] .instrumentos-rail{overflow-y:auto;overflow-x:hidden}
+html[data-escritorio] .instrumento-panel{border-radius:var(--aulac-radio-plano);border-block:0;border-right:0}
+html[data-escritorio] .instrumento-panel #scope{border:0}
+html[data-escritorio] .instrumento-panel .scope-panel .controls details{border:0;border-top:1px solid var(--aulac-linea);border-radius:var(--aulac-radio-plano);padding:var(--aulac-s3) 0}
+html[data-escritorio] #panelTabs:not(:has(button+button)){display:none}
 html[data-escritorio] .instrumentos-rail button{height:auto;min-height:38px;padding:var(--ipn-esp-1);flex-shrink:0}
 html[data-escritorio] .instrumentos-rail button span{line-height:14px;font-size:11px;flex-shrink:0}
 /* R23 · pestaña Campo (escena 3D en el panel de Análisis; cabe a 210–300 px) */

@@ -5,7 +5,7 @@ export const UNIDAD_PIEZA={R:'Ω',C:'F',L:'H',V:'V',I:'A'};
 // «4.7k», «4k7», «4700», «2.2u», «2.2µ», «10m», «1M», «100n». Distingue m (mili) de M (mega).
 export function analizarValor(texto,{positivo=true}={}){
  let s=String(texto??'').trim().replace(/\s+/g,'').replace(',','.');
- if(!s)return {ok:false,error:'Escriba un valor, por ejemplo 4.7k'};
+ if(!s)return {ok:false,error:'Escribe un valor, por ejemplo 4.7k'};
  s=s.replace(/(?:ohmios?|ohms?|Ω|Hz|H|F|V|A)$/i,'');
  let m=s.match(/^([+-]?\d+)([pnuµμmkKMG])(\d+)$/)||null,num,factor=1;
  if(m){num=Number(m[1]+'.'+m[3]);factor=FACTOR[m[2]];}

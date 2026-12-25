@@ -3,8 +3,9 @@ import { montarBarra } from './barra-aulac.mjs';
 
 for (const host of document.querySelectorAll('.bar-mount')) montarBarra(host);
 
-// El servidor local sirve este módulo opcional; el sitio remoto no hace esta solicitud.
-if (location.hostname === '127.0.0.1') {
+// El anfitrión pertenece al escritorio. El laboratorio web local también usa
+// loopback y no sirve ese contrato; consultarlo allí produce un 404 visible.
+if (location.hostname === '127.0.0.1' && new URLSearchParams(location.search).get('escritorio') === '1') {
   import('../app-local/anfitrion.mjs')
     .then(({ crearAnfitrion }) => crearAnfitrion())
     .then(anfitrion => { window.aulacAnfitrion = anfitrion; })

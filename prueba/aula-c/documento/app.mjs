@@ -241,7 +241,7 @@ async function abrirArchivo(f) {
   else {
     try {
       const a = await leerAulac(bytes);
-      if (!/\.aulac(?:\.md)?$/i.test(f.name)) throw new Error('Elija un archivo .aulac o .aulac');
+      if (!/\.aulac(?:\.md)?$/i.test(f.name)) throw new Error('Elige un archivo .aulac o .aulac');
       fuente.value = a.documento; nombre = f.name; origen = 'archivo'; esquemas = {};
       adjuntos = { circuitos: a.circuitos, capturas: a.capturas };
     } catch (e) { alert(`No se pudo abrir el documento: ${e.message}`); return; }

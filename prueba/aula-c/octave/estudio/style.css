@@ -169,6 +169,11 @@ html[data-escritorio] #app .herramienta>*{flex-shrink:0}html[data-escritorio] #a
 html[data-escritorio] body{overflow-y:auto}
 html[data-escritorio] #app{--aulac-objetivo:36px}
 html[data-escritorio] #app main{min-height:260px}
+html[data-escritorio] #app .panel,html[data-escritorio] #app .panel-tabs{border:0;border-radius:var(--aulac-radio-plano)}
+html[data-escritorio] #app .workspace,html[data-escritorio] #app .figures{border-left:1px solid var(--aulac-linea)}
+html[data-escritorio] #app .panel-tabs{border-left:1px solid var(--aulac-linea)}
+html[data-escritorio] #app main{background:var(--aulac-superficie1);gap:0 var(--aulac-s3)}
+html[data-escritorio] #app .script>h2{border-bottom:0}
 html[data-escritorio] #app .herramienta{min-height:44px;height:auto}
 @media(max-height:560px){html[data-escritorio] #app .barra-estado{display:none}}
 @media(max-height:480px) and (min-width:520px){html[data-escritorio] #app main{min-height:0}html[data-escritorio] #app[data-modo=angosto] main{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:'left tabs' 'left workspace'}}

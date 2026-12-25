@@ -49,7 +49,7 @@ export function paletaUI({catalog,search,scheme,board=null,storage,cerrar,status
   try{real=vistaPrevia?vistaPrevia(origen,v):null;}catch{real=null;}
   if(real){fantasma.className='pieza-pegada real';fantasma.append(real.svg);}else{let svg=origen.querySelector('svg');if(svg)fantasma.append(svg.cloneNode(true));}
   fantasma.hidden=true;document.body.append(fantasma);
-  status('Haga clic en el lienzo para colocar «'+nombre(origen)+'». Esc cancela.');
+  status('Haz clic en el lienzo para colocar «'+nombre(origen)+'». Esc cancela.');
  }
  document.addEventListener('pointermove',e=>{if(!fantasma)return;fantasma.hidden=false;if(real){const [w,h]=real.tam();fantasma.style.transform=`translate(${e.clientX-w/2}px,${e.clientY-h/2}px)`;}else fantasma.style.transform=`translate(${e.clientX+8}px,${e.clientY+8}px)`;});
  scheme.addEventListener('click',e=>{if(!armada)return;e.stopPropagation();e.preventDefault();let v=armada;cancelar();scheme.ondrop?.({clientX:e.clientX,clientY:e.clientY,preventDefault(){},dataTransfer:{getData:()=>v}});},true);

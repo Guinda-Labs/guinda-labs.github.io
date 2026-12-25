@@ -32,7 +32,7 @@ export function crearVisor({destino,formato=formatearMagnitud,trazas,quitar,resu
   trazas.lista.forEach((n,i)=>{
    let carril=el('div','visor-carril',cuerpo),info=el('div','visor-info',carril),q=el('button','',info,'×');q.type='button';q.setAttribute('aria-label','Quitar traza '+n);q.onclick=()=>quitar(n);
    el('strong','',info,'V('+n+')').style.color=`var(--aulac-canal${i+1})`;
-   if(!r?.tran?.length){el('span','',info,'Pulse Simular');return;}
+   if(!r?.tran?.length){el('span','',info,'Pulsa Simular');return;}
    let m=medidasTraza(r.tran,n);el('span','',info,`Vpp ${formato(m.vpp,'V')} · Vrms ${formato(m.vrms,'V')} · f ${Number.isFinite(m.frecuencia)?formato(m.frecuencia,'Hz'):'—'}`);
    let NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox','0 0 600 60');svg.setAttribute('preserveAspectRatio','none');
    let p=document.createElementNS(NS,'polyline');p.setAttribute('points',puntosTraza(r.tran,n).map(q=>q.join(',')).join(' '));p.setAttribute('fill','none');p.setAttribute('stroke',`var(--aulac-canal${i+1})`);p.setAttribute('stroke-width','2');p.setAttribute('vector-effect','non-scaling-stroke');svg.append(p);
