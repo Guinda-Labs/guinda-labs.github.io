@@ -17,7 +17,7 @@
     return { e: .5, r1: 10, r2: 30, cruz: id === "cambia" };
   }
   const reposo = () => { const c = circuito(); return M.equilibrio(c.e, c.r1, c.r2); }, vm = () => { const c = circuito(); return M.divisor(V.v, c.r1, c.r2); };
-  const RANGO = { leer: [0, 7], divisor: [0, 5], necesidad: [0, 2.5], jala: [0, 5], conecta: [0, 3], diferencia: [0, 3], cambia: [-9, 3], metodo: [0, 2.5], completa: [0, 2], porque: [0, 2], elige: [0, 3.5], limite: [-1, 13], limiteb: [-13, 1], cambiadas: [0, 1.25], cuando: [0, 3], fin: [0, 3] };
+  const RANGO = { leer: [0, 7], divisor: [0, 5], necesidad: [0, 2.5], jala: [0, 5], conecta: [0, 3], diferencia: [0, 3], cambia: [-9, 3], metodo: [0, 2.5], completa: [0, 2], porque: [0, 2], elige: [0, 3.5], limite: [-1, 13], limiteb: [-13, 1], eligeb: [0, 2], cambiadas: [0, 1.25], cambiadasb: [0, 1], cuando: [0, 3], fin: [0, 3] };
   const rango = () => RANGO[p().variantes ? variante(p().id) : p().id] || [-9, 9];
 
   /* ── Pasos ── */
@@ -46,6 +46,7 @@
     if (q.tarea) h += `<p class="tarea">${q.tarea}</p>`;
     if (q.opciones) h += `<ul class="opciones${q.corto ? " corto" : ""}">${orden().map((o) => `<li><button data-op="${o.id}" aria-pressed="${s.op === o.id}">${o.t}</button></li>`).join("")}</ul>`;
     if (q.simula && s.op && !s.hecho) h += `<div><button class="principal" data-hacer="simular" ${V.corre ? 'aria-disabled="true"' : ""}>${q.simula}</button></div>`;
+    if (q.apoyo && !s.hecho) h += `<div class="apoyo"><b>${q.apoyo.titulo}</b>${par(q.apoyo.lineas)}</div>`;
     if (q.campos) h += `<form>${campos()}</form>`; if (q.tarea2 && s.llego && !s.hecho) h += `<p class="tarea">${q.tarea2}</p>`; return h;
   }
   const orden = () => { const q = p(), s = S(); if (Array.isArray(s.orden) && !q.opciones.every(x => s.orden.includes(x.id))) s.orden = null; return Lecciones.orden(q, s); };
@@ -58,7 +59,6 @@
     if (s.hecho && q.id !== "fin") return `<p>${llena(d.bien || q.bien, q.id === "umbral" ? { a: n(SIM.umbral[0].pico), b: n(SIM.umbral[1].pico) } : {})}</p>${q.variantes && s.ay > 2 ? `<p>${B.porAyuda}</p><div class="acciones"><button data-hacer="variante">${B.variante}</button></div>` : ""}${rep}`;
     if (s.sol) return `<ol class="cuenta">${d.solucion.map((x) => `<li>${x}</li>`).join("")}</ol><div class="acciones"><button data-hacer="variante">${B.variante}</button></div>`;
     if (s.err) h = `<p>${q.prediccion ? llena(q.ilegible, { n: s.en }) : Lecciones.respuesta(q.mal[s.en], s.err, { v: esc(s.v) })}</p>`; else if (s.va) h = `<p>${llena(q.va, s.va)}</p>`;
-    if (s.err && s.err !== "ilegible" && q.apoyo) h += `<div class="apoyo"><b>${q.apoyo.titulo}</b>${par(q.apoyo.lineas)}</div>`;
     if (q.variantes && s.n > 1) h += `<div class="acciones"><button class="liga" data-hacer="solucion">${B.solucion}</button></div>`; return h;
   }
   function ayudas() {
@@ -129,7 +129,7 @@
     for (let k = q.length - 1, tope = O.y + O.h + 8; k >= 0; k--) { q[k].y = Math.min(q[k].y, tope); tope = q[k].y - alto; }
     for (const a of q) { if (!a.libre && Math.abs(a.y - Y(a.v)) > 3) raya([[O.lx - 8, Y(a.v)], [O.lx - 1, a.y]], 1.25, "tenue"); letra(a.s, O.lx + 2, a.y, { c: a.c, b: a.b, t: tl() }); }
   }
-  function tramo(a, b, color, nombre) { const y = Y(Math.max(a, b)), h = Math.abs(Y(a) - Y(b)); if (h < .5) return; g.fillStyle = K.tono(color); g.fillRect(O.bx - O.bw / 2, y, O.bw, h); if (h > (document.querySelector(".asa") ? 46 : 21)) letra(nombre, O.bx, y + h / 2, { al: "center", c: "fondo", b: 1, sinFondo: 1 }); }
+  function tramo(a, b, color, nombre, raya_) { const y = Y(Math.max(a, b)), h = Math.abs(Y(a) - Y(b)); if (h < .5) return; g.fillStyle = K.tono(color); g.fillRect(O.bx - O.bw / 2, y, O.bw, h); if (h > (document.querySelector(".asa") ? 46 : 21)) letra(nombre, O.bx, y + h * (raya_ !== undefined && Math.abs(Y(raya_) - y - h / 2) < 12 ? .25 : .5), { al: "center", c: "fondo", b: 1, sinFondo: 1 }); }
   const guia = (v, c = "tenue") => raya([[O.x, Y(v)], [O.bx - O.bw / 2, Y(v)]], 1.5, c, [3, 4]);
   /* o: sal (nombre de la punta), sinSal, sinVm, meta, limites, ideal, extra */
   function barra(o = {}) {
@@ -137,7 +137,7 @@
     if (o.limites) for (const s of [1, -1]) if (s * M.LIM > V.lo && s * M.LIM < V.hi) { raya([[O.x, Y(s * M.LIM)], [O.lx - 2, Y(s * M.LIM)]], 2, "tinta"); if (o.sinSal || Math.abs(v - s * M.LIM) > .5) I.push({ v: s * M.LIM, s: `${R.limite} ${n(s * M.LIM)} V`, c: "tenue" }); }
     if (o.ideal) { raya([[O.x, Y(o.ideal)], [O.lx - 2, Y(o.ideal)]], 1.75, "tenue", [2, 4]); I.push({ v: o.ideal, s: `${O.m ? "" : R.ganancia + ": "}${n(o.ideal)} V`, c: "tenue" }); }
     if (o.entera) { g.fillStyle = K.tono("tenue", .45); g.fillRect(O.bx - O.bw / 2, Y(v), O.bw, Y(0) - Y(v)); }
-    else if (!o.nada) { tramo(0, o.sinSal ? c.e : u, "azul", "R1"); if (!o.sinSal) tramo(u, v, "guinda", "R2"); }
+    else if (!o.nada) { tramo(0, o.sinSal ? c.e : u, "azul", "R1", o.meta); if (!o.sinSal) tramo(u, v, "guinda", "R2", o.meta); }
     if (o.meta) { const e = o.meta; raya([[O.x, Y(e)], [O.lx - 2, Y(e)]], 2, "tinta", [6, 4]); I.push({ v: e, o: e >= u ? 1 : -1, s: o.nomMeta || `v_entr = ${n2(e)} V` }); }
     if (!o.sinVm && !o.entera && !o.nada) { const q = o.sinSal ? c.e : u; guia(q, "azul"); raya([[O.bx - O.bw / 2 - 4, Y(q)], [O.bx + O.bw / 2 + 4, Y(q)]], 3, "azul"); I.push({ v: q, s: `v_m = ${n(q, V.hi > 20 ? 2 : 3)} V`, c: "azul", b: 1 }); }
     if (!o.sinSal && !o.nada) { guia(v); raya([[O.bx - O.bw / 2 - 2, Y(v)], [O.bx + O.bw / 2 + 2, Y(v)]], 2.5, "tinta"); I.push({ v, o: 2, s: `${o.sal ? o.sal + " = " : ""}${n2(v)} V`, b: 1 }); } else if (o.sinSal) I.push({ v: o.nada ? 0 : c.e, dy: -40, libre: 1, o: 3, s: "v_sal = ?", b: 1 });

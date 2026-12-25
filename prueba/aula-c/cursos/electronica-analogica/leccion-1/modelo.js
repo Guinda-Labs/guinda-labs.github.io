@@ -35,8 +35,8 @@
     corr: p("µA", 30, { conR2: 7.5, total: 6, mili: .03 }),
     r2: p("V", 1.2, { conR1: .3, corr: 30 }),
     sal: p("V", 1.5, { falta: 1.2, entrada: .3 }),
-    elige: p("kΩ", 110, { uno: 120, ganancia: 12, razon: 11, reves: 10 / 12 }, .51),
-    eligeb: p("kΩ", 50, { uno: 60, ganancia: 6, razon: 5, reves: 10 / 6 }, .26),
+    elige: p("kΩ", 110, { uno: 120, ganancia: 12, razon: 11, reves: 10 / 11 }, .51),
+    eligeb: p("kΩ", 50, { uno: 60, ganancia: 6, razon: 5, reves: 2 }, .26),
     limite: p("V", 8, { ideal: 12, fuente: 9, entrada: 3, signo: -8 }), limiteb: p("V", -8, { ideal: -12, fuente: -9, entrada: -3, signo: 8 }),
     cambiadas: p("V", .8, { cuatro: 2.4, soloR2: .2, reves: 1.8, entrada: .6 }), cambiadasb: p("V", .6, { cuatro: 1.2, soloR2: .2, reves: .8, entrada: .4 }),
     umbral: p("V", 2, { salida: 8, corrida: 2.5, multiplica: 32, fuente: 2.25 })

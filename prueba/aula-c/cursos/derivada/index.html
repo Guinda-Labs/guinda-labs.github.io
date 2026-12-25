@@ -42,7 +42,7 @@
   let t = null, d = null, e = null; try { t = localStorage.getItem("aula-tema"); d = localStorage.getItem("aulac-derivada-l1"); e = localStorage.getItem("aulac-derivada-l2"); } catch { /* sin memoria */ }
   if (t !== "claro" && t !== "oscuro") t = matchMedia("(prefers-color-scheme:dark)").matches ? "oscuro" : "claro"; const r = document.documentElement; r.dataset.tema = t;
   document.getElementById("tema").onclick = () => { r.dataset.tema = t = t === "claro" ? "oscuro" : "claro"; try { localStorage.setItem("aula-tema", t); } catch { /* idem */ } };
-  for (const [dato, pasos, id] of [[d, 18, "abrir"], [e, 20, "abrir2"]]) { const q = window.Modelo.restaurar(dato, pasos); if (q.i > 0) document.getElementById(id).textContent = "Continuar en el paso " + (q.i + 1); }
+  for (const [dato, pasos, id] of [[d, 18, "abrir"], [e, 21, "abrir2"]]) { const q = window.Modelo.restaurar(dato, pasos); if (q.i > 0) document.getElementById(id).textContent = "Continuar en el paso " + (q.i + 1); }
 })();
 </script>
 </body>

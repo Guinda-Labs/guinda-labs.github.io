@@ -19,7 +19,7 @@
     const id = p().id, s = S(), k = +s.k || 0, d = dato(); V.h = 1; V.hu = 1; V.t = 1; let z = 1, t = 1, y = 5;
     if (id === "repaso") { V.h = .01; z = 100; } if (id === "acerca" || id === "juego") { V.h = hGuardada(s); z = M.ajuste(V.h); } if (id === "limite") { V.h = .1; z = 10; }
     if (id === "definicion" && k > 2) V.h = .05; if (id === "uno" && k > 3) V.h = .05; if (id === "cuadrado") V.h = .5; if (id === "usar") V.t = 2.5;
-    if (["ds", "notacion", "dif02", "fin"].includes(id)) { V.h = .4; z = 2.75; } if (id === "dif01" || (id === "dif02" && s.llego)) { V.h = .2; z = 5.5; } if (id === "dif01" && s.llego) { V.h = .1; z = 11; }
+    if (["ds", "notacion", "dif02", "recuerda", "fin"].includes(id)) { V.h = .4; z = 2.75; } if (id === "dif01" || (id === "dif02" && s.llego)) { V.h = .2; z = 5.5; } if (id === "dif01" && s.llego) { V.h = .1; z = 11; }
     if (p().h && s.hecho) { z = 50; t = 1 + p().h; y = M.s(1) + M.ds(p().h); } if (id === "e2") { V.h = d.dt; if (s.hecho) { z = 8; t = d.t; y = M.s(d.t); } }
     camara(z, ya, t, y);
   }
@@ -75,7 +75,7 @@
     return Lecciones.ayudas(hueco() || q, s, dato(), B);
   }
   /* Un dato y su unidad, o un punto (t, s), no se parten entre dos renglones. */
-  const junta = (h) => h.replace(/(\S) − (2?t²?)(?=[\s.,:;<]|$)/g, "$1\u00a0−\u00a0$2").replace(/(\S) = (6)/g, "$1\u00a0=\u00a0$2").replace(/([a-z′)]) = (−?[\d.]+)/g, "$1\u00a0=\u00a0$2").replace(/(\d) (cm\/s|cm|s)(?![\wáéíóú])/g, "$1\u00a0$2").replace(/\((\d+), (\d+)\)/g, "($1,\u00a0$2)");
+  const junta = (h) => h.replace(/s′\(/g, "s′\u2060(").replace(/(\S) − (2?t²?)(?=[\s.,:;<]|$)/g, "$1\u00a0−\u00a0$2").replace(/(\S) = (6)/g, "$1\u00a0=\u00a0$2").replace(/([a-z′)]) = (−?[\d.]+)/g, "$1\u00a0=\u00a0$2").replace(/(\d) (cm\/s|cm|s)(?![\wáéíóú])/g, "$1\u00a0$2").replace(/\((\d+), (\d+)\)/g, "($1,\u00a0$2)");
   const pon = (el, h) => { if (el._h !== h) { el.innerHTML = junta(h); el._h = h; } };
   function pintar() {
     const q = p(), s = S(), foco = document.activeElement?.id; pon($("pregunta"), llena(q.pregunta, dato())); pon($("cuerpo"), cuerpo()); pon($("aviso"), aviso()); pon($("ayudas"), ayudas()); if (foco && foco.startsWith("in-")) $(foco)?.focus({ preventScroll: true });
@@ -113,7 +113,7 @@
 
   /* ── Figura ── */
   let O = {}, cajas = [], sucio = true, previo = 0; const movil = () => L.w < 520;
-  function medir() { L.ajustar(); const m = movil(), izq = 72, cu = m ? 118 : 164, arr = 30, aba = m ? 36 : 48, hueco = m ? 36 : 48, u = Math.max(12, Math.min((L.h - arr - aba) / 10, (L.w - izq - hueco - cu) / 6)), sobra = L.w - izq - hueco - cu - 6 * u; O = { x: izq + Math.max(0, m ? sobra / 2 : sobra / 2), y: arr, u, w: 6 * u, h: 10 * u, cu }; O.cx = O.x + O.w + hueco; $("cuentas").style.cssText = `transform:translate(${O.cx}px,${O.y - 6}px);width:${cu}px`; sucio = true; dibujar(); }
+  function medir() { L.ajustar(); const m = movil(), izq = 72, cu = m ? 126 : 164, arr = 30, aba = m ? 36 : 48, hueco = m ? 36 : 48, u = Math.max(12, Math.min((L.h - arr - aba) / 10, (L.w - izq - hueco - cu) / 6)), sobra = L.w - izq - hueco - cu - 6 * u; O = { x: izq + Math.max(0, m ? sobra / 2 : sobra / 2), y: arr, u, w: 6 * u, h: 10 * u, cu }; O.cx = O.x + O.w + hueco; $("cuentas").style.cssText = `transform:translate(${O.cx}px,${O.y - 6}px);width:${cu}px`; sucio = true; dibujar(); }
   let vista = M.vista(1), textos = {}; const rot = (v) => textos[v] || n(v); const X = (t) => O.x + ((t - vista.t0) / vista.an) * O.w, Y = (s) => O.y + O.h - ((s - vista.s0) / vista.al) * O.h, pxT = () => O.w / vista.an;
   function letra(s, x, y, o = {}) {
     const t = o.t || 14; g.font = `${o.b ? 700 : 400} ${t}px Aula, AulaMat, "Segoe UI", sans-serif`; g.textAlign = o.al || "left"; g.textBaseline = "middle"; const a = g.measureText(s).width, x0 = o.al === "right" ? x - a : o.al === "center" ? x - a / 2 : x;
@@ -167,9 +167,9 @@
   function pareja(t, h, o = {}) {
     const a = f(t), b = f(t + h), m = pend(t), r = a + m * h, x = X(t + h), sep = o.solo ? 0 : movil() ? 9 : 12, y = (u) => Y(a + (r - a) * u); recta(t, a, m, m > 0 && V.z < 7 ? R.tangente : ""); if (m < 0 || V.z >= 7) nombres(t, a, m);
     carro(a, true); carro(o.solo ? r : b); alRiel(t, a); alRiel(t + h, o.solo ? r : b); dentro(() => { K.linea(g, [[X(t), Y(a)], [x + sep, Y(a)]], 2.5, K.tono("tenue")); if (!o.solo) { K.linea(g, [[x, Y(a)], [x, Y(b)]], 3.5, K.tono("tinta")); K.linea(g, [[x, Y(r)], [x + sep, Y(r)]], 1.5, K.tono("guinda"), [3, 3]); } K.linea(g, [[x + sep, Y(a)], [x + sep, Y(r)]], 3.5, K.tono("guinda")); });
-    letra(llena(R.dura, { h: n(h) }), X(t) + 4, Y(a) + (m < 0 ? -15 : 15), { c: "tenue", t: tl() }); letra("ds", x + sep + 9, y(.5), { c: "guinda", b: 1, t: tl() }); if (!o.solo) letra("Δs", x - 8, y(.13), { al: "right", b: 1, t: tl() }); pt(t, a); pt(t + h, r, "guinda"); if (!o.solo) pt(t + h, b);
+    letra(llena(R.dura, { h: n(h) }), X(t) + 4, Y(a) + (m < 0 ? -15 : 15), { c: "tenue", t: tl() }); if (!o.sinNombre) letra("ds", x + sep + 9, y(.5), { c: "guinda", b: 1, t: tl() }); if (!o.solo) letra("Δs", x - (x - X(t) < 40 ? 14 : 8), y(x - X(t) < 40 ? .8 : .13), { al: "right", b: 1, t: tl() }); pt(t, a); pt(t + h, r, "guinda"); if (!o.solo) pt(t + h, b);
   }
-  const cuentaDs = (t, h, o = {}) => { const m = pend(t); cuentas([["dt", n(h) + " s"], ["ds", o.oculta ? "? cm" : n(M.ds(h, t)) + " cm", "g"], ...(o.solo ? [] : [["Δs", n(M.sube(h, t)) + " cm"], ["ds − Δs", o.pide ? "? cm" : n(M.separa(h, t)) + " cm"]])], { par: 1 }); };
+  const cuentaDs = (t, h, o = {}) => { const m = pend(t); cuentas([["dt", n(h) + " s"], [o.oculta ? R.sube : "ds", o.oculta ? "? cm" : n(M.ds(h, t)) + " cm", "g"], ...(o.solo ? [] : [["Δs", n(M.sube(h, t)) + " cm"], ["ds − Δs", o.pide ? "? cm" : n(M.separa(h, t)) + " cm"]])], { par: 1 }); };
   function diferencia() {
     const q = p(), s = S(), h = V.h;
     if (V.z > 16) { const t = 1 + q.h, b = M.s(t), r = 5 + M.ds(q.h), x = X(t); plano(Y(b) - Y(r) > 18 ? [b, r] : [b], [t]); trazo(0, 6); recta(1, 5, 4, ""); nombres(1, 5, 4, true); carro(b); alRiel(t, b); alRiel(t, r); dentro(() => K.linea(g, [[x, Y(b)], [x, Y(r)]], 4, K.tono("guinda"))); K.linea(g, [[x, Y(b)], [x, O.y + O.h]], 1.5, K.tono("tenue", .7), [3, 4]); pt(t, b, "tinta", 4); pt(t, r, "guinda", 4); letra(llena(R.separa, { d: n(M.separa(q.h)) }), x + 12, Y(b) + 17, { c: "guinda", b: 1, t: tl() }); }
@@ -208,13 +208,14 @@
     cinco() { const d = dato(), ok = S().hecho || S().sol; plano([], []); trazo(0, 6); if (ok) tang(d.t, ""); punto1(d.t); cuentas([[llena(R.enT, { t: d.t }), (ok ? n(pend(d.t)) : "?") + " cm/s", "g"]]); },
     cualquiera() { const ok = S().hecho, t = V.t, s = f(t); plano([], []); trazo(0, 6); if (ok) { tang(t, ""); alRiel(t, s); carro(s); K.linea(g, [[X(t), Y(s)], [X(t), O.y + O.h]], 1.5, K.tono("tenue", .7), [3, 4]); pt(t, s); asaT(); } else punto1(t); cuentas([["t", n2(t) + " s"], [R.altura, n2(s) + " cm"], ...(ok ? [["s′(t) = 6 − 2t", n2(pend(t)) + " cm/s", "g"]] : [])]); },
     usar() { const ok = S().hecho; plano([], []); trazo(0, 6); if (ok) tang(2.5, ""); punto1(2.5); cuentas([[llena(R.enT, { t: 2.5 }), (ok ? "1" : "?") + " cm/s", "g"]]); },
-    ds() { const ok = S().hecho; plano([5], [1, 1.4]); trazo(0, 6); pareja(1, .4, { solo: 1 }); cuentaDs(1, .4, { oculta: !ok, solo: 1 }); mapa(); },
+    ds() { const ok = S().hecho; plano([5], [1, 1.4]); trazo(0, 6); pareja(1, .4, { solo: 1, sinNombre: !ok }); cuentaDs(1, .4, { oculta: !ok, solo: 1 }); mapa(); },
     dif02: diferencia, dif01: diferencia,
     notacion() { plano([5], [1, 1.4]); trazo(0, 6); pareja(1, .4); cuentaDs(1, .4); mapa(); },
     e1() { const d = dato(), ok = S().hecho || S().sol; plano([], []); trazo(0, M.curvas[curva()].fin); if (ok) recta(d.t, f(d.t), pend(d.t), ""); punto1(d.t); cuentas([[llena(R.enT, { t: d.t }), (ok ? n(pend(d.t)) : "?") + " cm/s", "g"]]); },
     e2() { const d = dato(); if (V.z > 2) { plano([f(d.t)], [d.t, d.t + d.dt]); trazo(0, 6); pareja(d.t, d.dt); cuentaDs(d.t, d.dt); mapa(); return; } plano([], []); trazo(0, 6); tang(d.t, ""); punto1(d.t); cuentas([["dt", n(d.dt) + " s"], ["ds", (S().sol ? n(M.ds(d.dt, d.t)) : "?") + " cm", "g"]], { par: 1 }); },
     fin() { E.notacion(); }
   };
+  E.recuerda = E.fin;
   function dibujar() { if (!O.u) return; vista = M.vista(V.z, V.T, V.S); cajas = []; textos = {}; g.clearRect(0, 0, L.w, L.h); K.empiezaCuadro(); E[p().id](); K.terminaCuadro(); const r = $("regla"); if (r) { const h = regla(); if (r._h !== h) { r.innerHTML = h; r._h = h; } } }
   function cuadro(ahora, manual) {
     const dt = K.lim((ahora - previo) / 1000 || 0, 0, .05); previo = ahora;
