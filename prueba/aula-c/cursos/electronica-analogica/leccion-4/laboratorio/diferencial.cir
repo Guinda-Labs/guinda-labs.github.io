@@ -1,0 +1,19 @@
+* Amplificador diferencial. AULA-C, Electronica Analogica, leccion 4.
+* B1 es el modelo de la leccion: A = 100 000 y salida limitada a 8 V. No es un chip real.
+* V1 es el zumbido comun (60 Hz, pico de 1 V). Vsep es la separacion v_2 - v_1.
+* Corrida 1: como esta. Corrida 2: R2 = 44k y Vsep = 0. Corrida 3: Vsep = 2.5.
+V1   a 0 SIN(0 1 60)
+Vsep b a DC 0.5
+R1   a n 10k
+R2   n out 40k
+R3   b p 10k
+R4   p 0 40k
+B1   out 0 V = min(8, max(-8, 1e5*(V(p)-V(n))))
+.tran 50u 34m 0 50u
+.control
+run
+meas tran salida FIND v(out) AT=4.16667m
+meas tran mas FIND v(p) AT=4.16667m
+meas tran menos FIND v(n) AT=4.16667m
+.endc
+.end
