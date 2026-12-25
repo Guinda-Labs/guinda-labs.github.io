@@ -1,0 +1,15 @@
+@import url("../../comun-lecciones/estilos.css");
+:root{--ipn-azul:#1d5f8f;--azul:var(--ipn-azul)}:root[data-tema=oscuro]{--ipn-azul:#8cc6ef}
+#cuentas p{font-size:var(--t2);line-height:1.5;color:var(--tinta);font-variant-numeric:tabular-nums}
+.v{white-space:nowrap}sub{font-size:.75em;line-height:0;vertical-align:-.28em}a.liga{display:inline-flex;align-items:center;min-height:44px}button[aria-disabled=true]{opacity:.5;cursor:default}
+button[aria-pressed=true]{border-color:var(--tinta);outline:1px solid var(--tinta)}
+.fuera{display:none}
+@media(max-width:860px){#cuentas p{font-size:var(--t1);line-height:1.4}#panel{line-height:1.42}.texto{gap:6px}#cuerpo{gap:10px}form{gap:10px}
+  .previo{display:none}
+  body[data-paso=simulador] main{grid-template-rows:minmax(250px,40%) minmax(0,1fr)}
+  html body[data-paso=simulador]:has(td input) main{grid-template-rows:minmax(220px,34%) minmax(0,1fr)}
+  body[data-paso=fin] main{grid-template-rows:minmax(230px,34%) minmax(0,1fr)}
+  body[data-paso=simulador] :is(th,td){padding-right:5px}body[data-paso=simulador] td{font-size:var(--t1)}body[data-paso=simulador] td input{width:64px}}
+@media(max-width:860px){body[data-paso=decide] main{grid-template-rows:minmax(240px,38%) minmax(0,1fr)}body[data-paso=decide] td{height:26px;padding-block:2px;font-size:var(--t1)}body[data-paso=decide] #cuerpo{gap:8px}body[data-paso=decide] .texto{gap:2px}}
+@media(min-width:861px){body[data-paso=metodo] #panel{gap:12px;padding-top:16px}body[data-paso=metodo] #cuerpo{gap:12px}}
+@media(min-width:861px){body[data-paso=decide] #panel{gap:10px;padding-top:14px}body[data-paso=decide] #cuerpo{gap:8px}body[data-paso=decide] .texto{gap:2px}body[data-paso=decide] td{height:28px;padding-block:3px}}

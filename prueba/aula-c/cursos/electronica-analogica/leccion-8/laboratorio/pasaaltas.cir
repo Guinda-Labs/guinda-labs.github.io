@@ -1,0 +1,25 @@
+* Filtro pasaaltas: RC al corte, RC con nivel fijo y filtro activo. AULA-C, Electronica Analogica, modulo 2, leccion 2.
+* Corrida 1: C en serie y R a tierra, 5 V de amplitud a 159.155 Hz (su frecuencia de corte).
+V1   a1 0 SIN(0 5 159.155)
+Ca   a1 s1 0.1u
+Ra   s1 0 10k
+* Corrida 2: el mismo filtro con 3 V fijos y 1 V a 1000 Hz.
+V2   a2 0 SIN(3 1 1000)
+Cb   a2 s2 0.1u
+Rb   s2 0 10k
+* Corrida 3: filtro activo. 1 V fijo, 0.5 V a 2 Hz (movimiento) y 0.1 V a 100 Hz (senal).
+V3a  x3 0 SIN(1 0.5 2)
+V3b  a3 x3 SIN(0 0.1 100)
+C3   a3 m3 0.47u
+R1   m3 n3 10k
+R2   s3 n3 200k
+* Amplificador: modelo de comportamiento propio, no de un fabricante. GBW 1 MHz, 0.5 V/us, limite de 8 V.
+B1   0 y3 I = max(-0.5, min(0.5, -6.2832*V(n3)))
+C1   y3 0 1u
+R1p  y3 0 15915
+B2   s3 0 V = max(-8, min(8, V(y3)))
+.tran 0.05m 1000m 0 0.01m
+.control
+run
+.endc
+.end
