@@ -1,0 +1,21 @@
+@import url("../../comun-lecciones/estilos.css");
+@media(min-width:861px){main{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px}}
+@media(max-width:860px){main{grid-template-rows:minmax(250px,47%) minmax(0,1fr)}
+  /* Los pasos de arrastre llevan más figura; los de cuenta y opciones, más panel. */
+  body:is([data-paso=pie],[data-paso=rc],[data-paso=ventana]) main{grid-template-rows:minmax(250px,54%) minmax(0,1fr)}
+  body[data-paso=divisor] main{grid-template-rows:minmax(250px,50%) minmax(0,1fr)}
+  body:is([data-paso=fase],[data-paso=c-decide],[data-paso=thd-b]) main{grid-template-rows:minmax(240px,45%) minmax(0,1fr)}}
+sub{font-size:.75em;line-height:0}
+#banda{position:absolute;left:0;top:0;pointer-events:auto;cursor:ew-resize;touch-action:pan-y}
+#panel output{min-width:64px;text-align:center;font-variant-numeric:tabular-nums}.paso-f{font-size:var(--ipn-t3)}
+body:is([data-paso=rc],[data-paso=divisor]) #panel output{min-width:132px}
+.cuenta{counter-reset:paso}.cuenta li{counter-increment:paso}.cuenta li::before{content:counter(paso) "."}
+.hueco{flex-direction:row;flex-wrap:wrap;align-items:center;gap:10px}.hueco p{display:flex;align-items:center;gap:8px;white-space:nowrap}.hueco input{width:76px}
+/* La raíz lleva su raya sobre todo lo que abarca. */
+.raiz{white-space:nowrap}.raiz>span{border-top:1.25px solid currentColor;padding:1px 2px 0 1px}.junto{white-space:nowrap}
+.alterna button[aria-pressed=true]{border-color:var(--ipn-tinta);outline:1px solid var(--ipn-tinta)}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;text-decoration:underline;text-underline-offset:4px;color:var(--ipn-guinda)}
+details details{border-top:1px solid var(--ipn-linea);font-size:var(--ipn-t2);padding-bottom:4px}details details summary{color:var(--ipn-tinta);text-decoration:none;gap:8px;padding:8px 0}details details summary::before{content:"+";color:var(--ipn-guinda)}details details[open] summary::before{content:"−"}
+.mas{font-size:var(--ipn-t2)}
+@media(max-width:860px){.opciones.corto button{min-height:44px}}
+@media(max-width:860px){html body[data-paso=ventana]:not([data-teclado]) main{grid-template-rows:minmax(250px,49%) minmax(0,1fr)}}

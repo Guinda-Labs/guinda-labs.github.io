@@ -31,18 +31,18 @@
     </li>
     <li>
       <svg viewBox="0 0 96 96" fill="none" aria-hidden="true"><path d="M8 12V84H92" stroke="var(--tenue)"/><path d="M20 84V22M38 84V63" stroke="var(--guinda)" stroke-width="4"/><path d="M56 84V71M74 84V75" stroke="var(--tenue)" stroke-width="4"/><path d="M47 14V84" stroke="var(--tinta)" stroke-dasharray="4 4"/></svg>
-      <div><p class="n">Lección 4</p><h2>Leer el espectro y decidir</h2><ul><li>Leer y dibujar el espectro de amplitud.</li><li>Predecir la salida de un filtro RC real.</li></ul></div>
-      <p class="estado">En preparación</p>
+      <div><p class="n">Lección 4 · cerca de 25 minutos</p><h2>Leer el espectro y decidir</h2><ul><li>Leer y dibujar el espectro de amplitud.</li><li>Predecir la salida de un filtro RC real.</li><li>Comparar la distorsión de dos señales y decidir.</li></ul></div>
+      <a class="boton principal" id="abrir4" href="leccion-4/index.html">Empezar</a>
     </li>
   </ol>
 </main>
 <script src="../comun-lecciones/entrada.js"></script><script src="leccion-1/modelo.js"></script>
 <script>
 (function () {
-  let t = null, d = null, e = null, f = null; try { t = localStorage.getItem("aula-tema"); d = localStorage.getItem("aulac-fourier-l1"); e = localStorage.getItem("aulac-fourier-l2"); f = localStorage.getItem("aulac-fourier-l3"); } catch { /* sin memoria */ }
+  let t = null, d = null, e = null, f = null, g = null; try { t = localStorage.getItem("aula-tema"); d = localStorage.getItem("aulac-fourier-l1"); e = localStorage.getItem("aulac-fourier-l2"); f = localStorage.getItem("aulac-fourier-l3"); g = localStorage.getItem("aulac-fourier-l4"); } catch { /* sin memoria */ }
   if (t !== "claro" && t !== "oscuro") t = matchMedia("(prefers-color-scheme:dark)").matches ? "oscuro" : "claro"; const r = document.documentElement; r.dataset.tema = t;
   document.getElementById("tema").onclick = () => { r.dataset.tema = t = t === "claro" ? "oscuro" : "claro"; try { localStorage.setItem("aula-tema", t); } catch { /* idem */ } };
-  for (const [dato, pasos, id] of [[d, 20, "abrir"], [e, 19, "abrir2"], [f, 19, "abrir3"]]) { const q = window.Modelo.restaurar(dato, pasos); if (q.i > 0) document.getElementById(id).textContent = "Continuar en el paso " + (q.i + 1); }
+  for (const [dato, pasos, id] of [[d, 20, "abrir"], [e, 19, "abrir2"], [f, 19, "abrir3"], [g, 18, "abrir4"]]) { const q = window.Modelo.restaurar(dato, pasos); if (q.i > 0) document.getElementById(id).textContent = "Continuar en el paso " + (q.i + 1); }
 })();
 </script>
 </body>
