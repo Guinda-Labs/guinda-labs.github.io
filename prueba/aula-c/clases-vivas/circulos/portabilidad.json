@@ -1,0 +1,14 @@
+{
+  "opcionales": [
+    {"ruta": "proyeccion.html", "requiere": "sala/ y servidor de salón del repositorio"},
+    {"ruta": "proyeccion.js", "requiere": "sala/ y servidor de salón del repositorio"},
+    {"ruta": "telefono.html", "requiere": "sala/ y servidor de salón del repositorio"},
+    {"ruta": "telefono.mjs", "requiere": "sala/ y servidor de salón del repositorio"},
+    {"ruta": "salon.css", "requiere": "sala/ y servidor de salón del repositorio"},
+    {"ruta": "salon.mjs", "requiere": "sala/ y servidor de salón del repositorio"},
+    {"ruta": "salon.test.mjs", "requiere": "sala/ y servidor de salón del repositorio"},
+    {"ruta": "salon-modelo.js", "requiere": "sala/ y servidor de salón del repositorio"},
+    {"ruta": "salon-escena.js", "requiere": "sala/ y servidor de salón del repositorio"},
+    {"ruta": "simular-grupo.mjs", "requiere": "sala/ y servidor de salón del repositorio"}
+  ]
+}

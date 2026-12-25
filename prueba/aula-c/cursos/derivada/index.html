@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La derivada · AULA-C</title>
+<link rel="stylesheet" href="leccion-1/estilos.css">
+</head>
+<body class="portada">
+<header>
+  <p class="lugar"><svg class="marca" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><defs><mask id="mordida" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="32"><rect width="32" height="32" fill="#fff"/><circle cx="26.5" cy="26.5" r="7.6" fill="#000"/></mask></defs><rect x="1" y="1" width="30" height="30" rx="7" fill="#323639" stroke="#777c80" mask="url(#mordida)"/><path d="M29.1 23.9a3.7 3.7 0 1 0 0 5.2" fill="none" stroke="#efc183" stroke-width="2.4" stroke-linecap="round"/></svg><b>AULA-C</b></p>
+  <nav><button id="tema" aria-label="Cambiar entre claro y oscuro"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor"/></svg></button></nav>
+</header>
+<main>
+  <h1>La derivada</h1>
+  <p class="entrada">Un carro sube y baja por un riel. Con ese solo ejemplo vas a medir qué tan rápido cambia algo en un instante. No necesitas haber visto derivadas.</p>
+  <ol class="lecciones">
+    <li>
+      <svg viewBox="0 0 96 96" fill="none" aria-hidden="true"><path d="M12 6V86H92" stroke="var(--tenue)"/><path d="M12 86Q48 -58 84 86" stroke="var(--tinta)" stroke-width="2"/><path d="M12 78L27 6" stroke="var(--guinda)" stroke-width="2"/><circle cx="18" cy="46" r="4" fill="var(--guinda)" transform="translate(.7 .5)"/></svg>
+      <div><p class="n">Lección 1 · cerca de 15 minutos</p><h2>La velocidad en un instante</h2><ul><li>Estimar una velocidad con intervalos cada vez más cortos.</li><li>Reconocer la derivada, su símbolo y sus unidades.</li><li>Encontrar la tangente en la gráfica.</li></ul></div>
+      <a class="boton principal" id="abrir" href="leccion-1/index.html">Empezar</a>
+    </li>
+    <li>
+      <svg viewBox="0 0 96 96" fill="none" aria-hidden="true"><path d="M14 14H82V82H14Z" stroke="var(--tenue)"/><path d="M62 14V82M14 62H82" stroke="var(--tinta)" stroke-width="2"/><path d="M64 64H81V81H64Z" fill="var(--guinda)"/></svg>
+      <div><p class="n">Lección 2</p><h2>La derivada con la definición</h2><ul><li>Calcular el valor exacto, no solo estimarlo.</li><li>Obtener una regla que sirve para cualquier instante.</li></ul></div>
+      <p class="estado">En preparación</p>
+    </li>
+    <li>
+      <svg viewBox="0 0 96 96" fill="none" aria-hidden="true"><path d="M12 6V90M12 48H92" stroke="var(--tenue)"/><path d="M12 14L84 82" stroke="var(--guinda)" stroke-width="2"/><circle cx="48" cy="48" r="4" fill="var(--tinta)"/></svg>
+      <div><p class="n">Lección 3</p><h2>Leer la derivada en la gráfica</h2><ul><li>Saber por su signo si algo sube, baja o llega a su punto más alto.</li><li>Pasar de la gráfica de altura a la de velocidad.</li></ul></div>
+      <p class="estado">En preparación</p>
+    </li>
+    <li>
+      <svg viewBox="0 0 96 96" fill="none" aria-hidden="true"><path d="M12 6V86H92" stroke="var(--tenue)"/><path d="M12 86L48 18L84 86" stroke="var(--tinta)" stroke-width="2"/><circle cx="48" cy="18" r="4" fill="var(--guinda)"/></svg>
+      <div><p class="n">Lección 4</p><h2>Cuándo no existe y para qué sirve</h2><ul><li>Reconocer una esquina, donde no hay derivada.</li><li>Decidir si un equipo rebasa su límite de velocidad.</li></ul></div>
+      <p class="estado">En preparación</p>
+    </li>
+  </ol>
+</main>
+<script src="leccion-1/modelo.js"></script>
+<script>
+(function () {
+  let t = null, d = null; try { t = localStorage.getItem("aula-tema"); d = localStorage.getItem("aulac-derivada-l1"); } catch { /* sin memoria */ }
+  if (t !== "claro" && t !== "oscuro") t = matchMedia("(prefers-color-scheme:dark)").matches ? "oscuro" : "claro"; const r = document.documentElement; r.dataset.tema = t;
+  document.getElementById("tema").onclick = () => { r.dataset.tema = t = t === "claro" ? "oscuro" : "claro"; try { localStorage.setItem("aula-tema", t); } catch { /* idem */ } };
+  const q = window.Modelo.restaurar(d, 18); if (q.i > 0) document.getElementById("abrir").textContent = "Continuar en el paso " + (q.i + 1);
+})();
+</script>
+</body>
+</html>

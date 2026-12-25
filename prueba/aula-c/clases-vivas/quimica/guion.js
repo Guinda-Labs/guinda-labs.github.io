@@ -11,7 +11,7 @@
       caliente: ["Al calentar se oscureció: ahora hay {no2} NO₂. ¿Y si lo enfrías?", "Lleva el punto ámbar hacia frío y mira las cuentas."],
       frio: ["Al enfriar se aclaró: quedan {no2} NO₂. ¿Y si lo calientas?", "Lleva el punto ámbar hacia caliente y mira las cuentas."],
       logro: ["Con calor se separan más parejas y oscurece; con frío se unen y aclara.", "Solo NO₂ tiene color: más NO₂ por litro, más oscuro."] } },
-    { id: "predice", nombre: "Tu predicción", frases: {
+    { id: "predice", nombre: "Tu predicción", cierres: ["agota", "sigue", "corta", "larga", "cerca", "vista"], frases: {
       inicio: ["Empiezan 60 N₂O₄ y ninguna NO₂. ¿Cuántas NO₂ habrá con el tiempo?", "Dibuja su cuenta desde el punto ámbar. <button data-hacer=\"verla\">Prefiero verla</button>"],
       falta: ["¿Y después, qué hará la cuenta de NO₂?", "Sigue tu trazo hasta el borde derecho. <button data-hacer=\"verla\">Prefiero verla</button>"],
       corre: ["¿Seguirá la cuenta tu trazo?", "Cada columna apila las moléculas que hay en ese instante."],
