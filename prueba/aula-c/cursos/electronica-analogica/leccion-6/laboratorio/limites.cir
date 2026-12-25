@@ -1,0 +1,19 @@
+* Limites reales de un amplificador no inversor. AULA-C, Electronica Analogica, leccion 6.
+* Modelo de comportamiento propio, no de un fabricante: un polo, rapidez maxima, desajuste de entrada y limite de 8 V.
+* C1 = 1 uF hace que 1 A valga 1 V por microsegundo.
+*   6.2832 = 2 pi por 1 MHz (GBW). 0.5 = rapidez maxima en V/us. R1p da ganancia interna 100 000 a las senales lentas.
+* Corrida 1: como esta (ganancia 10, 10 mV, 100 kHz).
+* Corrida 2: R2 = 30k, 250 mV, 50 kHz. Corrida 3: R2 = 30k, 1 V, 50 kHz.
+Vin  p 0 SIN(0 10m 100k)
+Vos  q p DC 1m
+R1   n 0 10k
+R2   out n 90k
+B1   0 x I = max(-0.5, min(0.5, 6.2832*(V(q)-V(n))))
+C1   x 0 1u
+R1p  x 0 15915
+B2   out 0 V = max(-8, min(8, V(x)))
+.tran 0.05u 140u 0 0.02u
+.control
+run
+.endc
+.end
