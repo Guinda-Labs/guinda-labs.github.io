@@ -44,7 +44,7 @@
   function cuerpo() {
     const q = p(), s = S(), d = dato(); let h = s.llego && q.id !== "izquierda" && !s.hecho ? "" : `<div class="texto${s.k ? " leido" : ""}">${par((q.texto || []).map((x) => llena(x, d)))}</div>`;
     if (q.id === "metodo") { h += s.k ? `<ol class="cuenta">${q.cuenta.slice(0, s.k).map((x) => `<li>${x}</li>`).join("")}</ol>` : ""; if (!s.hecho) h += `<div><button class="principal" data-hacer="cuenta">${llena(q.boton, { n: (s.k || 0) + 1 })}</button></div>`; if (s.k >= 4) h += tabla(); return h; }
-    if (q.id === "fin") { const faltan = P.filter((x) => x.id !== "fin" && !hecho(x.id)); return h + par([faltan.length ? llena(q.falta, { lista: faltan.map((x) => x.indice).join("; ") }) : q.completa, q.queda]) + `<div class="campo"><button data-hacer="resumen">${B.resumen}</button><a class="boton" href="../index.html">${q.curso}</a></div>`; }
+    if (q.id === "fin") { const faltan = P.filter((x) => x.id !== "fin" && !hecho(x.id)); return h + par([faltan.length ? llena(q.falta, { lista: faltan.map((x) => x.indice).join("; ") }) : q.completa, q.queda]) + `<div class="campo"><button data-hacer="resumen">${B.resumen}</button><a class="boton principal" href="../leccion-2/index.html">${q.siguiente}</a><a class="boton" href="../index.html">${q.curso}</a></div>`; }
     const pideFila = q.h && q.tarea2, tarea = q.tarea2 ? (s.llego ? q.tarea2 : q.tarea) : q.tarea;
     if (["predice", "derivada"].includes(q.id)) h += tabla(); if (q.id === "c1") h += tabla();
     if (tarea && !(q.id === "predice" && s.hecho) && !(q.h && s.hecho)) h += `<p class="tarea">${llena(tarea, d)}</p>`;

@@ -21,8 +21,8 @@
     </li>
     <li>
       <svg viewBox="0 0 96 96" fill="none" aria-hidden="true"><path d="M14 14H82V82H14Z" stroke="var(--tenue)"/><path d="M62 14V82M14 62H82" stroke="var(--tinta)" stroke-width="2"/><path d="M64 64H81V81H64Z" fill="var(--guinda)"/></svg>
-      <div><p class="n">Lección 2</p><h2>La derivada con la definición</h2><ul><li>Calcular el valor exacto, no solo estimarlo.</li><li>Obtener una regla que sirve para cualquier instante.</li></ul></div>
-      <p class="estado">En preparación</p>
+      <div><p class="n">Lección 2 · cerca de 25 minutos</p><h2>La derivada con la definición</h2><ul><li>Entender qué quiere decir que h tiende a cero.</li><li>Calcular la velocidad exacta y obtener una regla para cualquier instante.</li><li>Usar el diferencial para estimar un cambio pequeño.</li></ul></div>
+      <a class="boton principal" id="abrir2" href="leccion-2/index.html">Empezar</a>
     </li>
     <li>
       <svg viewBox="0 0 96 96" fill="none" aria-hidden="true"><path d="M12 6V90M12 48H92" stroke="var(--tenue)"/><path d="M12 14L84 82" stroke="var(--guinda)" stroke-width="2"/><circle cx="48" cy="48" r="4" fill="var(--tinta)"/></svg>
@@ -39,10 +39,10 @@
 <script src="leccion-1/modelo.js"></script>
 <script>
 (function () {
-  let t = null, d = null; try { t = localStorage.getItem("aula-tema"); d = localStorage.getItem("aulac-derivada-l1"); } catch { /* sin memoria */ }
+  let t = null, d = null, e = null; try { t = localStorage.getItem("aula-tema"); d = localStorage.getItem("aulac-derivada-l1"); e = localStorage.getItem("aulac-derivada-l2"); } catch { /* sin memoria */ }
   if (t !== "claro" && t !== "oscuro") t = matchMedia("(prefers-color-scheme:dark)").matches ? "oscuro" : "claro"; const r = document.documentElement; r.dataset.tema = t;
   document.getElementById("tema").onclick = () => { r.dataset.tema = t = t === "claro" ? "oscuro" : "claro"; try { localStorage.setItem("aula-tema", t); } catch { /* idem */ } };
-  const q = window.Modelo.restaurar(d, 18); if (q.i > 0) document.getElementById("abrir").textContent = "Continuar en el paso " + (q.i + 1);
+  for (const [dato, pasos, id] of [[d, 18, "abrir"], [e, 20, "abrir2"]]) { const q = window.Modelo.restaurar(dato, pasos); if (q.i > 0) document.getElementById(id).textContent = "Continuar en el paso " + (q.i + 1); }
 })();
 </script>
 </body>
