@@ -2,11 +2,11 @@
    st = lo que la persona ha hecho en cada paso (se guarda); V = lo que la figura muestra ahora. */
 (function () {
   const M = window.Modelo, K = window.Kit, G = window.GUION, R = G.rotulos, B = G.botones, T = G.tabla, P = G.pasos, $ = (id) => document.getElementById(id), n = M.num, n2 = (v) => n(Math.round(v * 100) / 100);
-  const quieto = matchMedia("(prefers-reduced-motion:reduce)").matches, L = K.lienzo($("lienzo")), g = L.g, CLAVE = "aulac-derivada-l2";
-  const llena = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o && k in o ? o[k] : m)), esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`), par = (a) => a.map((x) => `<p>${x}</p>`).join("");
-  let guardado = null; try { guardado = localStorage.getItem(CLAVE); } catch { /* sin memoria: se empieza de cero */ }
-  let { i, st } = M.restaurar(guardado, P.length); const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify({ i, st })); } catch { /* idem */ } };
-  const p = () => P[i], S = (id = p().id) => (st[id] ||= {}), hecho = (id) => !!st[id]?.hecho, val = (k) => S().val?.[k] ?? "";
+  const quieto = Lecciones.quieto(), L = K.lienzo($("lienzo")), g = L.g, CLAVE = "aulac-derivada-l2";
+  const { llena, esc, par } = Lecciones;
+  const base = Lecciones.crear({M, K, G, clave:CLAVE, indice:()=>i, cambiarIndice:k=>i=k, estado:()=>st, entrar, pintar, mini, junta:h=>junta(h), ensuciar:()=>sucio=true});
+  let {i, st} = base.inicial;
+  const {p, S, hecho, val, guardar, ir, lograr, abrir, actualiza} = base;
   const V = { t: 1, h: 1, z: 1, T: 1, S: 5, de: [1, 1, 5], a: [1, 1, 5], u: 1, hde: 1, ha: 1, hu: 1, agarre: 0 };
   const variante = (id) => (st[id]?.variante === id + "b" ? id + "b" : id + "a"), curva = () => (p().id === "e1" ? variante("e1") : "carro");
   const f = (t) => M.curvas[curva()].f(t), pend = (t) => M.curvas[curva()].d(t), dato = () => p().variantes?.[variante(p().id)] || {};
@@ -23,8 +23,6 @@
     if (p().h && s.hecho) { z = 50; t = 1 + p().h; y = M.s(1) + M.ds(p().h); } if (id === "e2") { V.h = d.dt; if (s.hecho) { z = 8; t = d.t; y = M.s(d.t); } }
     camara(z, ya, t, y);
   }
-  function ir(k) { if (k < 0 || k >= P.length) return; i = k; entrar(); guardar(); pintar(); $("panel").scrollTop = 0; $("pregunta").focus({ preventScroll: true }); }
-  function lograr() { const s = S(); s.hecho = true; guardar(); }
 
   /* ── Panel ── */
   const td = (v, c = "") => `<td class="${c}">${v}</td>`, th = (a) => a.map((x) => `<th scope="col">${x}</th>`).join("");
@@ -63,32 +61,28 @@
     if (q.opciones) h += `<ul class="opciones${q.corto ? " corto" : ""}">${orden().map((o) => `<li><button data-op="${o.id}" aria-pressed="${s.op === o.id}">${o.t}</button></li>`).join("")}</ul>`;
     if (q.campo && (!q.tarea2 || s.llego)) h += `<form>${campo()}</form>`; return h;
   }
-  function orden() { const q = p(), s = S(); if (q.fijo) return q.opciones; if (!Array.isArray(s.orden) || s.orden.length !== q.opciones.length || !s.orden.every((o) => q.opciones.some((x) => x.id === o))) { s.orden = q.opciones.map((o) => o.id); for (let k = s.orden.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [s.orden[k], s.orden[j]] = [s.orden[j], s.orden[k]]; } } return s.orden.map((o) => q.opciones.find((x) => x.id === o)); }
+  const orden = () => Lecciones.orden(p(), S());
   function aviso() {
     const q = p(), s = S(), d = dato(); let h = "", rep = s.hecho && q.id !== "fin" ? `<div class="acciones"><button class="liga" data-hacer="repetir">${B.repetir}</button></div>` : "";
     if (q.opciones) { const o = q.opciones.find((x) => x.id === s.op); return o ? `<p>${o.r}</p>${rep}` : ""; }
     if (s.hecho && q.id !== "fin") return `<p>${llena((q.id === "juego" && s.que !== "logro" && q[s.que]) || d.bien || q.bien, s.va)}</p>` + rep;
     if (s.sol) return `<ol class="cuenta">${d.solucion.map((x) => `<li>${x}</li>`).join("")}</ol><div class="acciones"><button data-hacer="variante">${B.variante}</button></div>`;
-    if (s.err) h = `<p>${llena((hueco() || q).mal[s.err], { v: esc(s.v) })}</p>`; else if (s.va) h = `<p>${llena(q[s.que] || q.va, s.va)}</p>`;
+    if (s.err) h = `<p>${Lecciones.respuesta((hueco() || q).mal, s.err, { v: esc(s.v) })}</p>`; else if (s.va) h = `<p>${llena(q[s.que] || q.va, s.va)}</p>`;
     if (q.variantes && s.n > 1) h += `<div class="acciones"><button class="liga" data-hacer="solucion">${B.solucion}</button></div>`; return h;
   }
   function ayudas() {
     const q = p(), s = S(), a = s.ay || 0; if (!(hueco() || q).ayudas || s.hecho || s.sol || (q.tarea2 && !s.llego)) return "";
-    return (a ? `<ol>${(hueco() || q).ayudas.slice(0, a).map((x) => `<li>${llena(x, dato())}</li>`).join("")}</ol>` : "") + (a < 3 ? `<button class="liga" data-hacer="ayuda">${a ? llena(B.otraAyuda, { n: a + 1 }) : B.ayuda}</button>` : "");
+    return Lecciones.ayudas(hueco() || q, s, dato(), B);
   }
   /* Un dato y su unidad, o un punto (t, s), no se parten entre dos renglones. */
   const junta = (h) => h.replace(/(\S) − (2?t²?)(?=[\s.,:;<]|$)/g, "$1\u00a0−\u00a0$2").replace(/(\S) = (6)/g, "$1\u00a0=\u00a0$2").replace(/([a-z′)]) = (−?[\d.]+)/g, "$1\u00a0=\u00a0$2").replace(/(\d) (cm\/s|cm|s)(?![\wáéíóú])/g, "$1\u00a0$2").replace(/\((\d+), (\d+)\)/g, "($1,\u00a0$2)");
   const pon = (el, h) => { if (el._h !== h) { el.innerHTML = junta(h); el._h = h; } };
   function pintar() {
     const q = p(), s = S(), foco = document.activeElement?.id; pon($("pregunta"), llena(q.pregunta, dato())); pon($("cuerpo"), cuerpo()); pon($("aviso"), aviso()); pon($("ayudas"), ayudas()); if (foco && foco.startsWith("in-")) $(foco)?.focus({ preventScroll: true });
-    $("atras").disabled = i === 0; $("seguir").disabled = i === P.length - 1; const listo = s.hecho; $("seguir").textContent = listo ? B.seguir : B.saltar; $("seguir").classList.toggle("principal", !!listo);
-    $("indice").innerHTML = `<span>${llena(B.paso, { n: i + 1, m: P.length })}<span class="ancho"> · </span></span><span>${G.partes[q.parte]}</span>`; $("figura").setAttribute("aria-label", G.figura[q.id] || G.figura.base + G.figura[curva()]); sucio = true;
+    base.progreso(); $("figura").setAttribute("aria-label", G.figura[q.id] || G.figura.base + G.figura[curva()]); sucio = true;
   }
-  const alaVista = () => { const a = $("aviso"), q = $("panel"); if (a.firstChild) { const r = a.getBoundingClientRect(), c = q.getBoundingClientRect(); if (r.bottom > c.bottom) q.scrollBy({ top: Math.min(r.bottom - c.bottom + 12, r.top - c.top - 8), behavior: quieto ? "auto" : "smooth" }); } };
-  const actualiza = () => { guardar(); pintar(); alaVista(); };
 
   /* ── Respuestas ── */
-  $("cuerpo").addEventListener("input", (e) => { const k = e.target.dataset.v; if (k) { (S().val ||= {})[k] = e.target.value; guardar(); } });
   $("cuerpo").addEventListener("submit", (e) => {
     e.preventDefault(); const q = p(), s = S(); if (s.hecho) return; const v = M.leer(val("r")), k = kHueco(); s.v = v === null ? "" : n(v);
     const c = M.juzgar(q.huecos ? q.id + (k + 1) : q.variantes ? variante(q.id) : q.id, v);
@@ -100,10 +94,10 @@
     const b = e.target.closest("button"); if (!b) return; const s = S(), q = p(), o = b.dataset.op, h = b.dataset.hacer;
     if (o) { s.op = o; if (q.opciones.find((x) => x.id === o).bien) lograr(); else s.hecho = false; actualiza(); document.querySelector(`[data-op="${o}"]`)?.focus({ preventScroll: true }); }
     if (b.dataset.m) { s.m = +b.dataset.m; s.va = null; if (s.hecho || M.cumple(V.h, margen())) juzgaMargen(); actualiza(); document.querySelector(`[data-m="${s.m}"]`)?.focus({ preventScroll: true }); }
-    if (h === "ayuda") { s.ay = (s.ay || 0) + 1; guardar(); pintar(); const a = $("ayudas"); (a.querySelector("button") || $("in-r"))?.focus({ preventScroll: true }); a.scrollIntoView({ block: "nearest" }); }
+    if (h === "ayuda") base.pedirAyuda(() => $("in-r"));
     if (h === "cuenta") { s.k = K.lim((+s.k || 0) + 1, 1, 4); if (s.k >= 4) lograr(); if (s.k === (q.id === "definicion" ? 3 : q.id === "uno" ? 4 : 9)) animarH(.05); actualiza(); const c = document.querySelector("[data-hacer=cuenta]"); (c || $("seguir")).focus({ preventScroll: true }); c?.scrollIntoView({ block: "nearest" }); }
     if (h === "resumen") abrir("resumen");
-    if (h === "repetir") { const v = s.variante; st[q.id] = v ? { variante: v } : {}; entrar(); actualiza(); $("panel").scrollTop = 0; $("pregunta").focus({ preventScroll: true }); }
+    if (h === "repetir") base.repetir();
     if (h === "solucion") { s.sol = true; actualiza(); } if (h === "variante") { st[q.id] = { variante: variante(q.id) === q.id + "a" ? q.id + "b" : q.id + "a" }; entrar(); actualiza(); $("panel").scrollTop = 0; $("pregunta").focus({ preventScroll: true }); }
   });
   /* El segundo punto. Al soltarlo, la figura se agranda hasta que los dos puntos vuelven a verse separados. */
@@ -232,19 +226,8 @@
   /* ── Resumen e índice ── */
   function mini(k) { const x = (t) => 8 + t * 9, y = (s) => 84 - s * 8, l = (a, b, c, d, m, w = 1.75) => `<path d="M${x(a)} ${y(b)}L${x(c)} ${y(d)}" stroke="var(--${m})" stroke-width="${w}"/>`, o = (t, s, m = "tinta") => `<circle cx="${x(t)}" cy="${y(s)}" r="2.8" fill="var(--${m})"/>`; let c = ""; for (let t = 0; t <= 6.01; t += .25) c += `${t ? "L" : "M"}${x(t)} ${y(M.curvas.carro.f(t)).toFixed(1)}`;
     const m = { media: l(1, 5, 2, 5, "tenue") + l(2, 5, 2, 8, "guinda", 2.5) + o(1, 5) + o(2, 8), secante: l(0, 2, 2.6, 9.8, "guinda") + o(1, 5) + o(2, 8), lados: o(.5, 2.75, "guinda") + o(1.5, 6.75, "guinda") + o(1, 5), tangente: l(0, 1, 2.2, 9.8, "guinda") + o(1, 5) + o(2, 9, "guinda"), cero: o(1, 5), dif: l(0, 1, 2.2, 9.8, "guinda") + l(2, 8, 2, 9, "guinda", 3) + o(1, 5) + o(2, 8) }[k]; return `<svg viewBox="0 0 64 88" fill="none" aria-hidden="true"><path d="M8 4V84H62" stroke="var(--tenue)"/><path d="${c}" stroke="var(--tinta)" stroke-width="1.75"/>${m}</svg>`; }
-  function abrir(que) {
-    const r = G.resumen; $("dtitulo").textContent = que === "resumen" ? r.titulo : B.indice;
-    $("dcuerpo").innerHTML = junta(que === "resumen" ? `<p>${r.nota}</p><ul class="res">${r.filas.map((q) => `<li>${mini(q.fig)}<p><b>${q.t}</b>${q.d}</p></li>`).join("")}</ul>` : `<div class="pasos">${G.partes.map((q, k) => `<h3>${q}</h3><ol>${P.map((x, j) => (x.parte === k ? `<li><button data-ir="${j}" ${j === i ? 'aria-current="step"' : ""}><span>${j + 1}. ${x.indice}</span><span>${hecho(x.id) ? B.hecho : ""}</span></button></li>` : "")).join("")}</ol>`).join("")}</div>`);
-    $("dialogo").showModal(); $("dialogo").scrollTop = 0;
-  }
-  $("dcuerpo").onclick = (e) => { const b = e.target.closest("[data-ir]"); if (b) { $("dialogo").close(); ir(+b.dataset.ir); } }; $("dcerrar").onclick = () => $("dialogo").close(); $("dialogo").onclick = (e) => { if (e.target === $("dialogo")) $("dialogo").close(); };
-  $("resumen").onclick = () => abrir("resumen"); $("indice").onclick = () => abrir("indice"); $("atras").onclick = () => ir(i - 1); $("seguir").onclick = () => ir(i + 1);
-
-  /* ── Arranque ── */
-  let tema = null; try { tema = localStorage.getItem("aula-tema"); } catch { /* idem */ } if (tema !== "claro" && tema !== "oscuro") tema = matchMedia("(prefers-color-scheme:dark)").matches ? "oscuro" : "claro";
-  const vestir = () => { document.documentElement.dataset.tema = tema; K.leerColores(); sucio = true; }; $("tema").onclick = () => { tema = tema === "claro" ? "oscuro" : "claro"; try { localStorage.setItem("aula-tema", tema); } catch { /* idem */ } vestir(); };
-  $("titulo").innerHTML = `<span class="ancho">${G.titulo}</span><span class="angosto">${G.leccion}</span>`; $("resumen").textContent = B.resumen; $("tema").setAttribute("aria-label", B.tema); $("dcerrar").textContent = B.cerrar; $("atras").textContent = B.atras; $("volver").setAttribute("aria-label", "AULA-C. " + P[P.length - 1].curso);
-  vestir(); entrar(true); pintar(); medir(); new ResizeObserver(medir).observe($("figura")); document.fonts?.load("14px Aula").then(() => { sucio = true; });
+  base.iniciar();
+  entrar(true); pintar(); medir(); new ResizeObserver(medir).observe($("figura")); document.fonts?.load("14px Aula").then(() => { sucio = true; });
   window.__leccion = { V, ir, get i() { return i; }, get st() { return st; }, get cajas() { return cajas; }, get O() { return O; }, avanza(s) { let a = previo; for (let k = 0; k < s * 60; k++) cuadro((a += 1000 / 60), true); dibujar(); previo = performance.now(); } };
   requestAnimationFrame((q) => cuadro(q));
 })();

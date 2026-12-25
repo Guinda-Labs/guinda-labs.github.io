@@ -1,6 +1,6 @@
 /* Matemática y jueces de la lección 2, sin pantalla. Todo número que la lección afirma sale de aquí o se prueba contra esto. */
 (function (raiz) {
-  const M = {};
+  const M = {}, E = typeof module !== "undefined" ? require("../../comun-lecciones/entrada.js") : raiz.Entrada;
   const limpio = (v) => Math.round(v * 1e8) / 1e8 + 0;
   M.limpio = limpio;
   M.curvas = {
@@ -27,10 +27,7 @@
   /* Texto de un número: hasta seis decimales y signo menos tipográfico. */
   M.num = (v) => { const r = Math.round(v * 1e6) / 1e6; return (r < 0 ? "−" : "") + (Math.abs(r) < 1e-6 ? "0" : Math.abs(r).toFixed(6).replace(/\.?0+$/, "")); };
   /* Lo que la persona escribe: acepta coma, unidades, menos tipográfico y una división como 4/2. */
-  M.leer = (txt) => {
-    const q = String(txt).trim().toLowerCase().replace(/−|–/g, "-").replace(/,/g, ".").replace(/\s*(cm\s*\/\s*s|cm|s|h)\s*$/, "").replace(/÷/g, "/").replace(/\s+/g, "");
-    const m = q.match(/^(-?\d*\.?\d+)(?:\/(-?\d*\.?\d+))?$/); if (!m) return null; const v = m[2] === undefined ? +m[1] : +m[1] / +m[2]; return Number.isFinite(v) ? v : null;
-  };
+  M.leer = (txt) => E.leer(txt, /\s*(cm\s*\/\s*s|cm|s|h)\s*$/);
   /* Cada pregunta numérica: respuesta, tolerancia y errores típicos con nombre. El primero que coincide gana. */
   const p = (bien, casos, tol = .0049) => ({ bien, casos, tol });
   M.preguntas = {
@@ -49,19 +46,12 @@
     e2a: p(.2, { pendiente: 2, altura: 8.2, carro: .19, divide: 20, otra: .4 }),
     e2b: p(-.4, { pendiente: -2, altura: 7.6, carro: -.44, signo: .4, divide: -10, otra: .8 })
   };
-  M.juzgar = (id, v) => {
-    if (v === null) return "ilegible"; const q = M.preguntas[id]; if (Math.abs(v - q.bien) <= q.tol) return "bien";
-    for (const k in q.casos) if (Math.abs(v - q.casos[k]) <= .0049) return k; return "otro";
-  };
+  M.juzgar = (id, v) => E.juzgar(M.preguntas, id, v, .0049);
   /* Cámara: qué pedazo del plano se ve con un aumento z alrededor del punto (T, S). Con z = 1 se ve todo. */
   M.vista = (z, T = 1, S = 5) => { const w = Math.min(1, Math.max(0, Math.log(z) / Math.log(3))), fx = T / 6 + (.36 - T / 6) * w, fy = S / 10 + (.45 - S / 10) * w; return { t0: T - fx * 6 / z, s0: S - fy * 10 / z, an: 6 / z, al: 10 / z }; };
   M.ajuste = (h) => Math.max(1, 1 / h);
   M.cuadro = (z) => (z < 2 ? 1 : z < 7 ? .5 : z < 18 ? .1 : z < 45 ? .05 : z < 180 ? .01 : z < 450 ? .005 : .001);
   /* Lectura protegida de lo guardado: nunca confía en la forma de los datos. */
-  M.restaurar = (txt, n) => {
-    const nada = { i: 0, st: {} }; let d; try { d = JSON.parse(txt); } catch { return nada; }
-    if (!d || typeof d !== "object" || !Number.isInteger(d.i) || d.i < 0 || d.i >= n || !d.st || typeof d.st !== "object" || Array.isArray(d.st)) return nada;
-    const st = {}; for (const k in d.st) { const q = d.st[k]; if (q && typeof q === "object" && !Array.isArray(q)) st[k] = q; } return { i: d.i, st };
-  };
+  M.restaurar = E.restaurar;
   if (typeof module !== "undefined") module.exports = M; else raiz.Modelo = M;
 })(typeof window === "undefined" ? globalThis : window);

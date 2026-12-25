@@ -2,11 +2,12 @@
    st = lo que la persona ha hecho en cada paso (se guarda); V = lo que la figura muestra ahora. */
 (function () {
   const M = window.Modelo, K = window.Kit, G = window.GUION, SIM = window.SIMULACION, R = G.rotulos, B = G.botones, P = G.pasos, $ = (id) => document.getElementById(id), n = M.num, n2 = (v) => n(v, 2);
-  const quieto = matchMedia("(prefers-reduced-motion:reduce)").matches, L = K.lienzo($("lienzo")), g = L.g, CLAVE = "aulac-electronica-l1";
-  const llena = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o && k in o ? o[k] : m)), esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`), par = (a) => a.map((x) => `<p>${x}</p>`).join("");
-  let guardado = null; try { guardado = localStorage.getItem(CLAVE); } catch { /* sin memoria: se empieza de cero */ }
-  let { i, st } = M.restaurar(guardado, P.length); const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify({ i, st })); } catch { /* idem */ } };
-  const p = () => P[i], S = (id = p().id) => (st[id] ||= {}), hecho = (id) => !!st[id]?.hecho, val = (k) => S().val?.[k] ?? "", variante = (id) => (st[id]?.variante === id + "b" ? id + "b" : id);
+  const quieto = Lecciones.quieto(), L = K.lienzo($("lienzo")), g = L.g, CLAVE = "aulac-electronica-l1";
+  const { llena, esc, par } = Lecciones;
+  const base = Lecciones.crear({M, K, G, clave:CLAVE, indice:()=>i, cambiarIndice:k=>i=k, estado:()=>st, entrar, pintar, mini, junta:h=>junta(h), ensuciar:()=>sucio=true});
+  let {i, st} = base.inicial;
+  const {p, S, hecho, val, guardar, ir, lograr, abrir, actualiza} = base;
+  const variante = (id) => (st[id]?.variante === id + "b" ? id + "b" : id);
   const V = { v: 2, k: .25, corre: false, lo: 0, hi: 5, de: [0, 5], a: [0, 5], u: 1, agarre: 0, corrida: 0 };
 
   /* ── El circuito de cada paso: datos, no dibujo ── */
@@ -26,8 +27,6 @@
     if (id === "necesidad") V.k = .25; if (id === "corridas") V.corrida = 0; if (id === "umbral") V.corrida = 1;
     V.de = [V.lo, V.hi]; V.a = rango(); V.u = 0; if (ya || quieto) { [V.lo, V.hi] = V.a; V.u = 1; } sucio = true;
   }
-  function ir(k) { if (k < 0 || k >= P.length) return; i = k; entrar(); guardar(); pintar(); $("panel").scrollTop = 0; $("pregunta").focus({ preventScroll: true }); }
-  function lograr() { S().hecho = true; guardar(); }
   /* Suelta la salida: desde aquí la mueve el modelo, no un guion. */
   function arrancar(v0) { V.v = v0; V.corre = true; if (quieto) { const c = circuito(); for (let k = 0; k < 240 * 60 && !M.quieto(V.v, c); k++) V.v = M.paso(V.v, c, 1 / 240); detener(); } sucio = true; }
   function detener() { const c = circuito(); V.corre = false; if (!c.cruz) V.v = M.equilibrio(c.e, c.r1, c.r2); sucio = true; if (p().simula && !S().hecho) { lograr(); actualiza(); } }
@@ -49,7 +48,7 @@
     if (q.simula && s.op && !s.hecho) h += `<div><button class="principal" data-hacer="simular" ${V.corre ? 'aria-disabled="true"' : ""}>${q.simula}</button></div>`;
     if (q.campos) h += `<form>${campos()}</form>`; if (q.tarea2 && s.llego && !s.hecho) h += `<p class="tarea">${q.tarea2}</p>`; return h;
   }
-  function orden() { const q = p(), s = S(); if (!Array.isArray(s.orden) || s.orden.length !== q.opciones.length || !q.opciones.every((x) => s.orden.includes(x.id))) { s.orden = q.opciones.map((o) => o.id); for (let k = s.orden.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [s.orden[k], s.orden[j]] = [s.orden[j], s.orden[k]]; } } return s.orden.map((o) => q.opciones.find((x) => x.id === o)); }
+  const orden = () => { const q = p(), s = S(); if (Array.isArray(s.orden) && !q.opciones.every(x => s.orden.includes(x.id))) s.orden = null; return Lecciones.orden(q, s); };
   const nota = () => (p().nota && (p().id !== "corridas" || S().hecho) && (!p().simula || p().id !== "conecta" || S().hecho) ? `<p class="nota">${llena(p().nota, { version: SIM.version.replace("-", " ") })}</p>` : "");
   function aviso() {
     const q = p(), s = S(), d = dato(); let h = ""; const rep = s.hecho && q.id !== "fin" ? `<div class="acciones">${q.archivo ? `<a class="liga" href="laboratorio/no-inversor.cir" download>${q.archivo}</a>` : ""}<button class="liga" data-hacer="repetir">${B.repetir}</button></div>` : "";
@@ -58,28 +57,24 @@
     if (q.prediccion && s.hecho) return `<p>${llena(q.bien, { n: SIM.corridas.filter((c, k) => Math.abs((M.leer(val(q.campos[k].k)) ?? 99) - c.pico) < .06).length })}</p>${rep}`;
     if (s.hecho && q.id !== "fin") return `<p>${llena(d.bien || q.bien, q.id === "umbral" ? { a: n(SIM.umbral[0].pico), b: n(SIM.umbral[1].pico) } : {})}</p>${q.variantes && s.ay > 2 ? `<p>${B.porAyuda}</p><div class="acciones"><button data-hacer="variante">${B.variante}</button></div>` : ""}${rep}`;
     if (s.sol) return `<ol class="cuenta">${d.solucion.map((x) => `<li>${x}</li>`).join("")}</ol><div class="acciones"><button data-hacer="variante">${B.variante}</button></div>`;
-    if (s.err) h = `<p>${q.prediccion ? llena(q.ilegible, { n: s.en }) : llena(q.mal[s.en][s.err], { v: esc(s.v) })}</p>`; else if (s.va) h = `<p>${llena(q.va, s.va)}</p>`;
+    if (s.err) h = `<p>${q.prediccion ? llena(q.ilegible, { n: s.en }) : Lecciones.respuesta(q.mal[s.en], s.err, { v: esc(s.v) })}</p>`; else if (s.va) h = `<p>${llena(q.va, s.va)}</p>`;
     if (s.err && s.err !== "ilegible" && q.apoyo) h += `<div class="apoyo"><b>${q.apoyo.titulo}</b>${par(q.apoyo.lineas)}</div>`;
     if (q.variantes && s.n > 1) h += `<div class="acciones"><button class="liga" data-hacer="solucion">${B.solucion}</button></div>`; return h;
   }
   function ayudas() {
     const q = p(), s = S(), a = s.ay || 0; if (!q.ayudas || s.hecho || s.sol || s.llego) return "";
-    return (a ? `<ol>${q.ayudas.slice(0, a).map((x) => `<li>${llena(x, dato())}</li>`).join("")}</ol>` : "") + (a < 3 ? `<button class="liga" data-hacer="ayuda">${a ? llena(B.otraAyuda, { n: a + 1 }) : B.ayuda}</button>` : "");
+    return Lecciones.ayudas(q, s, dato(), B);
   }
   /* Un dato y su unidad no se parten entre dos renglones; v_sal se escribe con subíndice. */
   const junta = (h) => h.replace(/ = (−?[\d.]+)/g, "\u00a0=\u00a0$1").replace(/([\d.]) (kΩ|µA|mA|µV|V|ms)(?![\wáéíóú])/g, "$1\u00a0$2").replace(/(?<=[\d.AVΩ)]) ([÷·+−]) (?=[\d(])/g, "\u00a0$1\u00a0").replace(/v_(entr|sal|m)/g, '<span class="v">v<sub>$1</sub></span>');
   const pon = (el, h) => { if (el._h !== h) { el.innerHTML = junta(h); el._h = h; } };
   function pintar() {
     const q = p(), s = S(), foco = document.activeElement?.id; pon($("pregunta"), llena(q.pregunta, dato())); pon($("cuerpo"), cuerpo()); pon($("aviso"), aviso()); pon($("ayudas"), ayudas()); pon($("nota"), nota()); if (foco && foco.startsWith("in-")) $(foco)?.focus({ preventScroll: true });
-    $("atras").disabled = i === 0; $("seguir").disabled = i === P.length - 1; $("seguir").textContent = s.hecho ? B.seguir : B.saltar; $("seguir").classList.toggle("principal", !!s.hecho);
-    $("indice").innerHTML = `<span>${llena(B.paso, { n: i + 1, m: P.length })}<span class="ancho"> · </span></span><span>${G.partes[q.parte]}</span>`; describir(); sucio = true;
+    base.progreso(); describir(); sucio = true;
   }
   function describir() { const id = p().id, F = G.figura, c = circuito(), tapa = p().campos && !p().prediccion && id !== "elige" && !S().hecho; $("figura").setAttribute("aria-label", enGrafica() ? F.sim : p().parte === 0 || id === "necesidad" ? F.barra : llena(F.amp, { e: llena(tapa ? F.oculta : F.ahora, { a: n2(c.e), b: n2(V.v) }) })); }
-  const alaVista = () => { const a = $("aviso"), q = $("panel"); if (a.firstChild) { const r = a.getBoundingClientRect(), c = q.getBoundingClientRect(); if (r.bottom > c.bottom) q.scrollBy({ top: Math.min(r.bottom - c.bottom + 12, r.top - c.top - 8), behavior: quieto ? "auto" : "smooth" }); } };
-  const actualiza = () => { guardar(); pintar(); alaVista(); };
 
   /* ── Respuestas ── */
-  $("cuerpo").addEventListener("input", (e) => { const k = e.target.dataset.v; if (k) { (S().val ||= {})[k] = e.target.value; guardar(); } });
   $("cuerpo").addEventListener("submit", (e) => {
     e.preventDefault(); const q = p(), s = S(); if (s.hecho || s.llego) return;
     for (const [k, c] of q.campos.entries()) {
@@ -93,10 +88,10 @@
     if (b.dataset.corrida) { V.corrida = +b.dataset.corrida; pintar(); document.querySelector(`[data-corrida="${V.corrida}"]`).focus({ preventScroll: true }); }
     if (o && !(q.simula && (s.hecho || V.corre))) { s.op = o; if (!q.simula) { if (q.opciones.find((x) => x.id === o).bien) lograr(); else s.hecho = false; } actualiza(); document.querySelector(`[data-op="${o}"]`)?.focus({ preventScroll: true }); }
     if (h === "simular" && !V.corre) { arrancar(V.v); if (V.corre) b.setAttribute("aria-disabled", "true"); }
-    if (h === "ayuda") { s.ay = (s.ay || 0) + 1; guardar(); pintar(); const a = $("ayudas"); (a.querySelector("button") || document.querySelector("#cuerpo input"))?.focus({ preventScroll: true }); a.scrollIntoView({ block: "nearest" }); }
+    if (h === "ayuda") base.pedirAyuda(() => document.querySelector("#cuerpo input"));
     if (h === "cuenta") { s.k = (s.k || 0) + 1; if (s.k >= 4) lograr(); actualiza(); (document.querySelector("[data-hacer=cuenta]") || $("seguir")).focus({ preventScroll: true }); if (!s.hecho) document.querySelector("[data-hacer=cuenta]").scrollIntoView({ block: "nearest" }); }
     if (h === "resumen") abrir("resumen");
-    if (h === "repetir") { const v = s.variante; st[q.id] = v ? { variante: v } : {}; entrar(); actualiza(); alInicio(); }
+    if (h === "repetir") base.repetir();
     if (h === "solucion") { s.sol = true; actualiza(); } if (h === "variante") { st[q.id] = { variante: variante(q.id) === q.id ? q.id + "b" : q.id }; entrar(); actualiza(); alInicio(); }
   });
 
@@ -218,19 +213,8 @@
     const y = (v) => 82 - v * 34, r = (a, b, c) => `<path d="M18 ${y(b)}H36V${y(a)}H18Z" fill="var(--${c})"/>`, l = (v, c, d = "") => `<path d="M8 ${y(v)}H58" stroke="var(--${c})" stroke-width="2" ${d && 'stroke-dasharray="4 3"'}/>`, f = (x, a, b) => `<path d="M${x} ${y(a)}V${y(b)}m-4 ${a < b ? 5 : -5}l4 ${a < b ? -5 : 5}l4 ${a < b ? 5 : -5}" stroke="var(--tinta)" stroke-width="2"/>`;
     return `<svg viewBox="0 0 64 88" fill="none" aria-hidden="true"><path d="M8 4V82H60" stroke="var(--tenue)"/>${{ divisor: r(0, .5, "azul") + r(.5, 2, "guinda") + l(.5, "azul"), casi: r(0, .35, "azul") + r(.35, 1.4, "guinda") + l(.5, "tinta", 1) + f(48, .8, 1.6), ganancia: r(0, .5, "azul") + r(.5, 2, "guinda") + l(.5, "tinta", 1), corriente: r(0, .5, "azul") + r(.5, 2, "guinda") + f(48, 1.8, .2), tope: r(0, .45, "azul") + r(.45, 1.8, "guinda") + l(1.8, "tinta") + l(.8, "tinta", 1) }[k]}</svg>`;
   }
-  function abrir(que) {
-    const r = G.resumen; $("dtitulo").textContent = que === "resumen" ? r.titulo : B.indice;
-    $("dcuerpo").innerHTML = junta(que === "resumen" ? `<p>${r.nota}</p><ul class="res">${r.filas.map((q) => `<li>${mini(q.fig)}<p><b>${q.t}</b>${q.d}</p></li>`).join("")}</ul>` : `<div class="pasos">${G.partes.map((q, k) => `<h3>${q}</h3><ol>${P.map((x, j) => (x.parte === k ? `<li><button data-ir="${j}" ${j === i ? 'aria-current="step"' : ""}><span>${j + 1}. ${x.indice}</span><span>${hecho(x.id) ? B.hecho : ""}</span></button></li>` : "")).join("")}</ol>`).join("")}</div>`);
-    $("dialogo").showModal(); $("dialogo").scrollTop = 0;
-  }
-  $("dcuerpo").onclick = (e) => { const b = e.target.closest("[data-ir]"); if (b) { $("dialogo").close(); ir(+b.dataset.ir); } }; $("dcerrar").onclick = () => $("dialogo").close(); $("dialogo").onclick = (e) => { if (e.target === $("dialogo")) $("dialogo").close(); };
-  $("resumen").onclick = () => abrir("resumen"); $("indice").onclick = () => abrir("indice"); $("atras").onclick = () => ir(i - 1); $("seguir").onclick = () => ir(i + 1);
-
-  /* ── Arranque ── */
-  let tema = null; try { tema = localStorage.getItem("aula-tema"); } catch { /* idem */ } if (tema !== "claro" && tema !== "oscuro") tema = matchMedia("(prefers-color-scheme:dark)").matches ? "oscuro" : "claro";
-  const vestir = () => { document.documentElement.dataset.tema = tema; K.leerColores(); sucio = true; }; $("tema").onclick = () => { tema = tema === "claro" ? "oscuro" : "claro"; try { localStorage.setItem("aula-tema", tema); } catch { /* idem */ } vestir(); };
-  $("titulo").innerHTML = `<span class="ancho">${G.titulo}</span><span class="angosto">${G.leccion}</span>`; $("resumen").textContent = B.resumen; $("tema").setAttribute("aria-label", B.tema); $("dcerrar").textContent = B.cerrar; $("atras").textContent = B.atras; $("volver").setAttribute("aria-label", "AULA-C. " + P[P.length - 1].curso);
-  vestir(); entrar(true); pintar(); medir(); new ResizeObserver(medir).observe($("figura")); document.fonts?.load("14px Aula").then(() => { sucio = true; });
+  base.iniciar();
+  entrar(true); pintar(); medir(); new ResizeObserver(medir).observe($("figura")); document.fonts?.load("14px Aula").then(() => { sucio = true; });
   window.__leccion = { V, ir, get i() { return i; }, get st() { return st; }, get cajas() { return cajas; }, get O() { return O; }, avanza(s) { let a = previo; for (let k = 0; k < s * 60; k++) cuadro((a += 1000 / 60), true); dibujar(); previo = performance.now(); } };
   requestAnimationFrame((q) => cuadro(q));
 })();

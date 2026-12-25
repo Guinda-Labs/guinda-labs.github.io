@@ -2,6 +2,7 @@ await import('../../nucleo/montar-barra.mjs');
 import {leerTextos, traducir} from './textos.mjs';
 import {analizarWhos, snapshotCode, seccionActual, indiceScript, estadoArchivo, lineaError, cerrarEjecucion, modoEstudio} from './variables.mjs';
 import {NucleoWeb} from './nucleo.mjs';
+import {NucleoAnfitrion} from './anfitrion.mjs';
 import {decodificarImagen,rutaProyecto,guardarArchivo,leerBinario,pngDesdeRaw,instalarPDI,iniciarPDI} from './archivos.mjs';
 import {analizarFiguras,PestanasFiguras,analizarEje,dibujarEje,comandoFigura,texPlano} from './figuras.mjs';
 import {EntradaEstudio} from './entrada.mjs';
@@ -16,9 +17,12 @@ for (const node of document.querySelectorAll('[data-label]')) node.setAttribute(
 for (const node of document.querySelectorAll('[data-title]')) node.title = t(node.dataset.title);
 document.title = t('app.title');
 
+// App de escritorio (?escritorio=1): la ventana abre y guarda el script en la carpeta del proyecto.
+const pantalla = new URLSearchParams(location.search).get('escritorio') === '1' ? {alCambiar:null,alGuardar:null} : null;
+const delArchivo = key => pantalla && ['aulac-octave-code','aulac-octave-name','aulac-octave-path'].includes(key);
 const storage = {
-  get(key) { try { return localStorage.getItem(key); } catch { return null; } },
-  set(key,value) { try { localStorage.setItem(key,value); } catch (error) { console.warn(error); } }
+  get(key) { if(delArchivo(key)) return null; try { return localStorage.getItem(key); } catch { return null; } },
+  set(key,value) { if(delArchivo(key)) return; try { localStorage.setItem(key,value); } catch (error) { console.warn(error); } }
 };
 const themeControl = document.querySelector('.bar-mount .tema select');
 themeControl.id = 'theme';
@@ -27,12 +31,13 @@ let editor, model, codeConsole, busy = true, generation = 0, historyIndex = 0, d
 let original = null, projectPath = null, editing = storage.get('aulac-octave-editing') === '1';
 const history = [], renderers = new Map();
 const frame = $('runtime');
-const kernel = new NucleoWeb({frame,t});
+const anfitrion = pantalla ? window.parent?.aulacAnfitrion : null;
+const kernel = anfitrion?.capacidades.octave ? new NucleoAnfitrion(anfitrion) : new NucleoWeb({frame,t});
 const tabs = new PestanasFiguras($('figure-tabs'),$('figures'),document,{cards:true,onSelect:()=>updateFigureActions()}), project = new Map();
 kernel.entrada=new EntradaEstudio({document,t,output,showConsole:()=>showPanels('console'),cancel:()=>stop()});
 let downloads = [], streamTail = '', figureIds = new Set();
-function contents() {return kernel.app.serviceManager.contents;}
-kernel.preparar=()=>{
+function contents() {return kernel.nativo ? kernel.contents : kernel.app.serviceManager.contents;}
+if (!kernel.nativo) kernel.preparar=()=>{
   const filename=$('filename').textContent;
   const folder=filename.includes('/')?rutaProyecto(filename).split('/').slice(0,-1).join('/'):'';
   const path=`/drive/${folder}`.replaceAll("'","''");
@@ -40,7 +45,7 @@ kernel.preparar=()=>{
 };
 const code = () => model ? model.sharedModel.getSource() : $('fallback').value;
 function setCode(value) { if (code() === value) { saveDraft(); return; } if (editor) editor.setValue(value); else if (model) model.sharedModel.setSource(value); else $('fallback').value = value; saveDraft(); }
-function saveDraft() { updateReview(); storage.set('aulac-octave-code',code()); storage.set('aulac-octave-name',$('filename').textContent); }
+function saveDraft() { updateReview(); storage.set('aulac-octave-code',code()); storage.set('aulac-octave-name',$('filename').textContent); pantalla?.alCambiar?.(); }
 $('fallback').value = storage.get('aulac-octave-code') ?? t('example.code');
 $('filename').textContent = storage.get('aulac-octave-name') || t('example.name');
 $('fallback').oninput = saveDraft;
@@ -279,6 +284,19 @@ function clearFigures() {
   const empty=document.createElement('p'); empty.textContent=t('figures.empty'); $('figures').append(empty);
 }
 async function captureFigures() {
+  if (kernel.nativo) {
+    const figuras = await kernel.figuras();
+    clearFigures();
+    for (const figura of figuras) {
+      const nombre = figura.nombre || `Figura ${figura.id}`, panel = tabs.obtener(String(figura.id), nombre);
+      tabs.entries.get(String(figura.id)).engineId = figura.id;
+      const imagen = document.createElement('img'), url = URL.createObjectURL(new Blob([new Uint8Array(figura.png)], { type: 'image/png' }));
+      imagen.alt = nombre; imagen.src = url; imagen.onload = imagen.onerror = () => URL.revokeObjectURL(url); panel.append(imagen);
+    }
+    figureIds = new Set(figuras.map(f => String(f.id)));
+    if (activeRun) activeRun.figureCount = figuras.length;
+    updateFigureActions(); return;
+  }
   let source='';
   await kernel.ejecutar('aulac_figuras();',msg=>{if(msg.header.msg_type==='stream')source+=msg.content.text;},true,{silent:false});
   const figures=analizarFiguras(source), active=tabs.active;
@@ -465,11 +483,11 @@ $('figures').addEventListener('keydown',event=>{
 document.addEventListener('pointerdown',event=>{if(!$('figure-menu').contains(event.target))closeFigureMenu();});
 async function snapshot() {
   let source = '';
-  await kernel.ejecutar(snapshotCode,msg => { if (msg.header.msg_type === 'stream') source += msg.content.text; },true,{silent:false});
-  const rows = analizarWhos(source);
+  if (!kernel.nativo) await kernel.ejecutar(snapshotCode,msg => { if (msg.header.msg_type === 'stream') source += msg.content.text; },true,{silent:false});
+  const rows = kernel.nativo ? await kernel.variables() : analizarWhos(source);
   $('variables').replaceChildren(...rows.map(row => {
     const tr = document.createElement('tr');
-    const displayValue=row.value || (row.size.reduce((a,b)=>a*b,1)===1 && ['double','single','logical','int8','uint8','int16','uint16','int32','uint32','int64','uint64'].includes(row.class) ? '1' : `[${row.size.join('×')} ${row.class}]`);
+    const displayValue=row.value || `[${row.size.join('×')} ${row.class}]`;
     for (const value of [row.name,row.size.join('×'),row.class,displayValue]) { const td=document.createElement('td'); td.textContent=value; tr.append(td); }
     if(row.class==='uint8' && (row.size.length===2 || row.size.length===3 && row.size[2]===3)) {
       tr.title=t('workspace.preview'); tr.ondblclick=()=>execute(`figure('Name','${row.name}'); imshow(${row.name});`);
@@ -510,24 +528,31 @@ async function execute(source,section='') {
   finally {
     if (current === generation) {
       kernel.entrada?.finish();
+      if (kernel.perdida) { output('La interrupción cerró Octave; se perdió el espacio de variables.\n', 'error'); kernel.perdida = false; }
       try { await Promise.all(figures); } catch(error) { failed = true; failure(error); }
       const lastStatement=source.split(/\r?\n/).map(line=>line.replace(/%.*$/,'').trim()).filter(Boolean).at(-1) || '';
       const internalAns=!/\bans\b/.test(source) && !hadAnsBefore && (lastStatement.endsWith(';') || /(?:^|[;\n])\s*[A-Za-z_]\w*\s*=(?!=)/m.test(source));
       try { await snapshot(); } catch(error) { failed = true; failure(error); }
-      if(kernel.preparar) {
+      if(kernel.preparar || kernel.nativo) {
         try { await captureFigures(); await offerDownloads(); } catch(error) { failed=true; failure(error); }
       }
-      if(internalAns && [...$('variables').rows].some(row=>row.cells[0]?.textContent==='ans')) {
-        await kernel.ejecutar('clear ans;',()=>{},true);
-        for(const row of [...$('variables').rows]) if(row.cells[0]?.textContent==='ans') row.remove();
-      }
-      finishRun(failed);
-      setBusy(false,failed ? 'state.error' : 'state.ready');
+      try {
+        if(internalAns && [...$('variables').rows].some(row=>row.cells[0]?.textContent==='ans')) {
+          await kernel.ejecutar('clear ans;',()=>{},true);
+          for(const row of [...$('variables').rows]) if(row.cells[0]?.textContent==='ans') row.remove();
+        }
+      } catch(error) { failed = true; failure(error); }
+      finally { finishRun(failed); setBusy(false,failed ? 'state.error' : 'state.ready'); }
     }
   }
 }
 async function stop() {
   if (!kernel.kernel) return;
+  if (kernel.nativo) {
+    $('stop').disabled = true;
+    try { await kernel.interrumpir(); } catch (error) { failure(error); }
+    return;
+  }
   kernel.entrada?.finish();
   ++generation; finishRun(true); setBusy(true,'state.loading'); $('stop').disabled=true;
   try { await kernel.reiniciar(); $('variables').replaceChildren(); $('empty').hidden=false; clearFigures(); figureIds.clear(); output(t('state.restart')+'\n'); setBusy(false,'state.restart'); }
@@ -535,6 +560,7 @@ async function stop() {
   finally { $('stop').disabled=!busy; }
 }
 function download() {
+  if(pantalla?.alGuardar) { pantalla.alGuardar(); return; }
   const blob = new Blob([code()],{type:'text/plain;charset=utf-8'}), a=document.createElement('a');
   a.href=URL.createObjectURL(blob); a.download=$('filename').textContent; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
@@ -650,7 +676,7 @@ async function openProject(path) {
   const text=String(file.content).replace(/\r\n?/g,'\n');
   original=text; projectPath=path; storage.set('aulac-octave-path',path); $('filename').textContent=path; setCode(text);
   const folder=path.includes('/')?path.slice(0,path.lastIndexOf('/')):'';
-  await kernel.ejecutar(`cd('/drive/${folder.replaceAll("'","''")}');`,()=>{},true);
+  if (!kernel.nativo) await kernel.ejecutar(`cd('/drive/${folder.replaceAll("'","''")}');`,()=>{},true);
 }
 // Al recargar, el archivo abierto sigue siendo del proyecto si su texto no cambió.
 async function restoreProject() {
@@ -716,6 +742,16 @@ function shortcut(event) {
     if(busy && kernel.kernel && !$('stop').disabled) stop();
   }
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') { event.preventDefault(); download(); }
+}
+if(pantalla) {
+  Object.assign(pantalla,{
+    async poner(contenido,nombre) {original=null; projectPath=null; $('filename').textContent=nombre; setCode(contenido.replace(/\r\n?/g,'\n'));},
+    async contenido() {return code();}, huella:code, guardado() {},
+    posicion() {const linea=cursorLine(); return {etiqueta:indiceScript(code()).filter(item=>item.line<=linea).at(-1)?.title || '',valor:linea};},
+    irA(linea) {jumpLine(Number(linea)||0);},
+    soltar() {kernel.soltar?.();}
+  });
+  window.aulacPantalla=pantalla;
 }
 document.addEventListener('keydown',shortcut,true);
 
@@ -823,6 +859,7 @@ showPanels();
 updateReview();
 
 async function offline() {
+  if (window.aulacAppSinServiceWorker) return;
   if (!('serviceWorker' in navigator)) return;
   const sizes=await (await fetch('../recursos.json')).json();
   window.progresoOctave ??= crearProgresoCarga({total:sizes.startupBytes||sizes.bytes,raiz:$('state').parentElement,visible:false});
@@ -842,9 +879,12 @@ async function offline() {
   return registration;
 }
 let cacheRegistration, kernelStarted=false, cacheScheduled=false;
+if (!kernel.nativo) {
+if (anfitrion) output('Octave no está disponible en el equipo. Se usa el motor web.\n');
 cacheRegistration=await offline();
-if(navigator.serviceWorker?.controller)await new Promise(resolve=>{const ready=event=>{if(event.data?.type!=='aulac-load-client-ready')return;navigator.serviceWorker.removeEventListener('message',ready);resolve();};navigator.serviceWorker.addEventListener('message',ready);navigator.serviceWorker.controller.postMessage({type:'aulac-load-client'});});
+if(!window.aulacAppSinServiceWorker && navigator.serviceWorker?.controller)await new Promise(resolve=>{const ready=event=>{if(event.data?.type!=='aulac-load-client-ready')return;navigator.serviceWorker.removeEventListener('message',ready);resolve();};navigator.serviceWorker.addEventListener('message',ready);navigator.serviceWorker.controller.postMessage({type:'aulac-load-client'});});
 frame.src=frame.dataset.src;
+}
 navigator.serviceWorker?.addEventListener('message',event=>{
   if(event.data?.type!=='aulac-load-progress')return;
   const fuente=event.source?.scriptURL||'worker',valores=window.__octaveProgressFuentes??=new Map(),anterior=valores.get(fuente)||0;valores.set(fuente,event.data.bytes);
@@ -867,6 +907,12 @@ function scheduleOfflineCache() {
 try {
   window.progresoOctave?.fase(t('state.loadKernel'));$('state').textContent=t('state.loadKernel');
   codeConsole=await kernel.iniciar();
+  if (kernel.nativo) {
+    await listProject();
+    await refreshWorkspace();
+    window.progresoOctave?.listo(); setBusy(false);
+    output('Octave del equipo. Carpeta de trabajo: proyecto abierto.\n');
+  } else {
   await instalarPDI(contents()); await kernel.preparar();
   await kernel.ejecutar('clear ans;',()=>{},true);
   window.progresoOctave?.listo();
@@ -893,4 +939,5 @@ try {
   setBusy(false); editor.refresh?.();
   // No disputar ancho de banda con el arranque de JupyterLite y el kernel.
   kernelStarted=true; schedulePlotlyPreload(); scheduleOfflineCache();
+  }
 } catch(error) { failure(error); }

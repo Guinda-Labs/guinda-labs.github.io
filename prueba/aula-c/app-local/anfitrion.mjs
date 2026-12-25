@@ -3,13 +3,27 @@ export function errorAnfitrion(error) {
   if (error?.code && error?.message) return Object.assign(new Error(error.message), { code: error.code });
   return Object.assign(new Error('No se pudo completar la operación local.'), { code: 'E_LOCAL' });
 }
+// ArrayBuffer.isView también reconoce los bytes creados en un iframe; `instanceof` no, y el archivo se dañaría.
+const enviable = contenido => ArrayBuffer.isView(contenido) ? Array.from(contenido) : contenido;
 const disponible = motor => motor?.estado === 'disponible' || motor?.disponible === true;
 let secuencia = 0;
 
 function contrato(modo, motores, llamar, vigilar = async () => () => {}) {
+  let busqueda = null;
   const seguro = (operacion, datos = {}) => Promise.resolve().then(() => llamar(operacion, datos)).catch(e => { throw errorAnfitrion(e); });
+  const buscar = (texto, { id = globalThis.crypto?.randomUUID?.() ?? `busqueda-${Date.now()}-${++secuencia}`, ruta = '', maxArchivoBytes = 1048576, maxTotalBytes = 16777216, maxResultados = 200 } = {}) => {
+    if (modo === 'web') return seguro('busqueda_ejecutar', { texto, id, ruta, maxArchivoBytes, maxTotalBytes, maxResultados });
+    // Reservar antes del primer await: HTTP e IPC no garantizan orden de llegada.
+    if (busqueda) return Promise.reject(errorAnfitrion({ code: 'E_OCUPADO', message: 'Ya hay una búsqueda en curso.' }));
+    const registro = busqueda = { id, cancelada: false };
+    return seguro('busqueda_ejecutar', { texto, id, ruta, maxArchivoBytes, maxTotalBytes, maxResultados }).then(resultado => {
+      if (registro.cancelada) throw errorAnfitrion({ code: 'E_CANCELADO', message: 'Búsqueda cancelada.' });
+      return resultado;
+    }).finally(() => { if (busqueda === registro) busqueda = null; });
+  };
   const motor = nombre => {
-    const ejecutar = (fuente, { id = globalThis.crypto?.randomUUID?.() ?? `ejecucion-${Date.now()}-${++secuencia}`, limiteMs = 15000 } = {}) => seguro('motor_ejecutar', { motor: nombre, fuente, id, limiteMs });
+    const ejecutar = (fuente, { id = globalThis.crypto?.randomUUID?.() ?? `ejecucion-${Date.now()}-${++secuencia}`, limiteMs = 15000, ruta, archivos, proyecto } = {}) => seguro('motor_ejecutar', { motor: nombre, fuente, id, limiteMs,
+      ...(ruta === undefined ? {} : { ruta }), ...(archivos === undefined ? {} : { archivos: archivos.map(a => ({ ruta: a.ruta, contenido: enviable(a.contenido) })) }), ...(proyecto === undefined ? {} : { proyecto }) });
     ejecutar.ejecutar = ejecutar;
     ejecutar.cancelar = id => seguro('motor_cancelar', { id });
     if (nombre === 'octave') {
@@ -27,8 +41,12 @@ function contrato(modo, motores, llamar, vigilar = async () => () => {}) {
     proyecto: Object.freeze({
       abrir: ruta => seguro('proyecto_abrir', { ruta: ruta ?? null }),
       cerrar: () => seguro('proyecto_cerrar'),
-      buscar: (texto, { id = globalThis.crypto?.randomUUID?.() ?? `busqueda-${Date.now()}-${++secuencia}`, ruta = '', maxArchivoBytes = 1048576, maxTotalBytes = 16777216, maxResultados = 200 } = {}) => seguro('busqueda_ejecutar', { texto, id, ruta, maxArchivoBytes, maxTotalBytes, maxResultados }),
-      cancelarBusqueda: id => seguro('busqueda_cancelar', { id }),
+      buscar,
+      cancelarBusqueda: id => {
+        const propia = busqueda?.id === id;
+        if (propia) busqueda.cancelada = true;
+        return seguro('busqueda_cancelar', { id }).then(r => ({ cancelado: propia || r.cancelado }));
+      },
       actual: () => seguro('proyecto_actual'), recientes: () => seguro('proyecto_recientes'),
       listar: (ruta = '') => seguro('proyecto_listar', { ruta }),
       vigilar,
@@ -38,7 +56,7 @@ function contrato(modo, motores, llamar, vigilar = async () => () => {}) {
     archivos: Object.freeze({
       leer: (ruta, { binario = false } = {}) => seguro('archivo_leer', { ruta, binario }),
       // version:null significa crear. Para reemplazar se requiere la versión leída.
-      guardar: (ruta, contenido, { version = null } = {}) => seguro('archivo_guardar', { ruta, contenido: contenido instanceof Uint8Array ? Array.from(contenido) : contenido, version }),
+      guardar: (ruta, contenido, { version = null } = {}) => seguro('archivo_guardar', { ruta, contenido: enviable(contenido), version }),
       existe: ruta => seguro('archivo_existe', { ruta }),
       recientes: () => seguro('archivo_recientes'),
       recordar: (ruta, posicion = null) => seguro('archivo_recordar', { ruta, posicion }),
@@ -50,7 +68,7 @@ function contrato(modo, motores, llamar, vigilar = async () => () => {}) {
       copiar: (ruta, destino) => seguro('archivo_copiar', { ruta, destino }),
       carpeta: ruta => seguro('archivo_carpeta', { ruta }),
       eliminar: ruta => seguro('archivo_eliminar', { ruta }),
-      importar: (nombre, contenido, carpeta = '') => seguro('archivo_importar', { nombre, contenido: contenido instanceof Uint8Array ? Array.from(contenido) : contenido, carpeta })
+      importar: (nombre, contenido, carpeta = '') => seguro('archivo_importar', { nombre, contenido: enviable(contenido), carpeta })
     }),
     octave: motor('octave'), latex: motor('latex'),
     ventanas: Object.freeze({

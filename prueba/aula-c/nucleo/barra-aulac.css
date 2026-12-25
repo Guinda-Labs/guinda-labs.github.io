@@ -20,3 +20,4 @@ body[data-shell-integrado="folio"] #app .bar-mount{display:none}
 @container(max-width:959px){.bar-nav{display:none}.bar-menu{display:block;margin-left:auto}.bar-actual{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ipn-tenue)}.barra-comun .tema{margin-left:0}.barra-comun .tx{display:none}}
 @container(max-width:479px){.bar-actual{display:none!important}}
 @container(max-width:359px){.barra-comun{padding:0 var(--ipn-esp-3)}}
+html[data-escritorio] :is(.bar-mount,.pie-comun){display:none!important}

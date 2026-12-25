@@ -727,3 +727,15 @@ capturaDialog.querySelector('[data-save]').onclick=async()=>{try{const titulo=ca
  const formatoSalida=capturaForm.elements.formato.value,base=titulo.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9_-]+/g,'-').replace(/^-+|-+$/g,'')||'captura',blob=new Blob([svg],{type:'image/svg+xml;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`${base}.${formatoSalida}`;
  if(formatoSalida==='png'){const image=new Image();image.src=url;await image.decode();const canvas=document.createElement('canvas');canvas.width=1600;canvas.height=1000;const context=canvas.getContext('2d');context.fillStyle='#fff';context.fillRect(0,0,canvas.width,canvas.height);context.drawImage(image,0,0,canvas.width,canvas.height);const png=await new Promise((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(new Error('No se pudo generar el PNG')),'image/png'));URL.revokeObjectURL(url);const pngUrl=URL.createObjectURL(png);a.href=pngUrl;a.click();setTimeout(()=>URL.revokeObjectURL(pngUrl),1000);}else{a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}capturaDialog.close();
  }catch(error){console.error('[Captura osciloscopio]',{error:error.message});status('No se pudo guardar la captura: '+error.message);}};
+// App de escritorio (?escritorio=1): la ventana abre y guarda el circuito en la carpeta del proyecto.
+if(new URLSearchParams(location.search).get('escritorio')==='1'){
+ const pantalla={alCambiar:null,alGuardar:null,
+  async poner(contenido){let c=JSON.parse(contenido);circuit=validar(c);selected=null;change();undoStack=[];redoStack=[];snapshot=JSON.stringify(circuit);fitPractice();if(circuit.components.length)await simulate();},
+  async contenido(){return JSON.stringify(circuit,null,1)+'\n';},huella:()=>JSON.stringify(circuit),guardado(){modificado=false;},
+  posicion:()=>({etiqueta:'',valor:0}),irA(){}};
+ const cambiar=change;change=()=>{cambiar();pantalla.alCambiar?.();};
+ // Menús, teclado y arrastres modifican el circuito por varias rutas: se vuelve a comparar al terminar cada gesto.
+ for(const evento of ['pointerup','keyup','change'])document.addEventListener(evento,()=>setTimeout(()=>pantalla.alCambiar?.(),60));
+ $('save').onclick=()=>pantalla.alGuardar?.();
+ window.aulacPantalla=pantalla;
+}

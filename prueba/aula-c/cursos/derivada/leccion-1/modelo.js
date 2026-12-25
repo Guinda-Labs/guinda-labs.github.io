@@ -1,6 +1,6 @@
 /* Matemática y jueces de la lección 1, sin pantalla. Todo número que la lección afirma sale de aquí o se prueba contra esto. */
 (function (raiz) {
-  const M = {};
+  const M = {}, E = typeof module !== "undefined" ? require("../../comun-lecciones/entrada.js") : raiz.Entrada;
   const limpio = (v) => Math.round(v * 1e6) / 1e6 + 0;
   M.limpio = limpio;
   /* Curvas: el carro del repaso, el de la lección y los de la comprobación. */
@@ -19,10 +19,7 @@
   /* Texto de un número: hasta cuatro decimales y signo menos tipográfico. */
   M.num = (v) => { const r = Math.round(v * 1e4) / 1e4; return (r < 0 ? "−" : "") + String(Math.abs(r)); };
   /* Lo que la persona escribe: acepta coma, unidades, menos tipográfico y una división como 4/2. */
-  M.leer = (txt) => {
-    const q = String(txt).trim().toLowerCase().replace(/−|–/g, "-").replace(/,/g, ".").replace(/\s*(cm\s*\/\s*s|cm|s|cuadros?)\s*$/, "").replace(/÷/g, "/").replace(/\s+/g, "");
-    const m = q.match(/^(-?\d*\.?\d+)(?:\/(-?\d*\.?\d+))?$/); if (!m) return null; const v = m[2] === undefined ? +m[1] : +m[1] / +m[2]; return Number.isFinite(v) ? v : null;
-  };
+  M.leer = (txt) => E.leer(txt, /\s*(cm\s*\/\s*s|cm|s|cuadros?)\s*$/);
   /* Cada pregunta numérica: respuesta, tolerancia y errores típicos con nombre. El primero que coincide gana. */
   const p = (bien, casos, tol = .0051) => ({ bien, casos, tol });
   M.preguntas = {
@@ -40,10 +37,7 @@
     c2a: p(2.5, { sinDividir: 5, altura: 3, desdeCero: 2, reves: .4 }),
     c2b: p(2, { sinDividir: 6, altura: 1, desdeCero: 1.75, reves: 1 / 3 })
   };
-  M.juzgar = (id, v) => {
-    if (v === null) return "ilegible"; const q = M.preguntas[id]; if (Math.abs(v - q.bien) <= q.tol) return "bien";
-    for (const k in q.casos) if (Math.abs(v - q.casos[k]) <= .0051) return k; return "otro";
-  };
+  M.juzgar = (id, v) => E.juzgar(M.preguntas, id, v, .0051);
   /* Estimación del cociente con h = 0.01: no se califica, se compara con 3.99. */
   M.juzgarEstimacion = (v) => (v === null ? "ilegible" : Math.abs(v - 3.99) <= .0151 ? "cerca" : v <= 3.9 ? "corta" : v < 3.99 ? "casi" : v <= 4.1 ? "pasa" : "larga");
   /* La tabla de datos de la comprobación 1. */
@@ -52,10 +46,6 @@
   M.vista = (z) => { const w = Math.min(1, Math.max(0, Math.log(z) / Math.log(3))), fx = 1 / 6 + (.36 - 1 / 6) * w, fy = .5 - .05 * w; return { t0: 1 - fx * 6 / z, s0: 5 - fy * 10 / z, an: 6 / z, al: 10 / z }; };
   M.cuadro = (z) => (z < 2 ? 1 : z < 7 ? .5 : z < 35 ? .1 : z < 70 ? .05 : .01);
   /* Lectura protegida de lo guardado: nunca confía en la forma de los datos. */
-  M.restaurar = (txt, n) => {
-    const nada = { i: 0, st: {} }; let d; try { d = JSON.parse(txt); } catch { return nada; }
-    if (!d || typeof d !== "object" || !Number.isInteger(d.i) || d.i < 0 || d.i >= n || !d.st || typeof d.st !== "object" || Array.isArray(d.st)) return nada;
-    const st = {}; for (const k in d.st) { const q = d.st[k]; if (q && typeof q === "object" && !Array.isArray(q)) st[k] = q; } return { i: d.i, st };
-  };
+  M.restaurar = E.restaurar;
   if (typeof module !== "undefined") module.exports = M; else raiz.Modelo = M;
 })(typeof window === "undefined" ? globalThis : window);

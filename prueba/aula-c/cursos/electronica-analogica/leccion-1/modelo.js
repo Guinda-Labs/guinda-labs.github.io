@@ -1,7 +1,7 @@
 /* Cuentas, dinámica y jueces de la lección 1, sin pantalla. Voltajes en V, resistencias en kΩ, corrientes en µA.
    El amplificador no sigue un guion: su salida se mueve porque sus entradas difieren (M.paso). */
 (function (raiz) {
-  const M = {};
+  const M = {}, E = typeof module !== "undefined" ? require("../../comun-lecciones/entrada.js") : raiz.Entrada;
   M.A = 100000; M.LIM = 8; M.FUENTE = 9;
   const lim = (v, a, b) => Math.min(b, Math.max(a, v)), limpio = (v) => Math.round(v * 1e6) / 1e6 + 0; M.limpio = limpio;
   M.divisor = (v, r1, r2) => v * r1 / (r1 + r2);
@@ -22,10 +22,7 @@
   M.num = (v, d = 5) => { const r = +v.toFixed(d); return (r < 0 ? "−" : "") + String(Math.abs(r)); };
   /* Lo que la persona escribe: coma o punto, unidades (convierte mV, mA, Ω) y una división como 12/4. */
   const U = { V: { v: 1, mv: 1e-3 }, "kΩ": { "kω": 1, k: 1, kohm: 1, kohms: 1, "ω": 1e-3, ohm: 1e-3, ohms: 1e-3 }, "µA": { "µa": 1, "μa": 1, ua: 1, ma: 1e3, a: 1e6 } };
-  M.leer = (txt, unidad = "V") => {
-    const q = String(txt).trim().toLowerCase().replace(/−|–/g, "-").replace(/,/g, ".").replace(/÷/g, "/").replace(/ω/g, "ω").replace(/\s+/g, ""), m = q.match(/^(-?\d*\.?\d+)(?:\/(-?\d*\.?\d+))?([a-zµμω]*)$/);
-    if (!m) return null; const f = m[3] ? U[unidad][m[3]] : 1; if (!f) return null; const v = (m[2] === undefined ? +m[1] : +m[1] / +m[2]) * f; return Number.isFinite(v) ? limpio(v) : null;
-  };
+  M.leer = (txt, unidad = "V") => E.leer(txt, /$^/, U[unidad], limpio);
   /* Casos numéricos: datos, respuesta y errores típicos con nombre. El primero que coincide gana. */
   const p = (u, bien, casos, tol = .0051) => ({ u, bien, casos, tol });
   M.casos = {
@@ -44,15 +41,8 @@
     cambiadas: p("V", .8, { cuatro: 2.4, soloR2: .2, reves: 1.8, entrada: .6 }), cambiadasb: p("V", .6, { cuatro: 1.2, soloR2: .2, reves: .8, entrada: .4 }),
     umbral: p("V", 2, { salida: 8, corrida: 2.5, multiplica: 32, fuente: 2.25 })
   };
-  M.juzgar = (id, v) => {
-    if (v === null) return "ilegible"; const q = M.preguntas[id]; if (Math.abs(v - q.bien) <= q.tol) return "bien";
-    for (const k in q.casos) if (Math.abs(v - q.casos[k]) <= .0051) return k; return "otro";
-  };
+  M.juzgar = (id, v) => E.juzgar(M.preguntas, id, v, .0051);
   /* Lectura protegida de lo guardado: nunca confía en la forma de los datos. */
-  M.restaurar = (txt, n) => {
-    const nada = { i: 0, st: {} }; let d; try { d = JSON.parse(txt); } catch { return nada; }
-    if (!d || typeof d !== "object" || !Number.isInteger(d.i) || d.i < 0 || d.i >= n || !d.st || typeof d.st !== "object" || Array.isArray(d.st)) return nada;
-    const st = {}; for (const k in d.st) { const q = d.st[k]; if (q && typeof q === "object" && !Array.isArray(q)) st[k] = q; } return { i: d.i, st };
-  };
+  M.restaurar = E.restaurar;
   if (typeof module !== "undefined") module.exports = M; else raiz.Modelo = M;
 })(typeof window === "undefined" ? globalThis : window);

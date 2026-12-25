@@ -6,7 +6,7 @@
   K.lim = (v, a, b) => Math.min(b, Math.max(a, v));
   K.color = {};
   const hex = (h) => { h = h.trim().replace("#", ""); if (h.length === 3) h = [...h].map((c) => c + c).join(""); return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)); };
-  K.leerColores = () => { const e = getComputedStyle(document.documentElement); for (const n of ["fondo", "tinta", "tenue", "linea", "guinda", "ambar"]) K.color[n] = hex(e.getPropertyValue("--" + n)); };
+  K.leerColores = () => { const e = getComputedStyle(document.documentElement); for (const n of ["fondo", "tinta", "tenue", "linea", "guinda", "ambar"]) K.color[n] = hex(e.getPropertyValue("--ipn-" + n)); const azul = e.getPropertyValue("--ipn-azul"); if (azul.trim()) K.color.azul = hex(azul); };
   K.tono = (n, u = 1) => `rgb(${K.color.fondo.map((v, i) => Math.round(v + (K.color[n][i] - v) * u)).join()})`;
   K.lienzo = (cv) => { const g = cv.getContext("2d"), o = { g, w: 0, h: 0 }; o.ajustar = () => { const r = cv.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1); o.w = r.width; o.h = r.height; cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); g.setTransform(d, 0, 0, d, 0, 0); g.lineCap = g.lineJoin = "round"; }; return o; };
   K.linea = (g, pts, ancho, estilo, guion) => { if (pts.length < 2) return; g.save(); g.lineWidth = ancho; g.strokeStyle = estilo; if (guion) { g.lineCap = "butt"; g.setLineDash(guion); } g.beginPath(); pts.forEach((p, j) => (j ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.stroke(); g.restore(); };

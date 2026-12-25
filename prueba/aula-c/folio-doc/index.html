@@ -41,6 +41,8 @@ button,input:not([type=hidden]),select,summary{min-height:32px;min-width:32px}
 @container(max-width:479px){.bar-actual{display:none!important}}
 @container(max-width:359px){.barra-comun{padding:0 var(--ipn-esp-3)}}
 
+html[data-escritorio] .bar-mount{display:none!important}
+
 /* ===== Folio ===== */
 html,body{height:100%}
 body{display:flex;flex-direction:column;height:100dvh;overflow:hidden;background:var(--aulac-fondo);color:var(--aulac-texto)}
@@ -126,6 +128,8 @@ svg .p1{fill:var(--aulac-canal1)}svg .p2{fill:var(--aulac-canal2)}svg .tp1{fill:
 .rad{border-top:1px solid currentColor;padding:0 2px}
 .men{display:inline-block;padding:0 6px;border-radius:4px;background:var(--aulac-superficie2);border:1px solid var(--aulac-superficie3);font:11pt var(--aulac-serif);white-space:nowrap;cursor:default}
 .men::before{content:"@";font:600 .8em var(--aulac-sans);color:var(--aulac-acento);margin-right:2px}
+.men[data-enlace] del{margin-inline-end:var(--ipn-esp-2);color:var(--ipn-tenue)}
+.men[data-enlace][data-figura]{display:block;max-width:100%;white-space:normal}
 .ref{color:var(--aulac-acento);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 .tabla .tc{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font:11pt/1.4 var(--aulac-serif);font-variant-numeric:tabular-nums}

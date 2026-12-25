@@ -15,6 +15,10 @@ let anfitrionPromesa, anfitrionActual, archivoLocal = null, guardando = false;
 const obtenerAnfitrion = () => anfitrionPromesa ??= crearAnfitrion().then(anfitrion => (anfitrionActual = anfitrion));
 const errorFolio = (code, message) => Object.assign(new Error(message), { code });
 const encoder = new TextEncoder();
+// En la app de escritorio la ventana administra archivos y versiones mediante `aulacPantalla`; aquí no se guarda borrador.
+const enEscritorio = new URLSearchParams(globalThis.location?.search || '').get('escritorio') === '1';
+if (enEscritorio) globalThis.document.documentElement.dataset.escritorio = '1';
+const pantalla = enEscritorio ? { alCambiar: null, alGuardar: null, alAbrir: null, alNuevo: null } : null;
 
 // Estas operaciones no dependen del DOM y conservan la versión sólo tras una lectura válida.
 export async function leerFolioProyecto(anfitrion, ruta) {
@@ -37,6 +41,7 @@ export async function guardarFolioProyecto(anfitrion, ruta, bytes, anterior = nu
 }
 
 export async function abrirFolio(ruta) {
+  if (pantalla?.alAbrir) return pantalla.alAbrir();
   const anfitrion = anfitrionActual || await obtenerAnfitrion();
   if (anfitrion.modo === 'web') { archivo.click(); return; }
   if (!(await anfitrion.proyecto.actual()) && !(await anfitrion.proyecto.abrir())) return;
@@ -53,6 +58,7 @@ export async function abrirFolio(ruta) {
 function limpiarInline(n) {
   if (n.nodeType === Node.TEXT_NODE) return n.nodeValue.replace(/\\([\\*_])/g, '$1');
   if (n.nodeType !== Node.ELEMENT_NODE) return '';
+  if (n.dataset.enlace) return `{{enlace:${n.dataset.enlace}}}`;
   if (n.matches('.men[data-v]')) {
     const texto = n.textContent.trim(), key = texto.replace(/^@/, '');
     return texto === n.dataset.etiqueta ? `{{${n.dataset.expr}}}` : `{{${key}:calc}}`;
@@ -101,7 +107,9 @@ function inlineNodes(text, parent) {
   const re = /\{\{([^}]+)\}\}/g; let pos = 0, m;
   while ((m = re.exec(text))) {
     parent.append(document.createTextNode(text.slice(pos, m.index)));
-    const expr = m[1], raw = expr.split(':')[0], span = document.createElement('span'); span.className = 'men'; span.contentEditable = 'true'; span.dataset.v = raw; span.dataset.expr = expr; span.dataset.etiqueta = `@${raw}`; span.textContent = span.dataset.etiqueta; parent.append(span); pos = re.lastIndex;
+    const expr = m[1], raw = expr.split(':')[0], span = document.createElement('span'); span.className = 'men'; span.contentEditable = 'true'; span.dataset.v = raw; span.dataset.expr = expr; span.dataset.etiqueta = `@${raw}`; span.textContent = span.dataset.etiqueta;
+    if (/^enlace:[A-Za-z][A-Za-z0-9_]*$/.test(expr)) { span.dataset.enlace = expr.slice(7); span.contentEditable = 'false'; span.textContent = 'Enlace pendiente'; }
+    parent.append(span); pos = re.lastIndex;
   }
   parent.append(document.createTextNode(text.slice(pos)));
 }
@@ -168,6 +176,7 @@ function instalarFuente(text, adj = {}) {
 }
 
 function autoguardar() {
+  if (pantalla) { marcar(); pantalla.alCambiar?.(); return; }
   clearTimeout(timer); marcar('Guardando…');
   timer = setTimeout(() => {
     fuente = serializarFolio(hoja);
@@ -176,13 +185,18 @@ function autoguardar() {
   }, 500);
 }
 
+async function empaquetarFolio() {
+  const documento = serializarFolio(hoja), doc = parse(documento);
+  for (const c of doc.circuitos) circuitos[`${c.id}.json`] = { version: 1, id: c.id, analisis: c.analisis, netlist: c.codigo };
+  return { documento, bytes: await escribirAulac({ documento, circuitos, capturas }) };
+}
+
 export async function guardarFolio() {
+  if (pantalla?.alGuardar) return pantalla.alGuardar();
   if (guardando) throw errorFolio('E_OCUPADO', 'Espere a que termine el guardado en curso.');
   guardando = true;
   try {
-    const documento = serializarFolio(hoja), doc = parse(documento);
-    for (const c of doc.circuitos) circuitos[`${c.id}.json`] = { version: 1, id: c.id, analisis: c.analisis, netlist: c.codigo };
-    const bytes = await escribirAulac({ documento, circuitos, capturas });
+    const { documento, bytes } = await empaquetarFolio();
     const anfitrion = await obtenerAnfitrion();
     if (anfitrion.modo !== 'web') {
       if (!(await anfitrion.proyecto.actual()) && !(await anfitrion.proyecto.abrir())) return;
@@ -212,7 +226,7 @@ function menuPropio(btn) {
   const items = btn.dataset.menu === 'exportar' ? [['Exportar PDF','pdf']] : [['Nuevo documento','nuevo'],['Abrir…','abrir'],['Guardar .aulac','guardar']];
   for (const [label, act] of items) { const b = document.createElement('button'); b.type = 'button'; b.className = 'it'; b.setAttribute('role','menuitem'); b.textContent = label; b.dataset.act = act; pop.append(b); }
   document.body.append(pop); const r = btn.getBoundingClientRect(); pop.style.top = `${r.bottom + 4}px`; pop.style.left = `${Math.min(r.left, innerWidth - 220)}px`;
-  pop.addEventListener('click', e => { const act = e.target.closest('[data-act]')?.dataset.act; pop.remove(); if (act === 'abrir') abrirFolio().catch(mostrarError); if (act === 'guardar') guardarFolio().catch(mostrarError); if (act === 'pdf') print(); if (act === 'nuevo') { instalarFuente(DEFAULT, { nombre:'sin-titulo.aulac', circuitos:{}, capturas:{} }); archivoLocal = null; } });
+  pop.addEventListener('click', e => { const act = e.target.closest('[data-act]')?.dataset.act; pop.remove(); if (act === 'abrir') abrirFolio().catch(mostrarError); if (act === 'guardar') guardarFolio().catch(mostrarError); if (act === 'pdf') print(); if (act === 'nuevo' && pantalla?.alNuevo) pantalla.alNuevo(); else if (act === 'nuevo') { instalarFuente(DEFAULT, { nombre:'sin-titulo.aulac', circuitos:{}, capturas:{} }); archivoLocal = null; } });
 }
 
 function mostrarError(error) {
@@ -230,10 +244,52 @@ hoja.addEventListener('input', () => { try { parse(serializarFolio(hoja)); } cat
 
 // Guarda un borrador en este navegador; la descarga .aulac sigue siendo explícita.
 try {
-  const local = JSON.parse(localStorage.getItem(STORE) || 'null');
+  const local = enEscritorio ? null : JSON.parse(localStorage.getItem(STORE) || 'null');
   if (local?.documento) { nombre = local.nombre || nombre; circuitos = local.circuitos || {}; capturas = Object.fromEntries(Object.entries(local.capturas || {}).map(([k,v]) => [k, new Uint8Array(v)])); instalarFuente(local.documento, { nombre, circuitos, capturas }); }
   else { adjuntarBloques(document); fuente = serializarFolio(hoja); }
 } catch (e) { console.error('Folio: no se pudo recuperar el autoguardado', { message:e.message, stack:e.stack }); }
 
 document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); guardarFolio().catch(mostrarError); } });
+
+if (pantalla) {
+  const titulos = () => [...hoja.querySelectorAll('h1,h2,h3')];
+  Object.assign(pantalla, {
+    async poner(contenido, nombreArchivo) {
+      const a = await leerAulac(contenido);
+      instalarFuente(a.documento, { nombre: nombreArchivo, circuitos: a.circuitos || {}, capturas: a.capturas || {} });
+      hoja.scrollTop = 0;
+    },
+    async contenido() { return (await empaquetarFolio()).bytes; },
+    // Identidad barata del documento: permite saber si de verdad cambió respecto de lo guardado.
+    huella: () => serializarFolio(hoja),
+    guardado() { dirty = false; estado.textContent = 'Guardado'; },
+    enlaces(lista) {
+      for (const n of hoja.querySelectorAll('[data-enlace]')) {
+        const e = lista.find(e => e.id === n.dataset.enlace), s = e?.estado;
+        n.toggleAttribute('data-figura', e?.reporte.tipo === 'figura');
+        for (const img of n.querySelectorAll('img')) URL.revokeObjectURL(img.src);
+        n.replaceChildren();
+        if (!s || s.actual === undefined) { n.textContent = s?.error || 'Enlace roto: resultado no disponible'; continue; }
+        n.title = s.error || s.origen || e.octave.archivo;
+        const valor = (v, anterior) => {
+          const nodo = document.createElement(anterior ? 'del' : 'span');
+          if (e.reporte.tipo === 'figura') { const img = document.createElement('img'); img.src = URL.createObjectURL(new Blob([new Uint8Array(v)], { type: 'image/png' })); img.alt = `${anterior ? 'Figura anterior' : 'Figura actual'} de ${e.octave.archivo}`; img.style.maxWidth = '100%'; if (anterior) nodo.append('Figura anterior '); nodo.append(img); }
+          else nodo.textContent = String(v);
+          return nodo;
+        };
+        if (s.anterior !== undefined) n.append(valor(s.anterior, true), ' ');
+        n.append(valor(s.actual, false));
+        if (s.error) { const aviso = document.createElement('small'); aviso.textContent = ' · Desactualizado'; n.append(aviso); }
+      }
+    },
+    // «Dónde te quedaste»: el último título que ya pasó por la parte alta de la hoja.
+    posicion() {
+      const borde = hoja.getBoundingClientRect().top + 120, titulo = titulos().filter(h => h.getBoundingClientRect().top <= borde).at(-1);
+      return { etiqueta: titulo?.textContent.trim() || '', valor: Math.round(hoja.scrollTop) };
+    },
+    irA(valor) { hoja.scrollTop = Number(valor) || 0; }
+  });
+  document.addEventListener('click', () => setTimeout(() => pantalla.alCambiar?.(), 60));
+  globalThis.aulacPantalla = pantalla;
+}
 }

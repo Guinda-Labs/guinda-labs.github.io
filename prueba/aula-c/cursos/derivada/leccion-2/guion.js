@@ -70,7 +70,7 @@
         { antes: "(−2h − h²) ÷ h = ", despues: " − h", valor: "−2", tarea: "El cociente: divide cada término entre h.", nombre: "Resultado de dividir −2h entre h",
           ayudas: ["Divide por separado −2h y −h².", "−h² ÷ h = −h. Ese ya está escrito.", "En −2h ÷ h, la h se cancela y queda su número."],
           mal: { signo: "Pusiste 2: el signo se conserva al dividir −2h entre h.", junta: "Pusiste −3: juntaste dos términos distintos. Divide solo −2h.", cero: "Pusiste 0: al dividir −2h entre h se cancela h, no el −2.", otro: "Pusiste {v}. Divide −2h entre h.", ilegible: "Escribe un número con su signo." } },
-        { antes: "s′(4) = lím (−2 − h) = ", despues: " cm/s", valor: "−2", tarea: "El límite: ¿a qué número se acerca −2 − h?", nombre: "Velocidad en t = 4 s",
+        { antes: "s′(4) = lím (−2 − h) = ", despues: " cm/s", valor: "−2", tarea: "Escribe el límite: el número al que se acerca −2 − h.", nombre: "Velocidad en t = 4 s",
           ayudas: ["Prueba con h = 0.1: da −2.1.", "Con h = 0.01 da −2.01.", "Con h = 0.001 da −2.001. Busca el número al que se acercan."],
           mal: { signo: "Pusiste 2: revisa el signo. En t = 4 s el carro baja.", cero: "Pusiste 0: hacia 0 va h, pero el −2 se queda.", uno: "Pusiste −3: es el cociente con h = 1. Falta acercar h a cero.", cerca: "Pusiste −2.1: es el cociente con h = 0.1. Sigue acercando h a cero.", altura: "Pusiste 8: esa es la altura. Se pide la velocidad.", otro: "Pusiste {v}. Haz h cada vez más chica en −2 − h.", ilegible: "Escribe un número con su signo." } }],
       bien: "En t = 4 s la velocidad es −2 cm/s: el carro baja 2 cm por cada segundo." },

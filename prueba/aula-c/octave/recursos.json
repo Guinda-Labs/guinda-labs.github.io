@@ -1,6 +1,7 @@
 {
-  "bytes": 136846764,
+  "bytes": 136857465,
   "files": [
+    "estudio/anfitrion.mjs",
     "estudio/app.mjs",
     "estudio/archivos.mjs",
     "estudio/contenido/textos/es.toml",
@@ -583,7 +584,8 @@
     "sw.js"
   ],
   "hashes": {
-    "estudio/app.mjs": "6ad7788609d86ba4dbfbe5f60bc3ed3004deda7b01280509b21c325aea3cdcda",
+    "estudio/anfitrion.mjs": "b3281f9524017e99e6e0462e429f1136af0c520e18720c3d1011719046e736d2",
+    "estudio/app.mjs": "859141b74ee0574691f7302c9ca7632a5f87943405a8fda71abcb1870c8cbecd",
     "estudio/archivos.mjs": "1e2dc6d004470b3ff274f4c8cbfe76f6537e8191f4d1c8cb9d7abef4909f8897",
     "estudio/contenido/textos/es.toml": "ddd27bb497278327bbaa3ef86e3dfeddf07600ff1a2c5a4dc52f5455446260f6",
     "estudio/editor.css": "367cd71b7c6120689e8c789be0ab8ada276a80f21080f2e3f9b9665dbe93788c",
@@ -608,7 +610,7 @@
     "estudio/entrada.mjs": "9359c4854f598967b61c9039b749c8d58ea9ca20b6a72d41f554e52cc0e63d76",
     "estudio/figuras.mjs": "696459364e5b406d97c932b7c1a2a84f65704baa9fd20d7bcfc9a08b862638ce",
     "estudio/GPL-3.0.txt": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
-    "estudio/index.html": "d7454dee50bd150eb368efa656e275ba4427b33e8e8b84fccfa4f16da5ef2c24",
+    "estudio/index.html": "e36ce9d8295eea847c4f3573a9fb5d6d8b8cbee51b0968e2993fc550603ca096",
     "estudio/nucleo.mjs": "90ddfa67c3ef408d8b88f0661fa12b80a30833ec4b8f35788e74347ea5ba5130",
     "estudio/octave/aulac_figuras.m": "bb6b71b27f422461c77d4dc74e4940dac14cc9e0e77f0cc944bbd35c164c37fd",
     "estudio/octave/aulac_native.m": "f519c67e3e80170f0d123e4647f23b8181d4822de469e8651716375897a916a6",
@@ -626,7 +628,7 @@
     "estudio/octave/uiresume.m": "9dc2da291489a50ca62cc075104136c7ee8ab34bc19a75f717e60deaf97ca768",
     "estudio/octave/uiwait.m": "9797357ed9775ab8ceec076339e94b2dcb4451dc033f0358f96bd49a3ae65b54",
     "estudio/octave/waitfor.m": "b3088e2d3b48e211f782cfd35a073d43204db375e1686d65c924f7c9dc715523",
-    "estudio/style.css": "8107b271a6b973790d57ebe3cd015e8741c5340b71196d8004123a032fabd284",
+    "estudio/style.css": "9ded9f883ee95a90de7919e96d736f649e345b4dced952322f621d6db153300e",
     "estudio/textos.mjs": "0ebde7e416de997616e72a7a70b3584dba9a2f82b4f8f33113d59c2d3e019bc1",
     "estudio/tokens.css": "59e66bb6d4077371a7e6633a5ae2f471d893b1e7c8eb6df46cd6c4c1c91cd0c5",
     "estudio/variables.mjs": "e73a8989530f0304f447153c9233ba39c8d0bc707dacab3ba06691991d757195",
@@ -1162,9 +1164,9 @@
     "salida/xeus/xeus-octave/xoctave/logo-32x32.png": "286b2e012548db4fa0d5da59f6e0cc89e4de0469834702845316ec818d43e440",
     "salida/xeus/xeus-octave/xoctave/logo-64x64.png": "f5f12ca112cb731c91ba4c4afb8f08593074ab9bdc53aec379c68a189bf38c6f",
     "index.html": "feb94eb3113791a12a60db661cee9b653f55c33317a6f77a1ff30137e0508c8a",
-    "sw.js": "4d7258e98683cc3cb65fdb5da31e1cf7ae9eef17bcfdd9f5383c586b133baf3e"
+    "sw.js": "0c275ed6a57f27b11fdf783d586670e55b8edb772064803e8bd373ca8aa38003"
   },
-  "revision": "97c9eeea1e99e16994a63c7e78621b3a0d94330e742453049f298b729d186148",
+  "revision": "3dfad7dba7e59d3f445ffc475c9e687ce38e8a0f03c567c1e7959230aa2b748d",
   "startup": [
     "salida/repl/index.html",
     "salida/build/repl/bundle.js",

@@ -150,6 +150,7 @@ const RE_INICIO = /^(#{1,6}\s|```|:::|\||!\[|<!--|\s*(?:[-*]|\d+\.)\s+)/;
 // ---------- valores vivos y matemáticas dentro de un texto ----------
 export function parseVivo(contenido) {
   const c = contenido.trim();
+  if (/^enlace:[A-Za-z][A-Za-z0-9_]*$/.test(c)) return { k: 'enlace', id: c.slice(7), crudo: c };
   if (c.startsWith('color:')) return { k: 'color', valor: c.slice(6).trim() };
   if (c[0] === '=') {
     const [expr, unidad, cifras] = c.slice(1).split(':').map((x) => x.trim());
