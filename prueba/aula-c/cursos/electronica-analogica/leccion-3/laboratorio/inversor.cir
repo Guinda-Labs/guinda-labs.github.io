@@ -1,0 +1,21 @@
+* El inversor y la suma de dos senales. AULA-C, Electronica Analogica, leccion 3.
+* B1 y B2 son el modelo de la leccion: A = 100 000 y salida limitada a 8 V. No son un chip real.
+* Corrida 1: inversor, pico de 0.5 V. Corrida 2: suma de 0.5 y 0.2 V. Corrida 3: inversor, pico de 2.5 V.
+Vin a 0 SIN(0 0.5 100)
+R1  a n 10k
+R2  n out 40k
+B1  out 0 V = min(8, max(-8, -1e5*V(n)))
+V1  b 0 SIN(0 0.5 100)
+V2  c 0 SIN(0 0.2 100)
+Ra  b m 10k
+Rb  c m 10k
+R3  m sum 20k
+B2  sum 0 V = min(8, max(-8, -1e5*V(m)))
+.tran 50u 30m
+.control
+run
+meas tran inversor FIND v(out) AT=2.5m
+meas tran union FIND v(n) AT=2.5m
+meas tran suma FIND v(sum) AT=2.5m
+.endc
+.end
