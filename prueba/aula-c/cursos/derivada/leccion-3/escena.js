@@ -68,7 +68,7 @@
     if (q.id === "repaso") return `${f.una} ${tan("carro", 2)}`; if (q.id === "misma") return `${f.una} ${f.misma}`; if (q.id === "modelo") return `${f.dos} ${tan("carro", 1)}`;
     if (puntos()) return `${f.dos} ${q.id === "tanque" ? f.tanque + " " : ""}${j < lista().length ? tan(curva(), lista()[j].t, lista()[j].tramo) : ""}`;
     if (q.id === "ceros") return `${f.dos} ${f.tanque}`; if (q.id === "cierre" && !s.hecho) return f.vacia; if (q.id === "plano") return `${f.dos} ${f.otro}`;
-    if (regreso() || q.id === "alreves") return `${f[q.id === "c2" ? llave() : "alreves"]} ${conMinis() ? f.minis : ""}`; if (q.id === "rastro" && !s.hecho) return f.dos; return `${f.dos} ${f.carro}`;
+    if (regreso() || q.id === "alreves") return `${f[q.id === "c2" ? llave() : q.id]} ${conMinis() ? f.minis : ""}`; if (q.id === "rastro" && !s.hecho) return f.dos; return `${f.dos} ${f.carro}`;
   }
   function pintar() {
     const q = p(), foco = document.activeElement?.id; pon($("pregunta"), q.pregunta); pon($("cuerpo"), cuerpo()); pon($("aviso"), aviso()); pon($("ayudas"), ayudas()); if (foco === "in-r") $(foco)?.focus({ preventScroll: true });
@@ -196,7 +196,7 @@
   /* Hacia dónde va la altura en cada tramo, sin decir en qué altura empieza. */
   function sentidos(v, c, de, a) { for (let t = de; t <= a; t += 1) { const s = Math.sign(v(t)), y = Y1(5), l = 17; if (!s) continue; K.linea(g, [[X(t), y + s * l], [X(t), y - s * l]], 2.25, K.tono(c)); K.linea(g, [[X(t) - 6, y - s * (l - 7)], [X(t), y - s * l], [X(t) + 6, y - s * (l - 7)]], 2.25, K.tono(c)); } }
   function deRegreso() {
-    const r = regreso() || M.regreso.cual, s = S(); if (conMinis()) { ejes({ sinArriba: true }); minis(); fondoV(r.v); return; }
+    const r = regreso() || M.alreves, s = S(); if (conMinis()) { ejes({ sinArriba: true }); minis(); fondoV(r.v); return; }
     ejes({ riel: s.hecho && !!regreso() }); fondoV(r.v); if (s.hecho && regreso()) { const c = r.op.bien; arriba(c); if (p().id === "cual") trazo(Y1, (t) => alta(c).f(t) - 1, 0, 6, "tinta", 1.75, [5, 5]); carro(alta(c).f(0)); return; }
     if (p().id === "alreves" && !s.hecho) { sentidos(r.v, "tinta", 1, 1); pt2(1, 3); letra(llena(R.v, { v: 3 }), X(1) + 12, Y2(3) - 12, { c: "guinda", b: 1 }); }
     if (s.hecho) { sentidos(r.v, "tinta", .5, 5.5); pt2(4, 0); K.linea(g, [[X(4), O.y1], [X(4), O.cero2]], 1.5, K.tono("tenue"), [3, 4]); } else cursor();
@@ -218,7 +218,7 @@
     tanque() { colocar([[1, 0], [5, 0]], true); }, alreves: deRegreso, cual: deRegreso, c2: deRegreso, c1() { colocar([], true); },
     cierre() { if (S().hecho) central(); else vacias(); },
     fin() {
-      const r = reto(), ver = S().ver; if (!r) return central(); if (r === 2) { ejes({ riel: ver, agua: true }); fondoV(alta("tanque").d); if (ver) { arriba("tanque"); agua(alta("tanque").f(1)); guia(1, alta("tanque").f(1)); pt1(1, alta("tanque").f(1)); pt2(1, 0); } return; }
+      const r = reto(), ver = S().ver; if (!r) return central(); if (r === 2) { ejes({ riel: ver, agua: true }); fondoV(alta("tanque").d); if (ver) { arriba("tanque"); agua(alta("tanque").f(0)); for (const [a, b] of [[0, 1], [5, 6]]) { arriba("tanque", a, b, "tinta", 6); abajo("tanque", a, b, 6); } } return; }
       const c = r === 1 ? "invertido" : "lenta"; ejes({ agua: r === 1 }); arriba(c); r === 1 ? agua(alta(c).f(0)) : carro(alta(c).f(0)); if (ver) { abajo(c); if (r === 1) pasados([0, 1, 3, 5, 6].map((t) => [t, alta(c).d(t)])); }
     }
   };

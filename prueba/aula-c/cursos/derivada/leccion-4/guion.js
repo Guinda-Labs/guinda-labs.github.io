@@ -37,7 +37,7 @@
         { giro: 1, tarea: "Ahora gírala hasta que tape el lado derecho.",
           ayudas: ["Por la derecha, el carro baja.", "Si la recta baja, su pendiente es negativa.", "Baja tres cuadros por cada uno."],
           mal: { plana: "Con 0 cm/s es horizontal: no tapa ningún lado.", izquierda: "Con 3 cm/s tapa el izquierdo. Falta el derecho.", otro: "Con {v} cm/s se separa del lado derecho." } }],
-      bien: "Con −3 cm/s tapa el derecho y deja libre el izquierdo.</p><p>Ninguna recta tapa los dos lados." },
+      bien: "Con −3 cm/s tapa el derecho y deja libre el izquierdo.</p><p>Cada lado pidió una recta distinta." },
     { id: "dos", parte: 1, indice: "La velocidad en la punta", pregunta: "La velocidad en la punta", tabla: 1,
       texto: ["La lupa sugiere; la cuenta decide. Estos son los cocientes junto a t = 3 s."],
       tarea: "¿Qué velocidad tiene el carro en t = 3 s?",
@@ -53,7 +53,7 @@
       opciones: [
         { id: "uno", t: "Sí: vale 1 cm/s, como a cada lado", r: "El cociente compara la altura en 2.9 s con la de 3 s. Da 31, no 1." },
         { id: "valor", t: "Sí: vale 31 cm/s", r: "31 cm/s sale con h = −0.1 s. Con h = −0.01 s da 301." },
-        { id: "crece", t: "No: el cociente crece sin parar", bien: 1, r: "Con h = −0.01 s da 301 cm/s, y sigue creciendo.</p><p>Se llama <b>salto</b>: la gráfica se corta. No es <b>continua</b> ahí." }],
+        { id: "crece", t: "No: por la izquierda, el cociente crece sin parar", bien: 1, r: "Con h = −0.01 s da 301 cm/s, y sigue creciendo. Por la derecha da 1.</p><p>Se llama <b>salto</b>: la gráfica se corta. No es <b>continua</b> ahí." }],
       ayudas: ["Mira el cociente que quedó a la derecha de la gráfica.", "Fue de 4 a 31 cm/s al acercar los puntos.", "La derivada es un número al que se acercan los cocientes."] },
     { id: "vertical", parte: 2, indice: "El nivel en un cuello angosto", pregunta: "El nivel en un cuello angosto", fases: ["anillo", "opciones"],
       texto: ["Un recipiente de dos conos se llena parejo, siempre con el mismo flujo.", "La curva es el nivel del agua. En t = 3 s pasa por el cuello."],
@@ -61,7 +61,7 @@
       tarea2: "¿Qué pendiente tiene la recta que se ve?",
       opciones: [
         { id: "cero", t: "0 cm/s, porque no avanza", r: "Con 0 cm/s sería horizontal. Esta recta es vertical." },
-        { id: "cien", t: "100 cm/s, por el aumento", r: "×100 es el aumento de la lupa. No dice cuánto sube el nivel." },
+        { id: "altura", t: "5 cm/s, porque el punto está en 5", r: "5 cm es el nivel del agua. La pendiente compara lo que sube y avanza." },
         { id: "nada", t: "Ningún número: sube sin avanzar", bien: 1, r: "En 0.001 s sube 0.3 cm: 300 cm/s. Con menos tiempo da más.</p><p>Es una <b>tangente vertical</b>. No se corta ni tiene punta, pero la derivada no existe." }],
       ayudas: ["La pendiente es lo que sube entre lo que avanza.", "Mira cuánto avanza en t esa recta.", "Avanza 0 s: habría que dividir entre 0."] },
     { id: "real", parte: 2, indice: "Un carro de verdad", pregunta: "Un carro de verdad", fases: ["anillo", "opciones"],
@@ -69,7 +69,7 @@
       tarea: "Arrastra el anillo hasta ×1000.", va: "Vas en ×{z}. Sigue hasta ×1000.",
       tarea2: "¿Hay derivada en t = 3 s?",
       opciones: [
-        { id: "si", t: "Sí: una recta horizontal la tapa, 0 cm/s", bien: 1, r: "Con h = 0.001 s el cociente es −0.015 cm/s; con h = −0.001 s, 0.015. Los dos van hacia 0.</p><p>No era una esquina. La lupa sugiere; la cuenta da la seguridad." },
+        { id: "si", t: "Sí: una recta horizontal la tapa, 0 cm/s", bien: 1, r: "Con h = 0.01 s da −0.15 cm/s; con 0.001 s, −0.015. Por la izquierda da 0.15 y 0.015.</p><p>Los dos lados se acercan a 0. No era una esquina." },
         { id: "no", t: "No: es una esquina", r: "De lejos parecía. A ×1000 una misma recta tapa los dos lados." },
         { id: "nueve", t: "Sí: vale 9 cm/s", r: "9 cm es la altura. La derivada es la pendiente de la recta." }],
       ayudas: ["Compara el lado izquierdo con el derecho.", "Busca si una misma recta tapa los dos.", "La recta que se ve es horizontal."] },
@@ -77,7 +77,7 @@
       texto: ["Ninguna de las tres tiene derivada en t = 3 s.", "<b>Continua</b> quiere decir que ahí no se corta."],
       tarea: "¿Qué puedes asegurar con estos ejemplos?",
       opciones: [
-        { id: "falta", t: "Que no se corte no basta para que haya derivada", bien: 1, r: "La esquina y la vertical son continuas, y no tienen derivada.</p><p>Al revés sí se cumple: donde hay derivada, la gráfica es continua." },
+        { id: "falta", t: "Que no se corte no basta para que haya derivada", bien: 1, r: "La esquina y la vertical son continuas, y no tienen derivada. Al revés: Δs es h por Δs/h. Si Δs/h se acerca a un número, Δs se acerca a 0. Por eso, donde hay derivada no hay corte." },
         { id: "basta", t: "Si no se corta, hay derivada", r: "La esquina no se corta. Aun así, sus lados tienen pendientes distintas." },
         { id: "corta", t: "Si no hay derivada, es porque se corta", r: "Solo el salto se corta. En las otras dos falla la pendiente." }] },
 
@@ -187,7 +187,7 @@
   resumen: { titulo: "Resumen de la lección", nota: "La prueba es siempre la misma: buscar una recta que tape los dos lados.", filas: [
     { fig: "recta", t: "Hay derivada", d: "De cerca, una sola recta tapa la curva. Su pendiente es la derivada." },
     { fig: "esquina", t: "Esquina", d: "Cada lado tiene su pendiente: 3 y −3 cm/s. No se corta, pero no hay derivada." },
-    { fig: "salto", t: "Salto", d: "La gráfica se corta. El cociente crece sin parar y no hay derivada." },
+    { fig: "salto", t: "Salto", d: "La gráfica se corta. Por un lado, el cociente crece sin parar." },
     { fig: "vertical", t: "Tangente vertical", d: "Hay una recta, pero sube sin avanzar. Su pendiente no es un número." },
     { fig: "continua", t: "Continua y derivable", d: "Donde hay derivada, la gráfica no se corta. Que no se corte no basta." },
     { fig: "estimar", t: "Estimar", d: "Cerca del punto, la recta reemplaza a la curva: ds = s′(t) dt." },

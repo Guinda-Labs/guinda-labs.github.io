@@ -7,7 +7,7 @@
     carro: c((t) => 6 * t - t * t, (t) => 6 - 2 * t),
     otro: c((t) => (t - 3) ** 3 / 6 + 5, (t) => (t - 3) ** 2 / 2),
     tanque: c((t) => t ** 3 / 3 - 3 * t * t + 5 * t + 9, (t) => t * t - 6 * t + 5, 12),
-    cualBien: c((t) => 1 + 4 * t - t * t / 2, (t) => 4 - t), cualCopia: c((t) => 7 - t, () => -1), cualSigno: c((t) => 9 - 4 * t + t * t / 2, (t) => t - 4),
+    cualBien: c((t) => 1 + 4 * t - t * t / 2, (t) => 4 - t), cualCopia: c((t) => t + 1, () => 1), cualSigno: c((t) => 9 - 4 * t + t * t / 2, (t) => t - 4),
     c1a: c((t) => (t - 4) ** 2 / 2 + 1, (t) => t - 4), c1b: c((t) => 9 - (t - 2) ** 2 / 2, (t) => 2 - t),
     c2aBien: c((t) => t * t / 2 - 2 * t + 3, (t) => t - 2), c2aCopia: c((t) => t + 1, () => 1), c2aSigno: c((t) => 9 - (t - 2) ** 2 / 2, (t) => 2 - t),
     c2bBien: c((t) => 1 + 3 * t - t * t / 2, (t) => 3 - t), c2bCopia: c((t) => 7 - t, () => -1), c2bSigno: c((t) => 5.5 - 3 * t + t * t / 2, (t) => t - 3),
@@ -15,7 +15,9 @@
     lenta: c((t) => t * t / 4 + 1, (t) => t / 2)
   };
   /* Miniaturas de cada pregunta «de regreso»: la velocidad que se ve y las tres curvas de altura. */
-  M.regreso = { cual: { v: (t) => 4 - t, op: { bien: "cualBien", copia: "cualCopia", signo: "cualSigno" } }, c2a: { v: (t) => t - 2, op: { bien: "c2aBien", copia: "c2aCopia", signo: "c2aSigno" } }, c2b: { v: (t) => 3 - t, op: { bien: "c2bBien", copia: "c2bCopia", signo: "c2bSigno" } } };
+  M.regreso = { cual: { v: (t) => t - 4, op: { bien: "cualSigno", copia: "cualCopia", signo: "cualBien" } }, c2a: { v: (t) => t - 2, op: { bien: "c2aBien", copia: "c2aCopia", signo: "c2aSigno" } }, c2b: { v: (t) => 3 - t, op: { bien: "c2bBien", copia: "c2bCopia", signo: "c2bSigno" } } };
+  /* La velocidad del paso «al revés»: no se elige miniatura, solo el instante. */
+  M.alreves = { v: (t) => 4 - t };
   /* Puntos que la persona coloca abajo. tramo = segundos que dura la tangente dibujada; paso = ajuste al arrastrar, en cm/s. */
   const h = (t, o = {}) => ({ t, tramo: 1, paso: 1, ...o });
   M.puntos = {
