@@ -110,9 +110,9 @@
       notaPiezas: "Toca una pieza para verla en la figura.",
       tarea: "¿Qué expresión es el promedio del producto?",
       opciones: [
-        { id: "promedio", t: "(1/T) ∫₀ᵀ v sen dt", bien: 1, r: "Área entre duración." },
-        { id: "area", t: "∫₀ᵀ v sen dt", r: "Esa es el área, en V·ms." },
-        { id: "coef", t: "(2/T) ∫₀ᵀ v sen dt", r: "Ese es b<sub>n</sub>, el doble del promedio." }],
+        { id: "promedio", t: "(1/T) <span class='inte' role='img' aria-label='integral de 0 a T'>∫<span><i>T</i><i>0</i></span></span> v sen dt", bien: 1, r: "Área entre duración." },
+        { id: "area", t: "<span class='inte' role='img' aria-label='integral de 0 a T'>∫<span><i>T</i><i>0</i></span></span> v sen dt", r: "Esa es el área, en V·ms." },
+        { id: "coef", t: "(2/T) <span class='inte' role='img' aria-label='integral de 0 a T'>∫<span><i>T</i><i>0</i></span></span> v sen dt", r: "Ese es b<sub>n</sub>, el doble del promedio." }],
       cierre: ["El dibujo muestra la cancelación; el símbolo sirve con cualquier n.", "Esto supone una señal de periodo T. Los cosenos llegan en la lección 3."] },
 
     { id: "c-coef", parte: 5, indice: "Ejercicio 1: otro inversor", pregunta: "Ejercicio 1. Otro inversor",
@@ -135,7 +135,7 @@
         { id: "periodo", t: "Le faltó dividir entre T", r: "La fórmula ya no lleva T: se canceló." },
         { id: "altura", t: "Debía usar V = 23.56 V", r: "V es la altura desde cero: 11.78 V." }] },
     { id: "c-dos", parte: 5, indice: "Ejercicio 4: el 2", pregunta: "Ejercicio 4. El 2",
-      texto: ["En b<sub>n</sub> = (2/T) ∫₀ᵀ v sen dt hay un 2."],
+      texto: ["En b<sub>n</sub> = (2/T) <span class='inte' role='img' aria-label='integral de 0 a T'>∫<span><i>T</i><i>0</i></span></span> v sen dt hay un 2."],
       tarea: "¿Por qué se multiplica el promedio por 2?",
       opciones: [
         { id: "media", t: "Una senoidal contra su propia prueba promedia media amplitud", bien: 1, r: "Doblar recupera la amplitud." },
@@ -162,7 +162,7 @@
     { fig: "tres", t: "Pregunta", d: "Multiplica por sen(2πnt/T) y promedia." },
     { fig: "linea", t: "Promedio", d: "Área con signo entre T." },
     { fig: "sen2", t: "El 2", d: "Una senoidal contra su propia prueba promedia la mitad." },
-    { fig: "jorobas", t: "Coeficiente", d: "b<sub>n</sub> = (2/T) ∫₀ᵀ v(t) sen(2πnt/T) dt" },
+    { fig: "jorobas", t: "Coeficiente", d: "b<sub>n</sub> = (2/T) <span class='inte' role='img' aria-label='integral de 0 a T'>∫<span><i>T</i><i>0</i></span></span> v(t) sen(2πnt/T) dt" },
     { fig: "n34", t: "Cuadrado", d: "4V/(nπ) con n impar; 0 con n par." },
     { fig: "alcance", t: "Alcance", d: "Vale para este cuadrado, que empieza subiendo en t = 0." }] }
 };

@@ -36,7 +36,7 @@
   const campo = (q, d) => `<form><div class="campo"><label for="in-r">${llena(q.campo, d)}</label>${caja({ campo: llena(q.campo, d) }, q.id === "area" ? "text" : "decimal")}<span>${q.unidad}</span>${S().hecho ? "" : `<button class="principal">${B.revisar}</button>`}</div></form>`;
   const tabla = (q) => `<table class="datos"><thead><tr>${q.cab.map((x) => `<th scope="col">${x}</th>`).join("")}</tr></thead><tbody>${q.filas.map((f) => `<tr>${f.map((x) => `<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
   const pieza = (k, t) => `<button data-pieza="${k}" aria-pressed="${S().pieza === k}">${t}</button>`;
-  const formula = (q) => `<div><div class="formula"><span>b<sub>n</sub> =</span><span class="frac">${pieza("dos", "2")}${pieza("T", "T")}</span>${pieza("area", "∫₀ᵀ")}${pieza("v", "v(t)")}${pieza("sen", "sen(2πnt/T)")}${pieza("area", "dt")}</div><p class="nota">${q.piezas[S().pieza] || q.notaPiezas}</p></div>`;
+  const formula = (q) => `<div><div class="formula"><span>b<sub>n</sub> =</span><span class="frac">${pieza("dos", "2")}${pieza("T", "T")}</span>${pieza("area", "<span class='inte' role='img' aria-label='integral de 0 a T'>∫<span><i>T</i><i>0</i></span></span>")}${pieza("v", "v(t)")}${pieza("sen", "sen(2πnt/T)")}${pieza("area", "dt")}</div><p class="nota">${q.piezas[S().pieza] || q.notaPiezas}</p></div>`;
   function cuerpo() {
     const q = p(), s = S(), d = datos(), texto = (a) => (a?.length ? `<div class="texto">${par(a.map((x) => llena(x, d)))}</div>` : ""), k = toques(); let h = "";
     if (q.id === "fin") { const f = P.filter((x) => x.id !== "fin" && !hecho(x.id)), solos = P.filter((x) => esC(x.id) && hecho(x.id) && !st[x.id].ay && !st[x.id].consulta).length;
