@@ -8,7 +8,7 @@
   const { p, S, hecho, val, ir, lograr, abrir, actualiza } = base;
   const V = { t: 2.5, max: 0, giro: null, a: 15, b: 5, c: 3, d: 2, m: 1, n: 4, cur: 3, ag: 0 };
   const esC = (id = p().id) => id.startsWith("c-"), clave = () => S().variante || "a", D = () => M.variantes[clave()];
-  const datos = () => { if (!esC()) return {}; const d = D(), f = M.pasan(d); return { ...d, r1: n(5 * d.f), r2: n2(d.A / 7), r3: n2(d.A - d.A / 3 + d.A / 5), a3: n2(d.A / 3), a5: n2(d.A / 5), f3: n(3 * d.f) }; };
+  const datos = () => { if (!esC()) return {}; const d = D(), f = M.pasan(d); return { ...d, r1: n(5 * d.f), r2: n2(d.A / 7), r3: n2(d.A - d.A / 3 + d.A / 5), a3: n2(d.A / 3), a5: n2(d.A / 5), f3: n(3 * d.f), f5: n(5 * d.f) }; };
 
   /* ── Movimiento: una fila de tramos con pausa; con movimiento reducido se va directo al final ── */
   let cola = [];
@@ -47,7 +47,7 @@
   function aviso() {
     const q = p(), s = S(), d = datos(); if (s.pide) return `<p>${B.consulta}</p><div class="acciones"><button data-hacer="consulta">${B.abrir}</button></div>`; if (q.id === "fin") return "";
     let h = ""; const o = q.opciones?.find((x) => x.id === s.op);
-    if (o) h = `<p>${o.r}</p>${s.hecho && q.cierre ? par(q.cierre) : ""}${q.prueba ? `<p>${q.prueba}</p>` : ""}`; else if (s.hecho) h = par(q.bien.map((x) => llena(x, d))); else if (s.err) return `<p>${llena(q.mal[s.err], { ...d, ...s.dato })}</p>`; if (!s.hecho) return h;
+    if (o) h = `<p>${llena(o.r, d)}</p>${s.hecho && q.cierre ? par(q.cierre) : ""}${q.prueba ? `<p>${q.prueba}</p>` : ""}`; else if (s.hecho) h = par(q.bien.map((x) => llena(x, d))); else if (s.err) return `<p>${llena(q.mal[s.err], { ...d, ...s.dato })}</p>`; if (!s.hecho) return h;
     const otro = esC() && s.ay >= 3; return h + (s.consulta ? `<p class="nota">${B.consultado}</p>` : "") + `<div class="acciones">${otro ? `<button data-hacer="variante">${B.variante}</button>` : ""}${["giro", "tercera", "quinta-a", "septima"].includes(q.id) && !quieto ? liga("girar", B.girar) : ""}${otro ? "" : liga(esC() ? "variante" : "repetir", esC() ? B.variante : B.repetir)}</div>`;
   }
   const junta = (h) => h.replace(/([a-zA-Z)]) = (−?[\d.]+)/g, "$1\u00a0=\u00a0$2").replace(/(\d) (V|Hz|ms|s)(?![\wáéíóú])/g, "$1\u00a0$2").replace(/([\d.]+) ÷ ([\d.]+)/g, "$1\u00a0÷\u00a0$2");

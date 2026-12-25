@@ -26,4 +26,4 @@ details details{border-top:1px solid var(--ipn-linea);font-size:var(--ipn-t2);pa
 .campo [data-n][aria-pressed=true]{border-color:var(--ipn-tinta);outline:1px solid var(--ipn-tinta)}
 @media(max-width:860px){#panel output{min-width:104px}.opciones.corto button{min-height:44px}}
 .formula{column-gap:0}.formula button{padding:0 3px}.grupo{display:inline-flex;align-items:center;white-space:nowrap}
-@media(max-width:860px){body[data-paso=formula] main{grid-template-rows:minmax(240px,42%) minmax(0,1fr)}[data-paso=formula] .opciones{gap:6px}[data-paso=formula] .opciones button{padding-block:0}[data-paso=formula] .opciones .inte{font-size:1.6em}}
+@media(max-width:860px){body[data-paso=formula] main{grid-template-rows:minmax(240px,41%) minmax(0,1fr)}body[data-paso=doblar] main{grid-template-rows:minmax(240px,42%) minmax(0,1fr)}[data-paso=formula] .opciones{gap:6px}[data-paso=formula] .opciones button{padding-block:0}[data-paso=formula] .opciones .inte{font-size:1.6em}}

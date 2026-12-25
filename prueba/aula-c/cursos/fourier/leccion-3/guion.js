@@ -40,7 +40,7 @@
       bien: ["a₃ = −5 V. El signo dice que empieza hacia abajo.", "El tamaño sigue siendo 5 V, como en la lección 2."] },
 
     { id: "sombras", parte: 2, indice: "Un círculo, dos sombras", pregunta: "Un círculo, dos sombras",
-      texto: ["El círculo es la senoidal de 100 Hz del cuadrado.", "El punto marca dónde está en 0 ms.", "Su sombra horizontal es lo que mide el seno. La vertical, el coseno."],
+      texto: ["El círculo es la senoidal de 100 Hz del cuadrado.", "El punto marca dónde está en 0 ms.", "En 0 ms, el seno vale 0 y el coseno, 1.", "Por eso la altura inicial es a₁, el coseno.", "La sombra horizontal es b₁, el seno."],
       tarea: "Arrastra el salto hasta que las dos sombras midan igual.", lectura: "salto en {x} ms", menos: "Mover la señal a la izquierda", mas: "Mover la señal a la derecha",
       ayudas: ["Una sombra crece cuando la otra se achica.", "Busca el punto a media altura entre la horizontal y la vertical.", "Es un octavo de vuelta: mueve el salto 1.25 ms."],
       bien: ["Cada sombra mide 10.6 V, sin contar el signo.", "El radio nunca cambió: 15 V. Solo cambió el ángulo de salida."],
@@ -82,7 +82,7 @@
       detalle: ["Por qué cada prueba ve solo lo suyo", "El producto de dos pruebas se separa en dos senoidales de otras frecuencias. Cada una da vueltas completas en T y promedia 0. Solo una prueba contra sí misma deja promedio: la mitad."] },
 
     { id: "doblar", parte: 4, indice: "Doblar por la mitad", pregunta: "Doblar por la mitad",
-      texto: ["Arrastra la orilla izquierda y dobla la gráfica por 0 ms.", "Señal <b>par</b>: las mitades coinciden.", "Señal <b>impar</b>: quedan opuestas, una arriba y otra abajo."],
+      texto: ["Ahora el tiempo va de −5 a 5 ms.", "Arrastra la orilla izquierda y dobla la gráfica por 0 ms.", "Señal <b>par</b>: las mitades coinciden.", "Señal <b>impar</b>: quedan opuestas, una arriba y otra abajo."],
       tarea: "¿Qué simetría tiene este cuadrado?",
       opciones: [
         { id: "par", t: "Es par", bien: 1, r: "En t y en −t vale lo mismo." },
@@ -122,7 +122,7 @@
           ayudas: ["a₀ es el promedio de la señal.", "Cada nivel dura medio periodo en total.", "Calcula ({alto} {mbajo}) ÷ 2."],
           mal: { suma: "Esa es la suma. Falta dividir entre 2.", distancia: "Esa es la distancia de a₀ a cada nivel.", cero: "Los dos niveles no son opuestos: no se cancelan.", otro: "Pusiste {v}. Promedia los dos niveles, con su signo.", ilegible: "Escribe un número." } },
         { antes: "a₁ =", despues: "V", valor: "{a1}", tarea: "Calcula a₁, la prueba de coseno con n = 1.", nombre: "Coeficiente a₁ en voltios", signo: 1,
-          ayudas: ["Quita el nivel: queda un cuadrado de ±{V} V.", "Compara el coseno con la señal: mira de qué lado queda el producto.", "Su tamaño es 4 × {V} ÷ π. Ponle el signo del área."],
+          ayudas: ["Quita el nivel: queda un cuadrado de ±{V} V.", "Compara el coseno con la señal: mira de qué lado queda el producto.", "Cada joroba completa: {V} × medio periodo × 2/π. Son dos: divide entre {T}, dobla y pon el signo."],
           mal: { signo: "El tamaño está bien. En 0 ms la señal está abajo.", promedio: "Ese es el promedio. Falta doblarlo.", nivel: "Ese es a₀. El nivel no aporta a a₁.", primero: "Usaste el primer cuadrado. Mira los niveles nuevos.", cero: "Esta señal es par: los que valen 0 V son los de seno.", otro: "Pusiste {v}. Quita el nivel y sigue: área, promedio, doble.", ilegible: "Escribe un número." } }],
       bien: ["Todo el producto queda abajo: a₁ = {a1} V."] },
     { id: "c-sim", parte: 6, indice: "Ejercicio 2: una triangular", pregunta: "Ejercicio 2. Una triangular",
@@ -145,7 +145,7 @@
         { id: "coseno", t: "La prueba de coseno de 100 Hz", bien: 1, r: "Si también da 0 V, entonces sí le faltan." },
         { id: "doscientos", t: "La prueba de seno de 200 Hz", r: "Esa mide otra frecuencia." },
         { id: "nivel", t: "El promedio a₀", r: "a₀ mide la constante, no los 100 Hz." }],
-      cierre: ["Aquí el radio era vertical: su sombra de seno medía 0 V."] },
+      cierre: ["En el cuadrado adelantado, el seno dio 0 V.", "Su coseno de 100 Hz dio 15 V."] },
     { id: "fin", parte: 6, indice: "Lo que ya sabes hacer", pregunta: "Lo que ya sabes hacer",
       queda: [`Calculas a₀, ${AN} y ${BN} de una señal periódica.`, "Usas la simetría para saber cuáles valen 0 V.", "Dices qué da la serie en un salto.", "En la lección 4 lees el espectro y decides qué deja pasar un filtro."],
       falta: "Te faltan por resolver: {lista}.", limpio: "Comprobación: {n} de 4 ejercicios sin ayuda ni consulta.", curso: "Volver al curso",
