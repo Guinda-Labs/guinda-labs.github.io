@@ -11,7 +11,10 @@
     let guardado = null; try { guardado = localStorage.getItem(clave); } catch { /* almacenamiento opcional */ }
     const inicial = M.restaurar(guardado, P.length);
     const p = () => P[indice()], S = (id = p().id) => (estado()[id] ||= {}), hecho = id => !!estado()[id]?.hecho, val = k => S().val?.[k] ?? "";
-    const guardar = () => { try { localStorage.setItem(clave, JSON.stringify({i:indice(),st:estado()})); } catch { /* almacenamiento opcional */ } };
+    // El avance cuenta los mismos pasos resueltos que el guardado histórico.
+    const emitirAvance = () => document.dispatchEvent(new CustomEvent("aulac:avance", {detail:{avance:P.filter(q => hecho(q.id)).length / P.length, clave}}));
+    document.addEventListener("aulac:consultar-avance", emitirAvance);
+    const guardar = () => { try { localStorage.setItem(clave, JSON.stringify({i:indice(),st:estado()})); } catch { /* almacenamiento opcional */ } emitirAvance(); };
     const alInicio = () => { $("panel").scrollTop = 0; $("pregunta").focus({preventScroll:true}); };
     function ir(k) { if (k < 0 || k >= P.length) return; cambiarIndice(k); entrar(); guardar(); pintar(); alInicio(); }
     function lograr() { S().hecho = true; guardar(); }
@@ -64,7 +67,7 @@
       let tema = null; try { tema = localStorage.getItem("aula-tema"); } catch { /* almacenamiento opcional */ } if (tema !== "claro" && tema !== "oscuro") tema = matchMedia("(prefers-color-scheme:dark)").matches ? "oscuro" : "claro";
       const vestir = () => { document.documentElement.dataset.tema = tema; K.leerColores(); ensuciar(); }; $("tema").onclick = () => { tema = tema === "claro" ? "oscuro" : "claro"; try { localStorage.setItem("aula-tema", tema); } catch { /* almacenamiento opcional */ } vestir(); };
       $("titulo").innerHTML = `<span class="ancho">${G.titulo}</span><span class="angosto">${G.leccion}</span>`; $("resumen").textContent = B.resumen; $("tema").setAttribute("aria-label", B.tema); $("dcerrar").textContent = B.cerrar; $("atras").textContent = B.atras; $("volver").setAttribute("aria-label", "AULA-C. " + P[P.length - 1].curso);
-      vestir();
+      vestir(); emitirAvance();
     }
     function abrir(que) {
       const r = G.resumen; $("dtitulo").textContent = que === "resumen" ? r.titulo : B.indice;
