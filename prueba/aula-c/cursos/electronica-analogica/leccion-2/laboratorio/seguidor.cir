@@ -1,0 +1,16 @@
+* La misma senal, directa y con seguidor. AULA-C, Electronica Analogica, leccion 2.
+* B1 es el modelo de la leccion: A = 100 000 y salida limitada a 8 V. No es un chip real.
+* Corridas 1 y 2: pico de 0.5 V. Corrida 3: pico de 8.5 V.
+Vf  s 0 SIN(0 0.5 100)
+Rf1 s x 30k
+Rc1 x 0 10k
+Rf2 s p 30k
+B1  out 0 V = min(8, max(-8, 1e5*(V(p)-V(out))))
+Rc2 out 0 10k
+.tran 50u 30m
+.control
+run
+meas tran directo MAX v(x)
+meas tran seguidor MAX v(out)
+.endc
+.end
