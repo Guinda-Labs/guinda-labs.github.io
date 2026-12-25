@@ -25,9 +25,9 @@
       <a class="boton principal" id="abrir2" href="leccion-2/index.html">Empezar</a>
     </li>
     <li>
-      <svg viewBox="0 0 96 96" fill="none" aria-hidden="true"><path d="M12 6V90M12 48H92" stroke="var(--tenue)"/><path d="M12 14L84 82" stroke="var(--guinda)" stroke-width="2"/><circle cx="48" cy="48" r="4" fill="var(--tinta)"/></svg>
-      <div><p class="n">Lección 3</p><h2>Leer la derivada en la gráfica</h2><ul><li>Saber por su signo si algo sube, baja o llega a su punto más alto.</li><li>Pasar de la gráfica de altura a la de velocidad.</li></ul></div>
-      <p class="estado">En preparación</p>
+      <svg viewBox="0 0 96 96" fill="none" aria-hidden="true"><path d="M12 4V42H92M12 52V94M12 73H92" stroke="var(--tenue)"/><path d="M12 42Q48 -30 84 42" stroke="var(--tinta)" stroke-width="2"/><path d="M12 55L84 91" stroke="var(--guinda)" stroke-width="2"/><path d="M24 73V61" stroke="var(--guinda)" stroke-width="4"/><circle cx="24" cy="61" r="4" fill="var(--guinda)"/></svg>
+      <div><p class="n">Lección 3 · cerca de 20 minutos</p><h2>Leer la derivada en la gráfica</h2><ul><li>Saber por su signo si algo sube, baja o llega a su punto más alto.</li><li>Pasar de la gráfica de altura a la de velocidad.</li></ul></div>
+      <a class="boton principal" id="abrir3" href="leccion-3/index.html">Empezar</a>
     </li>
     <li>
       <svg viewBox="0 0 96 96" fill="none" aria-hidden="true"><path d="M12 6V86H92" stroke="var(--tenue)"/><path d="M12 86L48 18L84 86" stroke="var(--tinta)" stroke-width="2"/><circle cx="48" cy="18" r="4" fill="var(--guinda)"/></svg>
@@ -39,10 +39,10 @@
 <script src="../comun-lecciones/entrada.js"></script><script src="leccion-1/modelo.js"></script>
 <script>
 (function () {
-  let t = null, d = null, e = null; try { t = localStorage.getItem("aula-tema"); d = localStorage.getItem("aulac-derivada-l1"); e = localStorage.getItem("aulac-derivada-l2"); } catch { /* sin memoria */ }
+  let t = null, d = null, e = null, f = null; try { t = localStorage.getItem("aula-tema"); d = localStorage.getItem("aulac-derivada-l1"); e = localStorage.getItem("aulac-derivada-l2"); f = localStorage.getItem("aulac-derivada-l3"); } catch { /* sin memoria */ }
   if (t !== "claro" && t !== "oscuro") t = matchMedia("(prefers-color-scheme:dark)").matches ? "oscuro" : "claro"; const r = document.documentElement; r.dataset.tema = t;
   document.getElementById("tema").onclick = () => { r.dataset.tema = t = t === "claro" ? "oscuro" : "claro"; try { localStorage.setItem("aula-tema", t); } catch { /* idem */ } };
-  for (const [dato, pasos, id] of [[d, 18, "abrir"], [e, 21, "abrir2"]]) { const q = window.Modelo.restaurar(dato, pasos); if (q.i > 0) document.getElementById(id).textContent = "Continuar en el paso " + (q.i + 1); }
+  for (const [dato, pasos, id] of [[d, 18, "abrir"], [e, 21, "abrir2"], [f, 18, "abrir3"]]) { const q = window.Modelo.restaurar(dato, pasos); if (q.i > 0) document.getElementById(id).textContent = "Continuar en el paso " + (q.i + 1); }
 })();
 </script>
 </body>

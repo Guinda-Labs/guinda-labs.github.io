@@ -1,0 +1,6 @@
+@import url("../../comun-lecciones/estilos.css");
+/* Dos gráficas apiladas: en teléfono la figura necesita un poco más de alto que en las lecciones 1 y 2. */
+.cuenta{counter-reset:paso}.cuenta li{counter-increment:paso}.cuenta li::before{content:counter(paso) "."}
+.opciones b{margin-right:10px}.retos{display:flex;flex-wrap:wrap;gap:8px}.retos button[aria-pressed=true]{border-color:var(--tinta);outline:1px solid var(--tinta)}
+#figura.elige{cursor:pointer}
+@media (max-width:860px){.listo li:has([aria-pressed=false]){display:none}main{grid-template-rows:minmax(0,57%) minmax(0,1fr)}#panel{padding:12px 16px 16px;gap:10px}#cuerpo{gap:10px}.texto{gap:4px}#aviso{padding-top:10px}.opciones{gap:6px}}
