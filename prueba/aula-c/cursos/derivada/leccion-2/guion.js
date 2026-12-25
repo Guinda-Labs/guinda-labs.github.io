@@ -18,7 +18,7 @@
       tarea: "Arrastra el punto ámbar hacia el fijo, varias veces, hasta h = 0.01 s.",
       va: "Con h = {h} s todavía hay espacio entre los dos. El cociente es {q} cm/s. Acércalo más.",
       bien: "Tanto como quieras: con h = {h} s siguen separados y el cociente es {q} cm/s. Siempre puedes partir h a la mitad y nunca llega a cero.</p><p>Eso quiere decir <b>«h tiende a cero»</b>. Se escribe h → 0." },
-    { id: "juego", excepciones: { ayudas: "No hay un valor correcto que revelar: cada arrastre dice cuánto falta para cumplir el margen." }, parte: 1, indice: "Elegir qué tan cerca de 4", pregunta: "¿Qué tan cerca de 4 quieres que quede el cociente?",
+    { id: "juego", excepciones: { ayudas: "Al mover el punto ya se lee cuánto falta." }, parte: 1, indice: "Elegir qué tan cerca de 4", pregunta: "¿Qué tan cerca de 4 quieres que quede el cociente?",
       texto: ["Tú pones la condición y buscas una h que la cumpla."],
       tarea: "Elige un margen.", tarea2: "Arrastra el punto ámbar hasta que a 4 le falte menos de {m}.",
       margen: "A menos de {m}", listo: "cumplido",

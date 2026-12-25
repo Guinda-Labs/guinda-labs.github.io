@@ -103,7 +103,7 @@
         { id: "siempre", t: "Siempre que haya un amplificador operacional", r: "Al intercambiar las entradas había uno, y v_sal se atoró en −8 V." },
         { id: "iguales", t: "Cuando las dos resistencias son iguales", r: "Con 10 y 30 kΩ las entradas quedaron casi iguales. Las resistencias fijan la ganancia." }] },
 
-    { id: "corridas", excepciones: { "error-previsto": "Es una predicción, no un ejercicio: la tabla compara cada número con el del simulador y explica el recorte." }, parte: 5, indice: "Predice el simulador", pregunta: "¿Qué pico de salida dará el simulador en cada corrida?",
+    { id: "corridas", excepciones: { "error-previsto": "Es una predicción: la tabla la compara con el simulador." }, parte: 5, indice: "Predice el simulador", pregunta: "¿Qué pico de salida dará el simulador en cada corrida?",
       texto: ["Ahora la entrada sube y baja, como una señal real. Su <b>pico</b> es el valor más alto.", "R1 = 10 kΩ y los límites siguen en ±8 V."],
       tarea: "Escribe tus tres predicciones.", boton: "Ver el resultado", prediccion: 1,
       campos: [{ k: "c1", t: "Pico en la corrida 1", u: "V" }, { k: "c2", t: "Pico en la corrida 2", u: "V" }, { k: "c3", t: "Pico en la corrida 3", u: "V" }],
