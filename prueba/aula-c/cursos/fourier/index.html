@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Series de Fourier · AULA-C</title>
+<link rel="stylesheet" href="leccion-1/estilos.css">
+</head>
+<body class="portada">
+<header>
+  <p class="lugar"><svg class="marca" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><defs><mask id="mordida" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="32"><rect width="32" height="32" fill="#fff"/><circle cx="26.5" cy="26.5" r="7.6" fill="#000"/></mask></defs><rect x="1" y="1" width="30" height="30" rx="7" fill="#323639" stroke="#777c80" mask="url(#mordida)"/><path d="M29.1 23.9a3.7 3.7 0 1 0 0 5.2" fill="none" stroke="#efc183" stroke-width="2.4" stroke-linecap="round"/></svg><b>AULA-C</b></p>
+  <nav><button id="tema" aria-label="Cambiar entre claro y oscuro"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor"/></svg></button></nav>
+</header>
+<main>
+  <h1>Series de Fourier</h1>
+  <p class="entrada">Un inversor de batería entrega un voltaje cuadrado. Vas a descubrir qué senoidales lleva dentro y a decidir qué sale por un filtro. No necesitas integrales para empezar.</p>
+  <ol class="lecciones">
+    <li>
+      <svg viewBox="0 0 96 96" fill="none" aria-hidden="true"><path d="M4 48H92" stroke="var(--tenue)"/><circle cx="18" cy="48" r="14" stroke="var(--guinda)" stroke-width="1.5"/><path d="M18 48V34" stroke="var(--guinda)" stroke-width="2"/><circle cx="18" cy="34" r="4.7" stroke="var(--guinda)" stroke-width="1.5"/><path d="M36.0 48.0L36.4 45.7L36.7 43.3L37.0 41.1L37.4 39.0L37.8 37.1L38.1 35.3L38.5 33.8L38.8 32.4L39.1 31.3L39.5 30.5L39.9 29.9L40.2 29.5L40.5 29.3L40.9 29.4L41.2 29.6L41.6 29.9L42.0 30.3L42.3 30.9L42.6 31.4L43.0 32.0L43.4 32.5L43.7 33.0L44.0 33.4L44.4 33.8L44.8 34.0L45.1 34.1L45.5 34.1L45.8 34.1L46.1 33.9L46.5 33.6L46.9 33.3L47.2 32.9L47.5 32.5L47.9 32.1L48.2 31.7L48.6 31.4L49.0 31.1L49.3 30.8L49.6 30.7L50.0 30.7L50.3 30.7L50.7 30.8L51.0 31.1L51.4 31.4L51.8 31.7L52.1 32.1L52.5 32.5L52.8 32.9L53.2 33.3L53.5 33.6L53.8 33.9L54.2 34.1L54.5 34.1L54.9 34.1L55.2 34.0L55.6 33.8L56.0 33.4L56.3 33.0L56.7 32.5L57.0 32.0L57.3 31.4L57.7 30.9L58.0 30.3L58.4 29.9L58.8 29.6L59.1 29.4L59.5 29.3L59.8 29.5L60.2 29.9L60.5 30.5L60.8 31.3L61.2 32.4L61.5 33.8L61.9 35.3L62.2 37.1L62.6 39.0L63.0 41.1L63.3 43.3L63.7 45.7L64.0 48.0L64.3 50.3L64.7 52.7L65.1 54.9L65.4 57.0L65.8 58.9L66.1 60.7L66.4 62.2L66.8 63.6L67.2 64.7L67.5 65.5L67.8 66.1L68.2 66.5L68.6 66.7L68.9 66.6L69.2 66.4L69.6 66.1L69.9 65.7L70.3 65.1L70.7 64.6L71.0 64.0L71.3 63.5L71.7 63.0L72.1 62.6L72.4 62.2L72.8 62.0L73.1 61.9L73.4 61.9L73.8 61.9L74.2 62.1L74.5 62.4L74.8 62.7L75.2 63.1L75.6 63.5L75.9 63.9L76.2 64.3L76.6 64.6L76.9 64.9L77.3 65.2L77.7 65.3L78.0 65.3L78.3 65.3L78.7 65.2L79.1 64.9L79.4 64.6L79.8 64.3L80.1 63.9L80.4 63.5L80.8 63.1L81.2 62.7L81.5 62.4L81.8 62.1L82.2 61.9L82.6 61.9L82.9 61.9L83.2 62.0L83.6 62.2L83.9 62.6L84.3 63.0L84.7 63.5L85.0 64.0L85.3 64.6L85.7 65.1L86.1 65.7L86.4 66.1L86.8 66.4L87.1 66.6L87.4 66.7L87.8 66.5L88.2 66.1L88.5 65.5L88.8 64.7L89.2 63.6L89.6 62.2L89.9 60.7L90.2 58.9L90.6 57.0L90.9 54.9L91.3 52.7L91.7 50.3L92.0 48.0" stroke="var(--tinta)" stroke-width="2"/></svg>
+      <div><p class="n">Lección 1 · cerca de 20 minutos</p><h2>Un cuadrado hecho de senoidales</h2><ul><li>Leer la amplitud y la frecuencia de una senoidal.</li><li>Sumar senoidales en un instante, con su signo.</li><li>Reconocer los armónicos y lo que pasa junto al salto.</li></ul></div>
+      <a class="boton principal" id="abrir" href="leccion-1/index.html">Empezar</a>
+    </li>
+    <li>
+      <svg viewBox="0 0 96 96" fill="none" aria-hidden="true"><path d="M8.0 70.0L9.0 69.7L10.0 68.9L11.0 67.6L12.0 65.8L13.0 63.6L14.0 60.9L15.0 58.0L16.0 54.8L17.0 51.4L18.0 48.0L19.0 44.6L20.0 41.2L21.0 38.0L22.0 35.1L23.0 32.4L24.0 30.2L25.0 28.4L26.0 27.1L27.0 26.3L28.0 26.0L29.0 26.3L30.0 27.1L31.0 28.4L32.0 30.2L33.0 32.4L34.0 35.1L35.0 38.0L36.0 41.2L37.0 44.6L38.0 48.0L39.0 51.4L40.0 54.8L41.0 58.0L42.0 60.9L43.0 63.6L44.0 65.8L45.0 67.6L46.0 68.9L47.0 69.7L48.0 70.0L49.0 69.7L50.0 68.9L51.0 67.6L52.0 65.8L53.0 63.6L54.0 60.9L55.0 58.0L56.0 54.8L57.0 51.4L58.0 48.0L59.0 44.6L60.0 41.2L61.0 38.0L62.0 35.1L63.0 32.4L64.0 30.2L65.0 28.4L66.0 27.1L67.0 26.3L68.0 26.0L69.0 26.3L70.0 27.1L71.0 28.4L72.0 30.2L73.0 32.4L74.0 35.1L75.0 38.0L76.0 41.2L77.0 44.6L78.0 48.0L79.0 51.4L80.0 54.8L81.0 58.0L82.0 60.9L83.0 63.6L84.0 65.8L85.0 67.6L86.0 68.9L87.0 69.7L88.0 70.0Z" fill="var(--guinda)" fill-opacity=".18"/><path d="M8.0 70.0L9.0 69.7L10.0 68.9L11.0 67.6L12.0 65.8L13.0 63.6L14.0 60.9L15.0 58.0L16.0 54.8L17.0 51.4L18.0 48.0L19.0 44.6L20.0 41.2L21.0 38.0L22.0 35.1L23.0 32.4L24.0 30.2L25.0 28.4L26.0 27.1L27.0 26.3L28.0 26.0L29.0 26.3L30.0 27.1L31.0 28.4L32.0 30.2L33.0 32.4L34.0 35.1L35.0 38.0L36.0 41.2L37.0 44.6L38.0 48.0L39.0 51.4L40.0 54.8L41.0 58.0L42.0 60.9L43.0 63.6L44.0 65.8L45.0 67.6L46.0 68.9L47.0 69.7L48.0 70.0L49.0 69.7L50.0 68.9L51.0 67.6L52.0 65.8L53.0 63.6L54.0 60.9L55.0 58.0L56.0 54.8L57.0 51.4L58.0 48.0L59.0 44.6L60.0 41.2L61.0 38.0L62.0 35.1L63.0 32.4L64.0 30.2L65.0 28.4L66.0 27.1L67.0 26.3L68.0 26.0L69.0 26.3L70.0 27.1L71.0 28.4L72.0 30.2L73.0 32.4L74.0 35.1L75.0 38.0L76.0 41.2L77.0 44.6L78.0 48.0L79.0 51.4L80.0 54.8L81.0 58.0L82.0 60.9L83.0 63.6L84.0 65.8L85.0 67.6L86.0 68.9L87.0 69.7L88.0 70.0" stroke="var(--guinda)" stroke-width="2"/><path d="M8 48H88" stroke="var(--tinta)" stroke-dasharray="4 4"/><path d="M8 12V84M8 70H92" stroke="var(--tenue)"/></svg>
+      <div><p class="n">Lección 2</p><h2>Calcular cuánto hay de cada frecuencia</h2><ul><li>Obtener cada amplitud multiplicando y promediando.</li><li>Ver por qué las frecuencias pares dan cero.</li></ul></div>
+      <p class="estado">En preparación</p>
+    </li>
+    <li>
+      <svg viewBox="0 0 96 96" fill="none" aria-hidden="true"><path d="M8 12V84M4 48H92" stroke="var(--tenue)"/><path d="M8 48L28 22L68 74L88 48" stroke="var(--tinta)" stroke-width="2"/></svg>
+      <div><p class="n">Lección 3</p><h2>Cualquier señal periódica</h2><ul><li>Calcular el promedio, los cosenos y los senos de una señal.</li><li>Usar la simetría y saber qué da la serie en un salto.</li></ul></div>
+      <p class="estado">En preparación</p>
+    </li>
+    <li>
+      <svg viewBox="0 0 96 96" fill="none" aria-hidden="true"><path d="M8 12V84H92" stroke="var(--tenue)"/><path d="M20 84V22M38 84V63" stroke="var(--guinda)" stroke-width="4"/><path d="M56 84V71M74 84V75" stroke="var(--tenue)" stroke-width="4"/><path d="M47 14V84" stroke="var(--tinta)" stroke-dasharray="4 4"/></svg>
+      <div><p class="n">Lección 4</p><h2>Leer el espectro y decidir</h2><ul><li>Leer y dibujar el espectro de amplitud.</li><li>Predecir la salida de un filtro RC real.</li></ul></div>
+      <p class="estado">En preparación</p>
+    </li>
+  </ol>
+</main>
+<script src="../comun-lecciones/entrada.js"></script><script src="leccion-1/modelo.js"></script>
+<script>
+(function () {
+  let t = null, d = null; try { t = localStorage.getItem("aula-tema"); d = localStorage.getItem("aulac-fourier-l1"); } catch { /* sin memoria */ }
+  if (t !== "claro" && t !== "oscuro") t = matchMedia("(prefers-color-scheme:dark)").matches ? "oscuro" : "claro"; const r = document.documentElement; r.dataset.tema = t;
+  document.getElementById("tema").onclick = () => { r.dataset.tema = t = t === "claro" ? "oscuro" : "claro"; try { localStorage.setItem("aula-tema", t); } catch { /* idem */ } };
+  const q = window.Modelo.restaurar(d, 20); if (q.i > 0) document.getElementById("abrir").textContent = "Continuar en el paso " + (q.i + 1);
+})();
+</script>
+</body>
+</html>

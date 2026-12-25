@@ -1,0 +1,9 @@
+@import url("../../comun-lecciones/estilos.css");
+/* La figura lleva círculos y gráfica lado a lado: pide un poco más de ancho que el panel. */
+@media(min-width:861px){main{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px}}
+@media(max-width:860px){main{grid-template-rows:minmax(250px,49%) minmax(0,1fr)}}
+.datos{width:auto}.datos th,.datos td{padding-right:28px}
+@media(max-width:860px){.datos th,.datos td{padding-right:14px}}
+.serie{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.serie button{padding:0 8px;white-space:nowrap}.serie button[aria-pressed=true]{border-color:var(--ipn-tinta);outline:1px solid var(--ipn-tinta)}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;text-decoration:underline;text-underline-offset:4px;color:var(--ipn-guinda)}
+details details{border-top:1px solid var(--ipn-linea);font-size:var(--ipn-t2);padding-bottom:4px}details details summary{color:var(--ipn-tinta);text-decoration:none;gap:8px;padding:8px 0}details details summary::before{content:"+";color:var(--ipn-guinda)}details details[open] summary::before{content:"−"}
