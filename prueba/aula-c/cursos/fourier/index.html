@@ -21,8 +21,8 @@
     </li>
     <li>
       <svg viewBox="0 0 96 96" fill="none" aria-hidden="true"><path d="M8.0 70.0L9.0 69.7L10.0 68.9L11.0 67.6L12.0 65.8L13.0 63.6L14.0 60.9L15.0 58.0L16.0 54.8L17.0 51.4L18.0 48.0L19.0 44.6L20.0 41.2L21.0 38.0L22.0 35.1L23.0 32.4L24.0 30.2L25.0 28.4L26.0 27.1L27.0 26.3L28.0 26.0L29.0 26.3L30.0 27.1L31.0 28.4L32.0 30.2L33.0 32.4L34.0 35.1L35.0 38.0L36.0 41.2L37.0 44.6L38.0 48.0L39.0 51.4L40.0 54.8L41.0 58.0L42.0 60.9L43.0 63.6L44.0 65.8L45.0 67.6L46.0 68.9L47.0 69.7L48.0 70.0L49.0 69.7L50.0 68.9L51.0 67.6L52.0 65.8L53.0 63.6L54.0 60.9L55.0 58.0L56.0 54.8L57.0 51.4L58.0 48.0L59.0 44.6L60.0 41.2L61.0 38.0L62.0 35.1L63.0 32.4L64.0 30.2L65.0 28.4L66.0 27.1L67.0 26.3L68.0 26.0L69.0 26.3L70.0 27.1L71.0 28.4L72.0 30.2L73.0 32.4L74.0 35.1L75.0 38.0L76.0 41.2L77.0 44.6L78.0 48.0L79.0 51.4L80.0 54.8L81.0 58.0L82.0 60.9L83.0 63.6L84.0 65.8L85.0 67.6L86.0 68.9L87.0 69.7L88.0 70.0Z" fill="var(--guinda)" fill-opacity=".18"/><path d="M8.0 70.0L9.0 69.7L10.0 68.9L11.0 67.6L12.0 65.8L13.0 63.6L14.0 60.9L15.0 58.0L16.0 54.8L17.0 51.4L18.0 48.0L19.0 44.6L20.0 41.2L21.0 38.0L22.0 35.1L23.0 32.4L24.0 30.2L25.0 28.4L26.0 27.1L27.0 26.3L28.0 26.0L29.0 26.3L30.0 27.1L31.0 28.4L32.0 30.2L33.0 32.4L34.0 35.1L35.0 38.0L36.0 41.2L37.0 44.6L38.0 48.0L39.0 51.4L40.0 54.8L41.0 58.0L42.0 60.9L43.0 63.6L44.0 65.8L45.0 67.6L46.0 68.9L47.0 69.7L48.0 70.0L49.0 69.7L50.0 68.9L51.0 67.6L52.0 65.8L53.0 63.6L54.0 60.9L55.0 58.0L56.0 54.8L57.0 51.4L58.0 48.0L59.0 44.6L60.0 41.2L61.0 38.0L62.0 35.1L63.0 32.4L64.0 30.2L65.0 28.4L66.0 27.1L67.0 26.3L68.0 26.0L69.0 26.3L70.0 27.1L71.0 28.4L72.0 30.2L73.0 32.4L74.0 35.1L75.0 38.0L76.0 41.2L77.0 44.6L78.0 48.0L79.0 51.4L80.0 54.8L81.0 58.0L82.0 60.9L83.0 63.6L84.0 65.8L85.0 67.6L86.0 68.9L87.0 69.7L88.0 70.0" stroke="var(--guinda)" stroke-width="2"/><path d="M8 48H88" stroke="var(--tinta)" stroke-dasharray="4 4"/><path d="M8 12V84M8 70H92" stroke="var(--tenue)"/></svg>
-      <div><p class="n">Lección 2</p><h2>Calcular cuánto hay de cada frecuencia</h2><ul><li>Obtener cada amplitud multiplicando y promediando.</li><li>Ver por qué las frecuencias pares dan cero.</li></ul></div>
-      <p class="estado">En preparación</p>
+      <div><p class="n">Lección 2 · cerca de 25 minutos</p><h2>Calcular cuánto hay de cada frecuencia</h2><ul><li>Obtener cada amplitud multiplicando y promediando.</li><li>Ver por qué las frecuencias pares dan cero.</li></ul></div>
+      <a class="boton principal" id="abrir2" href="leccion-2/index.html">Empezar</a>
     </li>
     <li>
       <svg viewBox="0 0 96 96" fill="none" aria-hidden="true"><path d="M8 12V84M4 48H92" stroke="var(--tenue)"/><path d="M8 48L28 22L68 74L88 48" stroke="var(--tinta)" stroke-width="2"/></svg>
@@ -39,10 +39,10 @@
 <script src="../comun-lecciones/entrada.js"></script><script src="leccion-1/modelo.js"></script>
 <script>
 (function () {
-  let t = null, d = null; try { t = localStorage.getItem("aula-tema"); d = localStorage.getItem("aulac-fourier-l1"); } catch { /* sin memoria */ }
+  let t = null, d = null, e = null; try { t = localStorage.getItem("aula-tema"); d = localStorage.getItem("aulac-fourier-l1"); e = localStorage.getItem("aulac-fourier-l2"); } catch { /* sin memoria */ }
   if (t !== "claro" && t !== "oscuro") t = matchMedia("(prefers-color-scheme:dark)").matches ? "oscuro" : "claro"; const r = document.documentElement; r.dataset.tema = t;
   document.getElementById("tema").onclick = () => { r.dataset.tema = t = t === "claro" ? "oscuro" : "claro"; try { localStorage.setItem("aula-tema", t); } catch { /* idem */ } };
-  const q = window.Modelo.restaurar(d, 20); if (q.i > 0) document.getElementById("abrir").textContent = "Continuar en el paso " + (q.i + 1);
+  for (const [dato, pasos, id] of [[d, 20, "abrir"], [e, 19, "abrir2"]]) { const q = window.Modelo.restaurar(dato, pasos); if (q.i > 0) document.getElementById(id).textContent = "Continuar en el paso " + (q.i + 1); }
 })();
 </script>
 </body>
