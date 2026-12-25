@@ -13,6 +13,8 @@
   M.noInversor = (e, r1, r2) => limpio(e * (1 + r2 / r1));
   /* Dinámica de dibujo: un polo con rapidez máxima, como en la lección 1. Un amplificador real tarda microsegundos. */
   M.TAU = M.A * .09; M.RAPIDEZ = 2.4;
+  /* Paso 5: la salida arranca aquí, con la unión en −0.08 V, para que tenga que subir. */
+  M.SUELTA = -2.4;
   M.tasa = (vs, es, r1, r2) => lim((-M.A * M.vm(vs, es, r1, r2) - vs) / M.TAU, -M.RAPIDEZ, M.RAPIDEZ);
   M.paso = (vs, es, r1, r2, dt) => lim(vs + M.tasa(vs, es, r1, r2) * dt, -M.LIM, M.LIM);
   M.quieto = (vs, es, r1, r2) => Math.abs(M.tasa(vs, es, r1, r2)) < .006;
@@ -27,7 +29,7 @@
     limite: c(3, 10, 40), limiteb: c(-2.5, 10, 40), suma: { ...c(.5, 10, 20), e2: .2 }, aparte: { ...c(.5, 10, 20), e2: .2 }, ejercicio1: c(-.6, 20, 50), ejercicio1b: c(-.4, 20, 60), ejercicio2: c(.5, 10, 40, 30), ejercicio2b: c(.6, 10, 50, 20), recuerda: c(.5, 20, 60) };
   /* Eje de voltaje: simétrico, para que el lado de la salida no se adivine. Cada paso y cada variante declara el suyo. */
   const s = (v) => [-v, v];
-  M.RANGO = { repaso: [0, .6], recta: s(2.5), necesidad: s(2.5), jala: s(2.5), conecta: s(2.5), balancin: s(2.5), union: s(2.5), metodo: s(2.5), completa: s(2), elige: s(3.5), eligeb: s(3.5), limite: s(12.5), limiteb: s(12.5), suma: s(1.6), aparte: s(2.5),
+  M.RANGO = { repaso: [0, .6], recta: s(2.5), necesidad: s(2.5), jala: s(2.5), conecta: s(3.5), balancin: s(2.5), union: s(2.5), metodo: s(2.5), completa: s(2), elige: s(3.5), eligeb: s(3.5), limite: s(12.5), limiteb: s(12.5), suma: s(1.6), aparte: s(2.5),
     ejercicio1: s(2), ejercicio1b: s(2), ejercicio2: s(2.5), ejercicio2b: s(3.5), recuerda: s(2.5), simulador: s(2.5), fin: s(2.5) };
   const p = (u, bien, casos, tol = .0051) => ({ u, bien, casos, tol });
   M.preguntas = {

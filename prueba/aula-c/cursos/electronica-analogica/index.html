@@ -34,6 +34,11 @@
       <div><p class="n">Módulo 1, lección 4 · unos 20 minutos</p><h2>La diferencia: el amplificador diferencial</h2><ul><li>Amplificar la separación entre dos señales.</li><li>Rechazar el zumbido que las dos comparten.</li><li>Calcular cuánto se cuela si las resistencias no son iguales.</li></ul></div>
       <a class="boton principal" id="abrir4" href="leccion-4/index.html">Empezar</a>
     </li>
+    <li>
+      <svg viewBox="0 0 96 96" fill="none" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 6V90" stroke="var(--tenue)"/><path d="M8 84H92" stroke="var(--tenue)"/><path d="M16 78H86V14" stroke="var(--tinta)" stroke-width="2" stroke-dasharray="4 4"/><path d="M16 78L42 54" stroke="var(--guinda)" stroke-width="4"/><path d="M42 54L60 38" stroke="var(--tinta)" stroke-width="4"/><path d="M60 38L86 14" stroke="var(--azul)" stroke-width="4"/><circle cx="42" cy="54" r="4.5" fill="var(--guinda)"/><circle cx="60" cy="38" r="4.5" fill="var(--azul)"/></svg>
+      <div><p class="n">Módulo 1, lección 5 · unos 15 minutos</p><h2>Una sola resistencia: el amplificador de instrumentación</h2><ul><li>Amplificar una separación sin pedir corriente a los electrodos.</li><li>Elegir la resistencia que fija la ganancia.</li><li>Decidir cuánta ganancia cabe antes del límite.</li></ul></div>
+      <a class="boton principal" id="abrir5" href="leccion-5/index.html">Empezar</a>
+    </li>
   </ol>
   <h2 class="mapa">Mapa del curso</h2>
   <p class="orden">El orden (V, III, IV, II, I) difiere del temario oficial: el amplificador operacional solo pide divisor y Kirchhoff, y los opto-tiristores suponen lo demás.</p>
@@ -45,8 +50,8 @@
     </li>
     <li>
       <p class="n">Módulo 1<br>unidad V</p>
-      <div><h2>Amplificadores operacionales</h2><p>Amplificar la señal del músculo.</p><ol><li><a href="leccion-1/index.html">Subir una señal: el amplificador no inversor</a></li><li><a href="leccion-2/index.html">La señal que se pierde: el seguidor de voltaje</a></li><li><a href="leccion-3/index.html">El balancín: el amplificador inversor</a> y sumador</li><li><a href="leccion-4/index.html">La diferencia: el amplificador diferencial</a></li><li>Instrumentación</li><li>Límites reales</li></ol></div>
-      <p class="estado">Lecciones 1 a 4 listas</p>
+      <div><h2>Amplificadores operacionales</h2><p>Amplificar la señal del músculo.</p><ol><li><a href="leccion-1/index.html">Subir una señal: el amplificador no inversor</a></li><li><a href="leccion-2/index.html">La señal que se pierde: el seguidor de voltaje</a></li><li><a href="leccion-3/index.html">El balancín: el amplificador inversor</a> y sumador</li><li><a href="leccion-4/index.html">La diferencia: el amplificador diferencial</a></li><li><a href="leccion-5/index.html">Una sola resistencia: el amplificador de instrumentación</a></li><li>Límites reales</li></ol></div>
+      <p class="estado">Lecciones 1 a 5 listas</p>
     </li>
     <li>
       <p class="n">Módulo 2<br>unidad V</p>
@@ -78,12 +83,13 @@
 <script src="../comun-lecciones/entrada.js"></script><script src="leccion-1/modelo.js"></script>
 <script>
 (function () {
-  let t = null, d = null, d2 = null, d3 = null, d4 = null; try { t = localStorage.getItem("aula-tema"); d = localStorage.getItem("aulac-electronica-l1"); d2 = localStorage.getItem("aulac-electronica-l2"); d3 = localStorage.getItem("aulac-electronica-l3"); d4 = localStorage.getItem("aulac-electronica-l4"); } catch { /* sin memoria */ }
+  let t = null, d = null, d2 = null, d3 = null, d4 = null, d5 = null; try { t = localStorage.getItem("aula-tema"); d = localStorage.getItem("aulac-electronica-l1"); d2 = localStorage.getItem("aulac-electronica-l2"); d3 = localStorage.getItem("aulac-electronica-l3"); d4 = localStorage.getItem("aulac-electronica-l4"); d5 = localStorage.getItem("aulac-electronica-l5"); } catch { /* sin memoria */ }
   if (t !== "claro" && t !== "oscuro") t = matchMedia("(prefers-color-scheme:dark)").matches ? "oscuro" : "claro"; const r = document.documentElement; r.dataset.tema = t;
   document.getElementById("tema").onclick = () => { r.dataset.tema = t = t === "claro" ? "oscuro" : "claro"; try { localStorage.setItem("aula-tema", t); } catch { /* idem */ } };
   const q = window.Modelo.restaurar(d, 17); if (q.i > 0) document.getElementById("abrir").textContent = "Continuar en el paso " + (q.i + 1);
   const q2 = window.Modelo.restaurar(d2, 18); if (q2.i > 0) document.getElementById("abrir2").textContent = "Continuar en el paso " + (q2.i + 1);
   const q3 = window.Modelo.restaurar(d3, 18); if (q3.i > 0) document.getElementById("abrir3").textContent = "Continuar en el paso " + (q3.i + 1);
+  const q5 = window.Modelo.restaurar(d5, 17); if (q5.i > 0) document.getElementById("abrir5").textContent = "Continuar en el paso " + (q5.i + 1);
   const q4 = window.Modelo.restaurar(d4, 19); if (q4.i > 0) document.getElementById("abrir4").textContent = "Continuar en el paso " + (q4.i + 1);
 })();
 </script>

@@ -25,7 +25,7 @@
       ayudas: ["Busca el punto entre R_f y R_c.", "Cada línea fina vale 0.025 V.", "El punto está una línea fina arriba de 0.1 V."],
       bien: "Llega 0.125 V: la cuarta parte de la señal.",
       anotado: { igual: "Habías anotado los mismos 0.5 V.", menos: "Habías anotado que llegaría menos.", mas: "Habías anotado que llegaría más." },
-      mal: { antes: "Ese era el valor sin carga. Mira el punto de conexión.", bajo: "Eso es lo que bajó. Lee la altura desde tierra.", escala: "Revisa la escala: cada línea fina vale 0.025 V.", otro: "Sigue la línea punteada del punto hasta el eje.", ilegible: "Escribe un número, por ejemplo 0.3." },
+      mal: { antes: "Ese era el valor sin carga. Mira el punto de conexión.", bajo: "Eso es lo que bajó. Lee la altura desde tierra.", escala: "0.25 V es la mitad de la señal. Mira la altura del punto.", otro: "Sigue la línea punteada del punto hasta el eje.", ilegible: "Escribe un número, por ejemplo 0.3." },
       nota: "La pausa es de dibujo. En el circuito el cambio es casi inmediato." },
     { id: "dentro", parte: 1, indice: "Lo que no llegó", pregunta: "Lo que no llegó",
       texto: ["La señal valía 0.5 V y llegaron 0.125 V."], tarea: "¿Cuánto voltaje se queda en R_f?", campo: { k: "dentro", t: "En R_f", u: "V" },
@@ -33,9 +33,9 @@
       bien: "Se quedan 0.375 V dentro de la señal. Son tres cuartas partes.",
       mal: { llega: "Eso es lo que llega a la carga. Falta lo otro.", total: "Ese es el total. Una parte sí llegó.", cero: "Sin carga era 0. Ahora la línea baja en R_f.", otro: "Mide la bajada: desde 0.5 V hasta v_llega.", ilegible: "Escribe un número, por ejemplo 0.2." } },
     { id: "porque", parte: 1, indice: "Con carga y sin carga", pregunta: "Con carga y sin carga",
-      texto: ["Sin carga no pasa corriente y R_f no se queda nada. Con carga sí pasa corriente.", "En una resistencia, voltaje = corriente · resistencia."],
+      texto: ["Compara las dos figuras: sin carga y con carga.", "En una resistencia, voltaje = corriente · resistencia."],
       tarea: "¿Por qué R_f se queda con voltaje al conectar?", opciones: [
-        { id: "corriente", t: "Porque ahora pasa corriente por R_f", bien: 1, r: "Sí. Con corriente cero, el voltaje en R_f es cero." },
+        { id: "corriente", t: "Porque ahora pasa corriente por R_f", bien: 1, r: "Sí. Sin carga no pasa corriente y R_f no se queda nada." },
         { id: "valor", t: "Porque la carga aumenta el valor de R_f", r: "R_f sigue en 30 kΩ. Compara la corriente antes y después." },
         { id: "musculo", t: "Porque el músculo pierde fuerza al conectar", r: "v_f sigue en 0.5 V. Cambió el camino, no el músculo." }] },
 
@@ -61,13 +61,13 @@
         { id: "menor", t: "Mucho menor que R_f", r: "Al bajar R_c, llega menos. Muévela y míralo." },
         { id: "igual", t: "Igual que R_f", r: "Con 30 y 30 kΩ llega la mitad, 0.25 V. Muévela y míralo." }] },
     { id: "elige", parte: 2, indice: "Elige una carga", pregunta: "Elige una carga",
-      texto: ["La señal es la misma: 0.5 V y R_f = 30 kΩ.", "Quieres que lleguen {meta} V."], tarea: "¿Qué valor de R_c lo logra?", campo: { k: "elige", t: "R_c", u: "kΩ" },
-      ayudas: ["¿Cuánto voltaje queda en R_f?", "Calcula la corriente en R_f. La misma pasa por R_c.", "R_c tiene {meta} V y pasan {i} µA. Falta dividir."],
+      texto: ["La señal es la misma: 0.5 V y R_f = 30 kΩ.", "Quieres que lleguen {meta} V.", "Ahora vas al revés: conoces v_llega y buscas R_c."], tarea: "¿Qué valor de R_c lo logra?", campo: { k: "elige", t: "R_c", u: "kΩ" },
+      ayudas: ["¿Cuánto voltaje queda en R_f?", "Calcula la corriente en R_f. La misma pasa por R_c.", "R_c tiene {meta} V y pasan {i} mA. Volts entre miliamperes da kiloohms."],
       bien: "{cuenta} Funciona, pero la entrada de la etapa siguiente ya es 10 kΩ. No puedes cambiarla.",
       variantes: {
-        elige: { meta: "0.45", i: "1.667", cuenta: "0.5 V · 270/300 = 0.45 V.", solucion: ["En R_f quedan 0.5 − 0.45 = 0.05 V.", "La corriente es 0.05 V ÷ 30 kΩ = 1.667 µA.", "R_c = 0.45 V ÷ 1.667 µA = 270 kΩ."] },
-        eligeb: { meta: "0.4", i: "3.333", cuenta: "0.5 V · 120/150 = 0.4 V.", solucion: ["En R_f quedan 0.5 − 0.4 = 0.1 V.", "La corriente es 0.1 V ÷ 30 kΩ = 3.333 µA.", "R_c = 0.4 V ÷ 3.333 µA = 120 kΩ."] } },
-      mal: { razon: "Esa es R_c ÷ R_f. Falta multiplicar por 30 kΩ.", sinSumar: "Comparaste R_c solo con R_f. El total incluye ambas.", invertido: "Cambiaste los papeles. En R_f queda lo que falta.", total: "Ese es el total. Resta los 30 kΩ de R_f.", otro: "Divide el voltaje de R_c entre la corriente que pasa.", ilegible: "Escribe un número de kiloohms, por ejemplo 50." } },
+        elige: { meta: "0.45", i: "0.001667", cuenta: "0.5 V · 270/300 = 0.45 V.", solucion: ["En R_f quedan 0.5 − 0.45 = 0.05 V.", "La corriente es 0.05 V ÷ 30 kΩ = 1.667 µA.", "R_c = 0.45 V ÷ 1.667 µA = 270 kΩ."] },
+        eligeb: { meta: "0.4", i: "0.003333", cuenta: "0.5 V · 120/150 = 0.4 V.", solucion: ["En R_f quedan 0.5 − 0.4 = 0.1 V.", "La corriente es 0.1 V ÷ 30 kΩ = 3.333 µA.", "R_c = 0.4 V ÷ 3.333 µA = 120 kΩ."] } },
+      mal: { megas: "Eso está en megaohms. Pásalo a kiloohms.", razon: "Esa es R_c ÷ R_f. Falta multiplicar por 30 kΩ.", sinSumar: "Comparaste R_c solo con R_f. El total incluye ambas.", invertido: "Cambiaste los papeles. En R_f queda lo que falta.", total: "Ese es el total. Resta los 30 kΩ de R_f.", otro: "Divide el voltaje de R_c entre la corriente que pasa.", ilegible: "Escribe un número de kiloohms, por ejemplo 50." } },
 
     { id: "intermedio", parte: 3, indice: "Alguien en medio", pregunta: "Alguien en medio",
       texto: ["Hace falta un intermediario que no tome corriente de la señal.", "La entrada + de un amplificador operacional no toma corriente. Conecta ahí la señal: R_f ya no se queda nada.", "Un cable une la salida v_sal con la entrada −. Si + es mayor que −, la salida sube. Si es menor, baja."],
@@ -99,7 +99,7 @@
       nota: "Los 20 mA y {rm} Ω son valores de ejemplo. Un motor real no es una resistencia fija." },
 
     { id: "ejercicio1", parte: 4, indice: "Ejercicio 1", pregunta: "Ejercicio 1: otra señal",
-      texto: ["La señal vale {vf} V y por dentro tiene {rf} kΩ.", "La conectas directo a una carga de 10 kΩ."], tarea: "¿Cuánto voltaje llega a la carga?", campo: { k: "ejercicio1", t: "v_llega", u: "V" },
+      texto: ["La señal vale {vf} V y por dentro tiene {rf} kΩ.", "La conectas directo a una carga de 10 kΩ.", "Ojo: el eje ahora llega a 1.2 V."], tarea: "¿Cuánto voltaje llega a la carga?", campo: { k: "ejercicio1", t: "v_llega", u: "V" },
       ayudas: ["¿Qué resistencias cruza la corriente?", "{a2}", "Multiplica esa corriente por los 10 kΩ de la carga."], bien: "{cuenta}",
       variantes: {
         ejercicio1: { vf: "0.6", rf: "50", a2: "La corriente es 0.6 V ÷ 60 kΩ = 0.01 mA.", cuenta: "Pasan 0.6 V ÷ 60 kΩ = 10 µA. En la carga: 0.01 mA · 10 kΩ = 0.1 V.", solucion: ["La corriente cruza 50 + 10 = 60 kΩ.", "Pasan 0.6 V ÷ 60 kΩ = 0.01 mA.", "v_llega = 0.01 mA · 10 kΩ = 0.1 V."] },
@@ -126,7 +126,7 @@
       campos: [{ k: "c1", t: "Pico directo", u: "V", montaje: "Directo", entrada: "0.5 V" }, { k: "c2", t: "Pico con seguidor", u: "V", montaje: "Con seguidor", entrada: "0.5 V" }, { k: "c3", t: "Pico con seguidor y entrada de 8.5 V", u: "V", montaje: "Con seguidor", entrada: "8.5 V" }],
       ayudas: ["Decide en cada montaje si la señal entrega corriente.", "El primero es un divisor; los otros copian.", "Compara cada resultado con 8 V."], ilegible: "Falta un número en la corrida {n}.",
       mal: { c1: { directo: "En la 1, la carga toma corriente. Usa el divisor.", otro: "En la 1 es un divisor: 0.5 V · 10/40 = 0.125 V." }, c2: { divisor: "En la 2, la señal ya no entrega corriente.", cuatro: "En la 2, la ganancia es 1.", otro: "En la 2 el seguidor copia la entrada: 0.5 V." }, c3: { ideal: "En la 3 la cuenta pide 8.5 V, pero la salida llega a 8 V.", otro: "En la 3 copiaría 8.5 V, pero su límite es 8 V." } },
-      bien: "Acertaste {n} de 3.", cierre: "En la corrida 3 la salida se recorta y deja de seguir. Toca «Ver la 3» y búscalo.",
+      bien: "Acertaste {n} de 3.", cierre: "En la 3 el eje llega a 9 V. La salida se recorta. Toca «Ver la 3».",
       nota: "Resultados de {version}, con el modelo de esta lección y no con un chip real.", archivo: "Descargar el circuito (.cir)", ver: "Ver la {n}" },
     { id: "fin", parte: 5, indice: "Lo que ya sabes", pregunta: "Lo que ya sabes hacer",
       texto: ["Calculas cuánto de una señal llega a una carga.", "Usas un seguidor para que la carga no tome corriente de la señal.", "Reconoces sus límites: corriente de salida y voltaje de salida."],

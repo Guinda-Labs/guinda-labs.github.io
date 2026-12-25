@@ -17,11 +17,11 @@
   /* ── Pasos ── */
   function entrar() {
     const id = p().id, s = S(), c = circuito(); V.corre = false; V.r = M.RANGO[clave()]; V.corrida = 0; V.e = c.e; V.e2 = c.e2 ?? 0; V.r2 = c.r2; responde();
-    if (id === "jala") V.v = s.hecho || s.con ? -2 : 0; if (id === "conecta" && !s.hecho) V.v = 0;
+    if (id === "jala") V.v = s.hecho || s.con ? -2 : 0; if (id === "conecta" && !s.hecho) V.v = M.SUELTA;
     document.body.dataset.paso = id; sucio = true; if (O.u) medir();
   }
-  /* El único movimiento: al conectar, la salida baja sola hasta que la unión llega a 0 V. */
-  function arrancar() { const c = circuito(); V.v = 0; V.corre = true; if (quieto) { for (let k = 0; k < 240 * 30 && !M.quieto(V.v, c.e, c.r1, c.r2); k++) V.v = M.paso(V.v, c.e, c.r1, c.r2, 1 / 240); detener(); } sucio = true; }
+  /* El único movimiento: al conectar, la salida sube sola hasta que la unión llega a 0 V. */
+  function arrancar() { const c = circuito(); V.v = M.SUELTA; V.corre = true; if (quieto) { for (let k = 0; k < 240 * 30 && !M.quieto(V.v, c.e, c.r1, c.r2); k++) V.v = M.paso(V.v, c.e, c.r1, c.r2, 1 / 240); detener(); } sucio = true; }
   function detener() { V.corre = false; responde(); lograr(); actualiza(); }
   function animar(dt) { const c = circuito(); for (let k = 0; k < Math.round(dt * 240); k++) V.v = M.paso(V.v, c.e, c.r1, c.r2, 1 / 240); if (M.quieto(V.v, c.e, c.r1, c.r2)) detener(); sucio = true; }
 
@@ -232,7 +232,7 @@
     recta() { noInversor(S().hecho); cuentas(); },
     necesidad() { noInversor(true, true); cuentas(); },
     jala() { const s = S(), D = balancin({ libre: 1, suelto: 1, asa: "s", sal: s.hecho ? "" : "v_sal", union: `v_m = ${cent(vm())} V` }); cuentas(...compara()); asaSalida(D); },
-    conecta() { const s = S(), an = V.corre || s.hecho; if (quieto && s.hecho) { const D = escala(10, 40); raya([[D.xi, Y(.5)], [D.xo, Y(0)]], 2, "tenue", [6, 5]); } balancin({ libre: !s.hecho, suelto: !an, union: s.hecho ? `${R.virtual}: 0 V` : `v_m = ${cent(vm())} V`, sal: s.hecho || !an ? "" : "v_sal" }); cuentas(...compara()); },
+    conecta() { const s = S(), an = V.corre || s.hecho; if (quieto && s.hecho) { const D = escala(10, 40); raya([[D.xi, Y(.5)], [D.xo, Y(M.SUELTA)]], 2, "tenue", [6, 5]); } balancin({ libre: !s.hecho, suelto: !an, union: s.hecho ? `${R.virtual}: 0 V` : `v_m = ${cent(vm())} V`, sal: s.hecho || !an ? "" : "v_sal" }); cuentas(...compara()); },
     balancin() { const s = S(), D = balancin({ union: "v_m = 0 V", asa: s.op && "e" }); cuentas(); if (s.op) asaEntrada(D, -1, 1, .05); },
     union() { const s = S(); balancin({ union: "v_m = 0 V", i: 1, soloR1: !s.hecho }); cuentas(s.hecho ? `R1: 50 µA · R2: 50 µA` : "R1: 50 µA"); },
     metodo() { const s = S(), k = s.k || 0, D = balancin({ oculto: k < 4, asa: s.hecho && "s", union: "v_m = 0 V", i: k > 1 ? 1 : 0, soloR1: k < 3, viva: k === 1 || k === 2 ? 1 : k === 3 ? 2 : 0 }); cuentas(s.hecho ? `<b>G = −${V.r2}/10 = ${n(-V.r2 / 10)}</b>` : k > 1 && llena(R.i, { v: "50" })); if (s.hecho) asaR2(D); },

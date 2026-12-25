@@ -1,0 +1,32 @@
+* Amplificador de instrumentacion. AULA-C, Electronica Analogica, leccion 5.
+* B1, B2 y B3 son el modelo de la leccion: A = 100 000 y salida limitada a 8 V. No son un chip real.
+* V1 es el zumbido comun (60 Hz). Vsep es la separacion v_2 - v_1. Rf1 y Rf2 son los contactos distintos.
+* Corrida 1: como esta. Corrida 2: RG = 5k. Corrida 3: RG = 5k y zumbido de 6.5 V de pico.
+V1   e1 0 SIN(0 1 60)
+Vsep e2 e1 DC 0.4
+Rf1  e1 p1 10k
+Rf2  e2 p2 30k
+B1   a 0 V = min(8, max(-8, 1e5*(V(p1)-V(n1))))
+B2   b 0 V = min(8, max(-8, 1e5*(V(p2)-V(n2))))
+Ra   a n1 20k
+RG   n1 n2 10k
+Rb   n2 b 20k
+* Diferencial de la leccion 4, con ganancia 1
+R1   a n3 10k
+R2   n3 out 10k
+R3   b p3 10k
+R4   p3 0 10k
+B3   out 0 V = min(8, max(-8, 1e5*(V(p3)-V(n3))))
+* 1 pF en cada entrada: ayuda al simulador a converger al salir del limite. No cambia los valores.
+C1   n1 0 1p
+C2   n2 0 1p
+C3   n3 0 1p
+C4   p3 0 1p
+.tran 50u 34m 0 50u
+.control
+run
+meas tran salida FIND v(out) AT=4.16667m
+meas tran va FIND v(a) AT=4.16667m
+meas tran vb FIND v(b) AT=4.16667m
+.endc
+.end

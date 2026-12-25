@@ -38,12 +38,12 @@
       bien: "v_sal marca −2 V. Es la orden que abre la mano. Tú hiciste el trabajo del amplificador.",
       mal: { signo: "Falta el signo: el punto quedó debajo de 0 V.", union: "Eso marca v_m. Lee el extremo derecho de la recta.", entrada: "Esa es la entrada. Lee el extremo derecho de la recta.", otro: "Sigue el punto de la derecha hasta el eje.", ilegible: "Escribe un número, con su signo si hace falta." } },
     { id: "conecta", parte: 2, indice: "Ahora lo hace él", pregunta: "Ahora lo hace el amplificador", simula: "Conectar el amplificador",
-      texto: ["v_sal empieza en 0 V y v_m marca 0.4 V. La entrada + sigue en 0 V.", "La regla no cambia: si + es mayor que −, la salida sube. Si es menor, baja."],
+      texto: ["v_sal empieza en −2.4 V y v_m marca −0.08 V. La entrada + sigue en 0 V.", "La regla no cambia: si + es mayor que −, la salida sube. Si es menor, baja."],
       tarea: "¿Hacia dónde se moverá v_sal?", corto: 1, opciones: [
-        { id: "sube", t: "Subirá", r: "Anotado: sube. Pero 0 V en + es menor que 0.4 V en −. Conéctalo y mira." },
-        { id: "baja", t: "Bajará", bien: 1, r: "Anotado: baja, porque 0 V en + es menor que 0.4 V en −. Conéctalo." },
-        { id: "igual", t: "No se moverá", r: "Anotado: no se mueve. Pero 0 V y 0.4 V son distintos. Conéctalo y mira." }],
-      bien: "Bajó hasta −2 V, donde v_m casi llegó a 0 V. Solo queda a 2 V ÷ 100 000 = 20 µV.</p><p>v_m está en 0 V sin cable a tierra. Se llama <b>tierra virtual</b>.",
+        { id: "sube", t: "Subirá", bien: 1, r: "Anotado: sube, porque 0 V es mayor que −0.08 V. Conéctalo." },
+        { id: "baja", t: "Bajará", r: "Anotado: baja. Pero + es mayor que −. Conéctalo y mira." },
+        { id: "igual", t: "No se moverá", r: "Anotado: no se mueve. Pero las entradas difieren. Conéctalo y mira." }],
+      bien: "Subió hasta −2 V, donde v_m casi llegó a 0 V. Solo queda a 2 V ÷ 100 000 = 20 µV.</p><p>v_m está en 0 V sin cable a tierra. Se llama <b>tierra virtual</b>.",
       nota: "La velocidad es de dibujo. La ganancia interna de 100 000 es un valor de ejemplo." },
     { id: "balancin", parte: 2, indice: "El balancín", pregunta: "La unión no se mueve", libre: 1,
       texto: ["El amplificador sostiene v_m en 0 V. La recta gira ahí, como un balancín.", "Ahora R2 = 20 kΩ. Con 0.5 V de entrada, la salida marca −1 V."],
@@ -56,7 +56,7 @@
       tarea: "¿Por dónde sigue esa corriente?", opciones: [
         { id: "r2", t: "Por R2, hacia la salida", bien: 1, r: "Sí, toda. La entrada − no toma corriente, así que R1 y R2 llevan la misma." },
         { id: "tierra", t: "Se va a tierra, porque v_m está en 0 V", r: "No hay cable de v_m a tierra. Marca 0 V porque la salida lo sostiene." },
-        { id: "menos", t: "Entra al amplificador por la entrada −", r: "Esa entrada no toma corriente. Lo usaste en el seguidor." }] },
+        { id: "menos", t: "Entra al amplificador por la entrada −", r: "Esa entrada no toma corriente. Lo viste en la lección 1." }] },
 
     { id: "metodo", parte: 3, indice: "La cuenta, resuelta", pregunta: "La cuenta, resuelta", libre: 1,
       texto: ["Es el mismo circuito: v_entr = 0.5 V, R1 = 10 kΩ y R2 = 40 kΩ.", "La cuenta va resuelta. Toca para ver cada paso."],
@@ -82,7 +82,7 @@
         eligeb: { e: "0.4", i: "0.04", cuenta: "3 V ÷ 0.04 mA = 75 kΩ. Comprueba: −75/10 · 0.4 V = −3 V.", solucion: ["En R1: 0.4 V ÷ 10 kΩ = 0.04 mA.", "En R2 hay 3 V, de 0 a −3 V.", "R2 = 3 V ÷ 0.04 mA = 75 kΩ."] } },
       mal: { menosUno: "Restaste 1, como en el no inversor. Aquí la ganancia es −R2/R1.", masUno: "Sumaste 1. Aquí la ganancia es −R2/R1, sin el 1.", razon: "Esa es R2 ÷ R1. Falta multiplicar por los 10 kΩ.", reves: "Cambiaste los papeles: R2 es el brazo largo.", signo: "Una resistencia es positiva. El signo lo da la conexión.", otro: "Divide los 3 V de R2 entre la corriente que pasa.", ilegible: "Escribe un número de kiloohms, por ejemplo 20." } },
     { id: "limite", parte: 3, indice: "Una entrada grande", pregunta: "Una entrada demasiado grande", libre: 1,
-      texto: ["Ahora v_entr = {e} V, con R1 = 10 kΩ y R2 = 40 kΩ.", "La alimentación es de ±9 V. La salida llega cuando mucho a ±8 V."], tarea: "¿Cuánto vale v_sal?", campo: { k: "limite", t: "v_sal", u: "V" },
+      texto: ["Ahora v_entr = {e} V, con R1 = 10 kΩ y R2 = 40 kΩ.", "La alimentación es de ±9 V. La salida llega cuando mucho a ±8 V.", "Ojo: cambió el eje. Ahora llega a 12 V."], tarea: "¿Cuánto vale v_sal?", campo: { k: "limite", t: "v_sal", u: "V" },
       ayudas: ["Calcula lo que pide la ganancia, −4.", "Compáralo con el límite de la salida.", "La cuenta pide {pide} V. La salida no llega tan lejos."],
       bien: "{cuenta} La recta ya no cruza en 0 V: v_m marca {vm} V. Se perdió la tierra virtual. Arrastra v_entr y busca dónde empieza.",
       variantes: {
@@ -103,9 +103,9 @@
           bien: "En R2 caen 1.4 V: v_sal = −1.4 V. Es −2 · (0.5 + 0.2) V. Este circuito es un <b>sumador inversor</b>.",
           mal: { signo: "El tamaño es correcto. La salida queda debajo de 0 V.", solo1: "Eso daría v_1 sola. Falta lo que aporta v_2.", entradas: "Sumaste las entradas. Falta la ganancia, −20/10.", otro: "Multiplica 0.07 mA por 20 kΩ y baja desde 0 V.", ilegible: "Escribe un número, con su signo si hace falta." } }] },
     { id: "aparte", parte: 4, indice: "Cada señal por su lado", pregunta: "Cada señal por su lado", libre: 1,
-      texto: ["Por la R1 de v_1 pasan 50 µA. Esa R1 va de 0.5 V a la unión, que está en 0 V.", "Ahora v_2 baja de 0.2 V a 0 V."],
+      texto: ["Por la R1 de v_1 pasan 50 µA.", "Ahora v_2 baja de 0.2 V a 0 V."],
       tarea: "¿Qué pasa con la corriente de v_1?", opciones: [
-        { id: "igual", t: "Sigue en 50 µA", bien: 1, r: "Sí: la unión no se movió. Cada señal aporta lo suyo sin alterar a la otra. Arrastra v_2." },
+        { id: "igual", t: "Sigue en 50 µA", bien: 1, r: "Sí: R1 sigue entre 0.5 V y 0 V. La unión no se movió. Arrastra v_2." },
         { id: "sube", t: "Sube a 70 µA, porque toma la de v_2", r: "R1 sigue entre 0.5 V y 0 V, con 10 kΩ. Arrastra v_2 y mira su recta." },
         { id: "baja", t: "Baja, porque se va por v_2", r: "Entre v_2 y la unión hay 0 V: por ahí no pasa nada. Arrastra v_2." }] },
 

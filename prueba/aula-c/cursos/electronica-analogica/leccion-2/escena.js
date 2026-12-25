@@ -267,9 +267,9 @@
     letra(`${R.conSeguidor} (2 y 3)`, O.x, f2 - (m ? 19 : 30), { c: "tenue" }); fuente(F, f2, .5, o); raya([[F.b, f2], [F.xa, f2]], 2.25, "tinta"); const T = triangulo(F.xa, F.xb, f2); raya([[F.xb, T.yc], [F.n, T.yc]], 2.25, "tinta"); raya([[F.o, T.yc], [F.o, T.yb], [F.xa - 10, T.yb], [F.xa - 10, T.yi], [F.xa, T.yi]], 2.25, "tinta"); nodo(F.o, T.yc); carga(F, T.yc, F.n, { mudo: 1 });
   }
   function panelesDos(c) {
-    const m = O.m, w = O.u / 2, D = [columnas(O.x + 8, w - 26), columnas(O.x + w + 18, w - 26)]; ejes(D.flatMap((d) => [d.a, d.b]), { mudo: 1 }); const f = [V.c, V.f];
-    raya([[O.x, Y(.5)], [O.x + O.u, Y(.5)]], 1.5, "tenue", [6, 5]); [V.c, V.f] = [0, 0]; directo(c, { chico: 1, sinV: 1, caja: false }, D[0]); [V.c, V.f] = [1, 1]; directo(c, { chico: 1, sinV: 1, caja: false, queda: 1, corriente: 1 }, D[1]); [V.c, V.f] = f;
-    D.forEach((d, k) => { letra(k ? R.con : R.sin, O.x + w * (k + .5), O.y - (m ? 14 : 20), { al: "center", b: 1, t: tl() }); letra("R_f", (d.a + d.b) / 2, O.ys - (m ? 18 : 24), { al: "center", b: 1, c: "guinda", t: tl() }); letra("R_c", (k ? d.n : d.n + d.hueco) + d.wc + d.wr / 2, O.ys - (m ? 18 : 24), { al: "center", b: 1, c: "azul", t: tl() }); letra(k ? R.i1 : R.i0, O.x + w * (k + .5), O.ys + (m ? 44 : 62), { al: "center", b: 1, t: tl() }); });
+    const m = O.m, w = O.u / 2, D = [columnas(O.x + 8, w - 26), columnas(O.x + w + 18, w - 26)]; ejes(D.flatMap((d) => [d.a, d.b]), { mudo: 1 }); const f = [V.c, V.f], ya = S().hecho;
+    raya([[O.x, Y(.5)], [O.x + O.u, Y(.5)]], 1.5, "tenue", [6, 5]); [V.c, V.f] = [0, 0]; directo(c, { chico: 1, sinV: 1, caja: false }, D[0]); [V.c, V.f] = [1, 1]; directo(c, { chico: 1, sinV: 1, caja: false, queda: 1, corriente: ya }, D[1]); [V.c, V.f] = f;
+    D.forEach((d, k) => { letra(k ? R.con : R.sin, O.x + w * (k + .5), O.y - (m ? 14 : 20), { al: "center", b: 1, t: tl() }); letra("R_f", (d.a + d.b) / 2, O.ys - (m ? 18 : 24), { al: "center", b: 1, c: "guinda", t: tl() }); letra("R_c", (k ? d.n : d.n + d.hueco) + d.wc + d.wr / 2, O.ys - (m ? 18 : 24), { al: "center", b: 1, c: "azul", t: tl() }); if (ya) letra(k ? R.i1 : R.i0, O.x + w * (k + .5), O.ys + (m ? 44 : 62), { al: "center", b: 1, t: tl() }); });
   }
   const colD = (D = O.D) => [D.a, D.b, D.n + D.wc, D.n + D.wc + D.wr], colS = (D = O.F) => [D.a, D.b, D.xa, D.xb, D.n + D.wc, D.n + D.wc + D.wr];
   const E = {

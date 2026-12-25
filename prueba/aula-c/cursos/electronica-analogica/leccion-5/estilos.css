@@ -1,0 +1,9 @@
+@import url("../../comun-lecciones/estilos.css");
+:root{--ipn-azul:#1d5f8f;--azul:var(--ipn-azul)}:root[data-tema=oscuro]{--ipn-azul:#8cc6ef}
+#cuentas p{font-size:var(--t2);line-height:1.5;color:var(--tinta);font-variant-numeric:tabular-nums}
+.v{white-space:nowrap}sub{font-size:.75em;line-height:0;vertical-align:-.28em}a.liga{display:inline-flex;align-items:center;min-height:44px}button[aria-disabled=true]{opacity:.5;cursor:default}
+button[aria-pressed=true]{border-color:var(--tinta);outline:1px solid var(--tinta)}
+@media(max-width:860px){#cuentas p{font-size:var(--t1);line-height:1.4}#panel{line-height:1.42}.texto{gap:6px}#cuerpo{gap:10px}form{gap:10px}
+  body[data-paso=simulador] main{grid-template-rows:minmax(250px,40%) minmax(0,1fr)}}
+.fuera{display:none}
+@media(max-width:860px){html body[data-paso=simulador]:has(td input) main{grid-template-rows:minmax(210px,30%) minmax(0,1fr)}}

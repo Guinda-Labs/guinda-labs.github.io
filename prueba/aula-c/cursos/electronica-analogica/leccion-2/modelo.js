@@ -35,7 +35,7 @@
     dentro: p("V", .375, { llega: .125, total: .5, cero: 0 }),
     corriente: p("µA", 10, { soloRf: .5 / 30 * 1000, soloRc: 25, mili: .01 }, .11),
     llega: p("V", .2, { enRf: .3, entreRf: .5 * 20 / 30, antes: .125 }),
-    elige: p("kΩ", 270, { razon: 9, sinSumar: 27, invertido: 10 / 3, total: 300 }, 1.01), eligeb: p("kΩ", 120, { razon: 4, sinSumar: 24, invertido: 7.5, total: 150 }, 1.01),
+    elige: p("kΩ", 270, { megas: .27, razon: 9, sinSumar: 27, invertido: 10 / 3, total: 300 }, 1.01), eligeb: p("kΩ", 120, { megas: .12, razon: 4, sinSumar: 24, invertido: 7.5, total: 150 }, 1.01),
     intermedio: p("V", .5, { cuatro: 2, directo: .125, cero: 0 }),
     uno: p("", 1, { cero: 0, cuatro: 4, dos: 2 }, 1e-9),
     limite: p("V", .2, { ideal: .5, corriente: 50 }), limiteb: p("V", .1, { ideal: .5, corriente: 100 }),
