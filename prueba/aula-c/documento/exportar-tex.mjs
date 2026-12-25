@@ -16,7 +16,7 @@ function lineaTex(linea) {
   return escapeTex(linea.trim());
 }
 
-export function exportarTex(texto, nombre = 'Documento AULA-C') {
+export function exportarTex(texto, nombre = 'Documento AULA-C', { enlaces = [] } = {}) {
   const fuente = String(texto).replace(/\r\n?/g, '\n');
   const partes = fuente.match(/^---\s*\n([\s\S]*?)\n---\s*(?:\n|$)([\s\S]*)$/);
   const cuerpo = partes ? partes[2] : fuente;
@@ -30,7 +30,11 @@ export function exportarTex(texto, nombre = 'Documento AULA-C') {
       if (codigo) { bloques.push(`\\begin{verbatim}\n${lineasCodigo.join('\n')}\n\\end{verbatim}`); lineasCodigo = []; }
       codigo = !codigo;
     } else if (codigo) lineasCodigo.push(linea);
-    else bloques.push(lineaTex(linea));
+    else bloques.push(lineaTex(linea.replace(/\{\{enlace:([A-Za-z][A-Za-z0-9_]*)\}\}/g, (_, id) => {
+      const e = enlaces.find(e => e.id === id);
+      if (e?.reporte.tipo !== 'valor' || !Number.isFinite(e.estado?.actual)) throw new Error(`No se puede exportar el enlace ${id}: falta un valor vigente.`);
+      return String(e.estado.actual) + (e.reporte.unidad ? ` ${e.reporte.unidad}` : '');
+    })));
   }
   if (lineasCodigo.length) bloques.push(`\\begin{verbatim}\n${lineasCodigo.join('\n')}\n\\end{verbatim}`);
   const main = [

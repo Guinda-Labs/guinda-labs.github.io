@@ -7,3 +7,5 @@
 .opciones small{display:block;font-size:var(--t1);color:var(--guinda);width:100%}.opciones button:has(small){flex-wrap:wrap}#regla{height:56px}#regla svg{max-width:100%}
 #cuentas dl.par{display:grid;grid-template-columns:auto 1fr;column-gap:10px;row-gap:4px;align-items:baseline}#cuentas .par dt{margin:0;white-space:nowrap}#cuentas dd{white-space:nowrap}
 @media (max-width:860px){.formula{font-size:var(--t3)}.razon{font-size:var(--t1)}#cuentas dl.par{column-gap:6px;row-gap:0}#cuentas .par dd{font-size:var(--t1)}}
+/* Reserva aire a la derecha aun cuando el número llena toda la columna. */
+@media (max-width:860px){#cuentas{max-width:calc(100% - 8px)}#cuentas dl.sim{grid-template-columns:auto minmax(0,1fr)}#cuentas dl.par{grid-template-columns:auto minmax(0,1fr)}#cuentas .par dd{white-space:normal;overflow-wrap:anywhere}}

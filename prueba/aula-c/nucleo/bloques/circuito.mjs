@@ -5,7 +5,7 @@ export function montarCircuito(elemento, estado = {}, anfitrion = {}) {
   return montar(elemento, { version: 1, modo: 'incrustado', ...estado }, anfitrion, (host, s, api) => {
     const iframe = document.createElement('iframe');
     iframe.title = 'Circuito de Laboratorios';
-    iframe.src = new URL('../../lab/?incrustado=1', import.meta.url).href;
+    iframe.src = new URL('../../lab/index.html?incrustado=1', import.meta.url).href;
     iframe.dataset.modo = api.modo;
     iframe.style.cssText = 'display:block;width:100%;height:230px;border:0';
     iframe.hidden = api.modo === 'miniatura';

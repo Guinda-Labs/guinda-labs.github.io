@@ -729,6 +729,7 @@ capturaDialog.querySelector('[data-save]').onclick=async()=>{try{const titulo=ca
  }catch(error){console.error('[Captura osciloscopio]',{error:error.message});status('No se pudo guardar la captura: '+error.message);}};
 // App de escritorio (?escritorio=1): la ventana abre y guarda el circuito en la carpeta del proyecto.
 if(new URLSearchParams(location.search).get('escritorio')==='1'){
+ document.documentElement.dataset.escritorio='1';
  const pantalla={alCambiar:null,alGuardar:null,
   async poner(contenido){let c=JSON.parse(contenido);circuit=validar(c);selected=null;change();undoStack=[];redoStack=[];snapshot=JSON.stringify(circuit);fitPractice();if(circuit.components.length)await simulate();},
   async contenido(){return JSON.stringify(circuit,null,1)+'\n';},huella:()=>JSON.stringify(circuit),guardado(){modificado=false;},

@@ -123,7 +123,7 @@
   function incognita(x, s) { const h = (O.y0 - O.y) * .3, y = Y(0); raya([[x, y - h], [x, y + h]], 2, "tenue", [2, 5]); K.punto(g, x, y, 14, K.tono("fondo")); letra("?", x, y, { al: "center", b: 1, t: 18 }); if (s) letra(s, x - 18, y - (O.m ? 13 : 16), { al: "right", b: 1, t: tl() }); }
   /* Rótulo de un extremo: del lado de afuera de la recta, para que no la pise. */
   const rotIzq = (s, x, v, sube, asa) => letra(s, x + (asa ? 20 : O.m ? -6 : -4), Y(v) + (sube ? -1 : 1) * (asa ? 19 : O.m ? 14 : 18), { b: 1, t: tl(), c: circuito().rf ? "tinta" : "azul" });
-  const rotDer = (s, x, v, sube, asa) => letra(s, x + (asa ? -20 : O.m ? 16 : 24), Y(v) + (sube ? -1 : 1) * (asa ? 22 : O.m ? 15 : 20), { al: "right", b: 1, t: tl(), c: "guinda" });
+  const rotDer = (s, x, v, sube, asa) => letra(s, x + (asa ? -20 : O.m ? 16 : 24), Math.min(Y(v) + (sube ? -1 : 1) * (asa ? 22 : O.m ? 15 : 20), O.ys - (O.m ? 34 : 42)), { al: "right", b: 1, t: tl(), c: "guinda" });
   function segmento(a, va, b, vb, c, w = 4.5) { raya([[a, Y(va)], [b, Y(vb)]], w, c); }
 
   /* ── El esquema: R1 y R2 en fila, la entrada − colgada de la unión, + a tierra y la salida al final de R2 ── */
@@ -145,7 +145,7 @@
     if (o.mudo) return;
     const med = (a, b) => (a + b) / 2, valor = (s, a, b) => { g.font = `400 ${tl()}px Aula`; const w = g.measureText(s).width / 2; letra(s, Math.min(med(a, b), b - 6 - w), ys + nb, { al: "center", t: tl() }); };
     letra("R1", med(xr, xp), ys - na, { al: "center", b: 1, c: "azul", t: tl() }); valor(`${n(c.r1)} kΩ`, xr, xp); if (c.rf) { letra("R_f", med(xi, xr), ys - na, { al: "center", b: 1, t: tl() }); valor(`${n(c.rf)} kΩ`, xi, xr); }
-    letra("R2", med(xp, xo), ys - na, { al: "center", b: 1, c: "guinda", t: tl() }); letra(o.tapaR2 ? "?" : `${n(V.r2)} kΩ`, Math.max(med(xp, xo), xa + 30), ys + nb, { al: "center", t: tl(), b: o.tapaR2 });
+    letra("R2", med(xp, xo), ys - na, { al: "center", b: 1, c: "guinda", t: tl() }); letra(o.tapaR2 ? "?" : `${n(V.r2)} kΩ`, Math.max(med(xp, xo), xa + 36), ys + nb, { al: "center", t: tl(), b: o.tapaR2 });
     if (o.dos) { letra("v_1", xi - 11, ys, { al: "right", b: 1, t: tl() }); letra("v_2", xi - 11, yi, { al: "right", b: 1, t: tl() }); } else if (!o.noInv) letra(c.rf ? "v_f" : "v_entr", xp - xi < 60 ? xi + (m ? 6 : 8) : xi - 2, ys - na, { al: c.rf || xp - xi < 60 ? "right" : "center", b: 1, t: tl() });
     letra("v_sal", o.suelto ? xo + (m ? 20 : 26) : xo - 6, o.suelto ? ys + nb : yc + (m ? 13 : 17), { al: "right", b: 1, t: tl() });
   }

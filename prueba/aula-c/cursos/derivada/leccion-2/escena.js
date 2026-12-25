@@ -113,7 +113,7 @@
 
   /* ── Figura ── */
   let O = {}, cajas = [], sucio = true, previo = 0; const movil = () => L.w < 520;
-  function medir() { L.ajustar(); const m = movil(), izq = 72, cu = m ? 126 : 164, arr = 30, aba = m ? 36 : 48, hueco = m ? 36 : 48, u = Math.max(12, Math.min((L.h - arr - aba) / 10, (L.w - izq - hueco - cu) / 6)), sobra = L.w - izq - hueco - cu - 6 * u; O = { x: izq + Math.max(0, m ? sobra / 2 : sobra / 2), y: arr, u, w: 6 * u, h: 10 * u, cu }; O.cx = O.x + O.w + hueco; $("cuentas").style.cssText = `transform:translate(${O.cx}px,${O.y - 6}px);width:${cu}px`; sucio = true; dibujar(); }
+  function medir() { L.ajustar(); const m = movil(), izq = 72, cu = m ? 126 : 164, arr = 30, aba = m ? 36 : 48, hueco = m ? 36 : 48, u = Math.max(12, Math.min((L.h - arr - aba) / 10, (L.w - izq - hueco - cu - 8) / 6)), sobra = L.w - izq - hueco - cu - 8 - 6 * u; O = { x: izq + Math.max(0, m ? sobra / 2 : sobra / 2), y: arr, u, w: 6 * u, h: 10 * u, cu }; O.cx = O.x + O.w + hueco; $("cuentas").style.cssText = `transform:translate(${O.cx}px,${O.y - 6}px);width:${cu}px`; sucio = true; dibujar(); }
   let vista = M.vista(1), textos = {}; const rot = (v) => textos[v] || n(v); const X = (t) => O.x + ((t - vista.t0) / vista.an) * O.w, Y = (s) => O.y + O.h - ((s - vista.s0) / vista.al) * O.h, pxT = () => O.w / vista.an;
   function letra(s, x, y, o = {}) {
     const t = o.t || 14; g.font = `${o.b ? 700 : 400} ${t}px Aula, AulaMat, "Segoe UI", sans-serif`; g.textAlign = o.al || "left"; g.textBaseline = "middle"; const a = g.measureText(s).width, x0 = o.al === "right" ? x - a : o.al === "center" ? x - a / 2 : x;

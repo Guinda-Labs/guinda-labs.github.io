@@ -1,5 +1,7 @@
 (function (raiz) {
   const E = {};
+  E.cambiarSigno = txt => /^[-−]/.test(String(txt).trim()) ? String(txt).trim().slice(1) : "-" + String(txt).trim();
+  E.admiteNegativo = q => !!q && (q.bien < 0 || q.min < 0);
   E.leer = (txt, sufijo, unidades, redondear = v => v) => {
     const q = String(txt).trim().toLowerCase().replace(/−|–/g, "-").replace(/,/g, ".").replace(sufijo, "").replace(/÷/g, "/").replace(/\s+/g, "");
     const m = q.match(/^(-?\d*\.?\d+)(?:\/(-?\d*\.?\d+))?([a-zµμω]*)$/);

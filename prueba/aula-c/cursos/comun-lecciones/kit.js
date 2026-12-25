@@ -11,8 +11,8 @@
   K.lienzo = (cv) => { const g = cv.getContext("2d"), o = { g, w: 0, h: 0 }; o.ajustar = () => { const r = cv.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1); o.w = r.width; o.h = r.height; cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); g.setTransform(d, 0, 0, d, 0, 0); g.lineCap = g.lineJoin = "round"; }; return o; };
   K.linea = (g, pts, ancho, estilo, guion) => { if (pts.length < 2) return; g.save(); g.lineWidth = ancho; g.strokeStyle = estilo; if (guion) { g.lineCap = "butt"; g.setLineDash(guion); } g.beginPath(); pts.forEach((p, j) => (j ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.stroke(); g.restore(); };
   K.punto = (g, x, y, r, estilo) => { g.fillStyle = estilo; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
-  const capa = $("encima"), vivos = new Map(); let usados = new Set();
-  K.empiezaCuadro = () => { usados = new Set(); };
+  const capa = $("encima"), vivos = new Map(); let usados = new Set(), ancho = 0, alto = 0;
+  K.empiezaCuadro = () => { usados = new Set(); ancho = capa.clientWidth; alto = capa.clientHeight; };
   K.terminaCuadro = () => { for (const [k, el] of vivos) if (!usados.has(k)) { el.remove(); vivos.delete(k); } };
   /* Asa: lo ámbar es lo que se puede agarrar, con dedo, ratón o flechas. */
   K.asa = (k, x, y, o) => {
@@ -25,7 +25,10 @@
       d.addEventListener("keydown", (e) => { const q = d._o, s = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 5, PageDown: -5 }[e.key], v = s ? q.valor + s * q.paso : e.key === "Home" ? q.min : e.key === "End" ? q.max : null; if (v === null) return; e.preventDefault(); q.poner(K.lim(v, q.min, q.max)); q.suelta?.(true); });
       d.dataset.k = k; capa.appendChild(d); vivos.set(k, d);
     }
-    el._o = o; el.classList.toggle("llama", !!o.llama); el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
+    // La zona de toque queda dentro; el punto conserva su posición matemática.
+    const sx = K.lim(x, 26, ancho - 26), sy = K.lim(y, 26, alto - 26);
+    el._o = o; el.classList.toggle("llama", !!o.llama); el.style.transform = `translate3d(${sx.toFixed(1)}px,${sy.toFixed(1)}px,0)`;
+    el.style.setProperty("--ipn-asa-dx", (x - sx).toFixed(1) + "px"); el.style.setProperty("--ipn-asa-dy", (y - sy).toFixed(1) + "px");
     const a = { "aria-label": o.etiqueta, "aria-valuemin": o.min, "aria-valuemax": o.max, "aria-valuenow": +o.valor.toFixed(3), "aria-valuetext": o.texto }; for (const n in a) if (el.getAttribute(n) !== String(a[n])) el.setAttribute(n, a[n]); return el;
   };
   window.Kit = K;

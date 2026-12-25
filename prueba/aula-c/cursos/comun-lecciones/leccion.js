@@ -26,6 +26,40 @@
     function pedirAyuda(destino) { S().ay = (S().ay || 0) + 1; guardar(); pintar(); const a = $("ayudas"); (a.querySelector("button") || destino())?.focus({preventScroll:true}); a.scrollIntoView({block:"nearest"}); }
     function repetir() { const v = S().variante; estado()[p().id] = v ? {variante:v} : {}; entrar(); actualiza(); alInicio(); }
     function iniciar() {
+      const cuerpo = $("cuerpo"), altoInicial = innerHeight;
+      const campoVisible = () => {
+        const activo = document.activeElement, e = activo?.dataset.signo ? $(activo.dataset.signo) : activo, campo = e?.matches("#cuerpo input") && !e.readOnly;
+        const alto = Math.min(innerHeight, window.visualViewport?.height || innerHeight);
+        document.body.toggleAttribute("data-teclado", !!campo && alto < altoInicial * .7);
+        if (campo) {
+          const panel = $("panel"), r = e.getBoundingClientRect(), c = panel.getBoundingClientRect();
+          if (r.bottom > c.bottom - 8) panel.scrollTop += r.bottom - c.bottom + 8;
+          else if (r.top < c.top + 8) panel.scrollTop -= c.top - r.top + 8;
+        }
+      };
+      cuerpo.addEventListener("focusin", campoVisible);
+      cuerpo.addEventListener("focusout", () => queueMicrotask(campoVisible));
+      window.addEventListener("resize", campoVisible);
+      window.visualViewport?.addEventListener("resize", campoVisible);
+      // WebKit puede actualizar el panel antes de notificar visualViewport.
+      new ResizeObserver(() => requestAnimationFrame(campoVisible)).observe($("panel"));
+      const signos = () => {
+        const q = p(), s = S();
+        for (const e of cuerpo.querySelectorAll("input[data-v]")) {
+          if (e.readOnly || e.disabled || e.nextElementSibling?.dataset.signo === e.id) continue;
+          let k = e.dataset.v;
+          if (!M.preguntas[k]) {
+            k = q.variantes ? s.variante || (M.preguntas[q.id + "a"] ? q.id + "a" : q.id) : q.huecos ? q.id + ((s.k || 0) + 1) : q.id;
+          }
+          if (!Entrada.admiteNegativo(M.preguntas[k])) continue;
+          e.inputMode = "decimal";
+          const b = document.createElement("button"); b.type = "button"; b.textContent = "±"; b.dataset.signo = e.id;
+          b.setAttribute("aria-label", "Cambiar el signo de " + (e.labels?.[0]?.textContent || e.getAttribute("aria-label") || "la respuesta"));
+          b.addEventListener("click", () => { e.value = Entrada.cambiarSigno(e.value); e.dispatchEvent(new Event("input", {bubbles:true})); e.focus({preventScroll:true}); campoVisible(); });
+          e.after(b);
+        }
+      };
+      new MutationObserver(signos).observe(cuerpo, {childList:true, subtree:true});
       $("cuerpo").addEventListener("input", e => { const k = e.target.dataset.v; if(k) { (S().val ||= {})[k] = e.target.value; guardar(); } });
       let tema = null; try { tema = localStorage.getItem("aula-tema"); } catch { /* almacenamiento opcional */ } if (tema !== "claro" && tema !== "oscuro") tema = matchMedia("(prefers-color-scheme:dark)").matches ? "oscuro" : "claro";
       const vestir = () => { document.documentElement.dataset.tema = tema; K.leerColores(); ensuciar(); }; $("tema").onclick = () => { tema = tema === "claro" ? "oscuro" : "claro"; try { localStorage.setItem("aula-tema", tema); } catch { /* almacenamiento opcional */ } vestir(); };

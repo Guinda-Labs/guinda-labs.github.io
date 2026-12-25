@@ -3,6 +3,7 @@ import { parse, verificar } from '../documento/formato.mjs';
 import { montarCircuito } from '../nucleo/bloques/circuito.mjs';
 import { montarFigura } from '../nucleo/bloques/figura.mjs';
 import { crearAnfitrion } from '../app-local/anfitrion.mjs';
+import { exportarTex } from '../documento/exportar-tex.mjs';
 
 const $ = (s, r = globalThis.document) => r?.querySelector(s);
 const hoja = $('#canvas'), estado = $('#guardado');
@@ -12,6 +13,7 @@ const DEFAULT = `---\naulac: 1\ntitulo: Práctica 5\n---\n\n# Práctica 5\n\n## 
 let nombre = 'practica-5-rlc.aulac', fuente = '', circuitos = {}, capturas = {}, dirty = false, timer;
 let metaAulac = 'aulac: 1\ntitulo: Práctica 5';
 let anfitrionPromesa, anfitrionActual, archivoLocal = null, guardando = false;
+let enlacesActuales = [];
 const obtenerAnfitrion = () => anfitrionPromesa ??= crearAnfitrion().then(anfitrion => (anfitrionActual = anfitrion));
 const errorFolio = (code, message) => Object.assign(new Error(message), { code });
 const encoder = new TextEncoder();
@@ -220,13 +222,22 @@ archivo.addEventListener('change', async () => {
   catch (e) { console.error('Folio: fallo al abrir documento', { archivo: f.name, message: e.message, stack: e.stack }); estado.textContent = `No se pudo abrir: ${e.message}`; }
 });
 
+function descargarLatex() {
+  const proyecto = exportarTex(serializarFolio(hoja), nombre, { enlaces: enlacesActuales });
+  // El archivo de datos está vacío; la descarga individual debe compilar por sí sola.
+  const tex = proyecto.archivos.find(a => a.ruta === 'main.tex').contenido.replace('\\input{datos/datos.tex}\n', '');
+  const url = URL.createObjectURL(new Blob([tex], { type: 'text/x-tex' }));
+  const a = document.createElement('a'); a.href = url; a.download = nombre.replace(/\.aulac$/i, '.tex'); a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 function menuPropio(btn) {
   document.querySelector('.pop-folio')?.remove();
   const pop = document.createElement('div'); pop.className = 'pop pop-folio'; pop.setAttribute('role', 'menu');
-  const items = btn.dataset.menu === 'exportar' ? [['Exportar PDF','pdf']] : [['Nuevo documento','nuevo'],['Abrir…','abrir'],['Guardar .aulac','guardar']];
+  const items = btn.dataset.menu === 'exportar' ? [['Exportar PDF','pdf'],[pantalla?.textos?.exportarLatex || 'Exportar LaTeX','tex']] : [['Nuevo documento','nuevo'],['Abrir…','abrir'],['Guardar .aulac','guardar']];
   for (const [label, act] of items) { const b = document.createElement('button'); b.type = 'button'; b.className = 'it'; b.setAttribute('role','menuitem'); b.textContent = label; b.dataset.act = act; pop.append(b); }
   document.body.append(pop); const r = btn.getBoundingClientRect(); pop.style.top = `${r.bottom + 4}px`; pop.style.left = `${Math.min(r.left, innerWidth - 220)}px`;
-  pop.addEventListener('click', e => { const act = e.target.closest('[data-act]')?.dataset.act; pop.remove(); if (act === 'abrir') abrirFolio().catch(mostrarError); if (act === 'guardar') guardarFolio().catch(mostrarError); if (act === 'pdf') print(); if (act === 'nuevo' && pantalla?.alNuevo) pantalla.alNuevo(); else if (act === 'nuevo') { instalarFuente(DEFAULT, { nombre:'sin-titulo.aulac', circuitos:{}, capturas:{} }); archivoLocal = null; } });
+  pop.addEventListener('click', e => { e.stopPropagation(); const act = e.target.closest('[data-act]')?.dataset.act; pop.remove(); if (act === 'abrir') abrirFolio().catch(mostrarError); if (act === 'guardar') guardarFolio().catch(mostrarError); if (act === 'pdf') print(); if (act === 'tex') { try { descargarLatex(); } catch (error) { mostrarError(error); } } if (act === 'nuevo' && pantalla?.alNuevo) pantalla.alNuevo(); else if (act === 'nuevo') { instalarFuente(DEFAULT, { nombre:'sin-titulo.aulac', circuitos:{}, capturas:{} }); archivoLocal = null; } });
 }
 
 function mostrarError(error) {
@@ -264,6 +275,7 @@ if (pantalla) {
     huella: () => serializarFolio(hoja),
     guardado() { dirty = false; estado.textContent = 'Guardado'; },
     enlaces(lista) {
+      enlacesActuales = lista;
       for (const n of hoja.querySelectorAll('[data-enlace]')) {
         const e = lista.find(e => e.id === n.dataset.enlace), s = e?.estado;
         n.toggleAttribute('data-figura', e?.reporte.tipo === 'figura');
@@ -274,7 +286,7 @@ if (pantalla) {
         const valor = (v, anterior) => {
           const nodo = document.createElement(anterior ? 'del' : 'span');
           if (e.reporte.tipo === 'figura') { const img = document.createElement('img'); img.src = URL.createObjectURL(new Blob([new Uint8Array(v)], { type: 'image/png' })); img.alt = `${anterior ? 'Figura anterior' : 'Figura actual'} de ${e.octave.archivo}`; img.style.maxWidth = '100%'; if (anterior) nodo.append('Figura anterior '); nodo.append(img); }
-          else nodo.textContent = String(v);
+          else nodo.textContent = String(v) + (!anterior && e.reporte.unidad ? ` ${e.reporte.unidad}` : '');
           return nodo;
         };
         if (s.anterior !== undefined) n.append(valor(s.anterior, true), ' ');

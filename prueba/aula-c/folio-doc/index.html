@@ -128,7 +128,9 @@ svg .p1{fill:var(--aulac-canal1)}svg .p2{fill:var(--aulac-canal2)}svg .tp1{fill:
 .rad{border-top:1px solid currentColor;padding:0 2px}
 .men{display:inline-block;padding:0 6px;border-radius:4px;background:var(--aulac-superficie2);border:1px solid var(--aulac-superficie3);font:11pt var(--aulac-serif);white-space:nowrap;cursor:default}
 .men::before{content:"@";font:600 .8em var(--aulac-sans);color:var(--aulac-acento);margin-right:2px}
-.men[data-enlace] del{margin-inline-end:var(--ipn-esp-2);color:var(--ipn-tenue)}
+.men[data-enlace]::before{content:none}
+.men[data-enlace] del{margin-inline-end:var(--ipn-esp-2, .5em);color:var(--ipn-tenue)}
+@media print{.men[data-enlace] del,.men[data-enlace] small{display:none}.men[data-enlace]{border:0;background:none;padding:0}}
 .men[data-enlace][data-figura]{display:block;max-width:100%;white-space:normal}
 .ref{color:var(--aulac-acento);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 .tabla .tc{overflow-x:auto}
@@ -434,7 +436,7 @@ function bode(R,sel){
 /* ---- estado vivo ---- */
 function pinta(){
   const c=calc(S.R),kr=fmt(S.R/1000,1)+' kΩ';
-  $$('[data-v]').forEach(e=>{const v=e.dataset.v;e.textContent=v==='R1'?'R₁ = '+kr:v==='f0'?'f₀ = '+fmt(c.f0,0)+' Hz':'ζ = '+fmt(c.z,2)});
+  $$('[data-v]:not([data-enlace])').forEach(e=>{const v=e.dataset.v;e.textContent=v==='R1'?'R₁ = '+kr:v==='f0'?'f₀ = '+fmt(c.f0,0)+' Hz':'ζ = '+fmt(c.z,2)});
   $$('[data-lab="R1"]').forEach(e=>e.textContent='R1 = '+kr);
   $$('[data-lab="VR"]').forEach(e=>e.textContent='VR = 1,00 V');$$('[data-lab="VC"]').forEach(e=>e.textContent='VC = '+fmt(Z0/S.R,2)+' V');
   const fs=c.f0*0.9972,zs=c.z*1.004,hs=-20*Math.log10(2*zs);

@@ -352,6 +352,10 @@ dialog.catalogo-popup{width:min(860px,calc(100vw - 48px));max-width:calc(100vw -
 .instrumento-panel .ana-tabs button{flex:1 1 auto;min-width:0;white-space:normal;line-height:1.2}
 .instrumentos-rail section:first-child button:first-child{height:auto;min-height:40px}
 .instrumentos-rail section:first-child button:first-child span{white-space:normal;text-overflow:clip}
+/* En la ventana de escritorio el riel tiene menos alto que la pantalla completa. */
+html[data-escritorio] .instrumentos-rail{overflow-y:auto;overflow-x:hidden}
+html[data-escritorio] .instrumentos-rail button{height:auto;min-height:38px;padding:var(--ipn-esp-1);flex-shrink:0}
+html[data-escritorio] .instrumentos-rail button span{line-height:14px;font-size:11px;flex-shrink:0}
 /* R23 · pestaña Campo (escena 3D en el panel de Análisis; cabe a 210–300 px) */
 #analisisContenido .campo{display:grid;gap:12px;min-width:0}
 #analisisContenido .campo-lienzo{display:block;width:100%;aspect-ratio:4/3;min-height:0;border-radius:var(--aulac-r2);background:var(--aulac-superficie2);touch-action:none;cursor:grab}
