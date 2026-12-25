@@ -274,8 +274,8 @@
   
  function recorteCalendario(eventos) {
  if (!eventos.length) return null;
- var e = eventos[0], fecha = new Date(e.desde + 'T00:00:00').toLocaleDateString('es-MX', {day:'numeric', month:'long', year:'numeric'});
- var texto = traducir('sate.calendario.recorte', {proceso:e.titulo, fecha:fecha});
+ var e = eventos[0], enCurso = e.desde <= raiz.SATE.calendario.hoy(), fecha = new Date((enCurso ? e.hasta : e.desde) + 'T00:00:00').toLocaleDateString('es-MX', {day:'numeric', month:'long', year:'numeric'});
+ var texto = traducir(enCurso ? 'sate.calendario.recorte_ahora' : 'sate.calendario.recorte', {proceso:e.titulo, fecha:fecha});
  var b = el('button', {type:'button', class:'sate-recorte-calendario', 'aria-label':traducir('sate.calendario.recorte_abrir', {proceso:e.titulo, fecha:fecha}), title:texto}, [
  el('span', {class:'sate-recorte-calendario__texto', texto:texto})
  ]);
@@ -821,6 +821,20 @@ function cuadriculaHorario(all,op){
  return items;
 }
 
+ 
+ 
+function calcularRitmo({falta,meta,ritmo,historicos=[],enCurso=null,carga=null,limite=null}){
+ const dato=v=>v!=null&&Number.isFinite(+v), listo=dato(falta)&&falta>0&&dato(meta);
+ const cerrar=(n,extra)=>({n,fin:meta+n-1,rebasa:dato(limite)&&meta+n-1>limite,...extra});
+ const directo=c=>listo&&c>0?cerrar(Math.ceil(falta/c-1e-9),{creditos:+c}):null;
+ let aprueba=null;
+ if(listo&&enCurso>0){
+ const restan=Math.max(0,falta-enCurso), base=[...historicos.slice(-2),enCurso], prom=base.reduce((a,b)=>a+b,0)/base.length;
+ const mas=Math.max(0,Math.ceil(restan/prom-1e-9));
+ aprueba=cerrar(1+mas,{creditos:prom,restan,mas});
+ }
+ return {ritmo:directo(ritmo),aprueba,mantiene:directo(enCurso),control:directo(carga)};
+}
 function indicadoresTrayectoria(D,{esc,fmtCr,info,SATE}){
  const f2=v=>v==null||!isFinite(v)?'—':(+v).toFixed(2);
  const kpi=(lbl,val,viz,sub='',ayuda='',cls='')=>`<div class="kpi"><span>${lbl}${ayuda?' '+info(ayuda):''}</span><div class="kpi-v"><b class="${cls}">${val}</b>${viz||''}</div>${sub?`<small>${sub}</small>`:''}</div>`;
@@ -841,7 +855,7 @@ function indicadoresTrayectoria(D,{esc,fmtCr,info,SATE}){
       ${kpi(D.rows.some(r=>r.sim)?'Promedio sin reprobadas · simulado':'Promedio sin reprobadas',f2(D.media),regla(D.media),dTxt,`Promedio de tus ${D.rows.length} materias acreditadas (incluye equivalencias y revalidaciones). A diferencia del promedio oficial, no cuenta reprobadas ni no acreditadas: las que debes se acreditarán con calificación aprobatoria.`)}
       ${kpi('Tus calificaciones',moda!=null&&D.rows.length?String(moda):'—',hist,moda!=null&&D.rows.length?`la más frecuente · mediana ${f2(D.mediana)}`:'',`Cuántas materias aprobaste con cada calificación, de 6 a 10. Desviación estándar: ${f2(D.sd)} (entre más baja, más parejas).`)}
       ${kpi('En ordinario',pct!=null?pct+' %':'—',anillo,otras.length?otras.map(([n,l])=>`<span class="k-chip">${n} ${l}</span>`).join(' '):'sin extraordinarios',`Materias aprobadas en ordinario entre ${D.formasN} aprobadas en ordinario, extraordinario, ETS o recurse${D.formasExcluidas?`; no cuenta ${D.formasExcluidas} por equivalencia u otra vía`:''}.`)}
-      ${kpi('Créditos por periodo <span data-ayuda-creditos="escala"></span>',D.ritmo?fmtCr(D.ritmo):'—',barras,D.ritmo?`promedio de ${D.ritmoN} periodos`:'',`Créditos aprobados en promedio en tus últimos ${D.ritmoN} periodos${D.ritmoNota?'; '+D.ritmoNota:''}.`)}
+      ${kpi('<a class="kpi-enlace" href="#ritmo-titulo" data-ritmo-ancla>Créditos por periodo</a> <span data-ayuda-creditos="escala"></span>',D.ritmo?fmtCr(D.ritmo):'—',barras,D.ritmo?`promedio de ${D.ritmoN} periodos`:'',`Créditos aprobados en promedio en tus últimos ${D.ritmoN} periodos${D.ritmoNota?'; '+D.ritmoNota:''}.`)}
     </div>`;
 }
 function fichasKardex(t,sub,rs,esc){
@@ -850,7 +864,7 @@ function fichasKardex(t,sub,rs,esc){
       return `<span class="kx-c g${Math.round(r.cal)}${r.sim?' sim':''}" title="${esc(r.nombre)} · ${r.cal} · ${esc(r.forma)}${r.sim?' · simulada':''}">${r.cal}${l?`<i>${l}</i>`:''}</span>`}).join('')}</div></div>`;
  return col();
 }
-function caminoTrayectoria(Dc,A,plazo,totalPer,{esc,fmtCr,perName,proyeccionCreditos,ec,info},ancho){
+function caminoTrayectoria(Dc,A,plazo,totalPer,{esc,fmtCr,perName,proyeccionCreditos,ec,info,...op},ancho){
  const host={clientWidth:ancho,innerHTML:""}, tot=Dc.total;
  if(!(tot>0)||Dc.obt==null){host.innerHTML='<p class="muted">Faltan los créditos del plan para dibujar tu camino.</p>'}else{
  const hecho=Math.min(tot,Dc.obt-(Dc.simCr||0)), sim=Math.min(tot-hecho,Dc.simCr||0), curso=Math.min(tot-hecho-sim,ec);
@@ -858,11 +872,12 @@ function caminoTrayectoria(Dc,A,plazo,totalPer,{esc,fmtCr,perName,proyeccionCred
  const proy=proyeccionCreditos(Dc).slice(1), cursados=A.avance?.cursados;
  const inicio=Dc.actual!=null&&cursados!=null?Dc.actual-cursados+1:null, limite=plazo.max&&inicio!=null?inicio+plazo.max-1:null;
  const W=host.clientWidth||600;let ult=-1e9;
- const marcas=(lst,cls)=>lst.map(d=>{const x=d.acum/tot*W, ver=x-ult>=46;if(ver)ult=x;
+  
+ const marcas=(lst,cls)=>lst.map((d,i)=>{const x=d.acum/tot*W, cercaDelFin=cls==='fut'&&i<lst.length-1&&(lst.at(-1).acum-d.acum)/tot*W<46, ver=x-ult>=46&&!cercaDelFin;if(ver)ult=x;
  const pp=d.acum/tot*100;
  return `<span class="cm-m ${cls}${limite!=null&&d.per>limite?' fuera':''}${pp>94?' der':pp<6?' izq':''}" style="left:${pc(d.acum)}" title="${esc(perName(d.per))}: ${fmtCr(d.acum)} créditos${cls==='fut'?' (estimado)':''}">${ver?esc(perName(d.per)):''}</span>`}).join('');
  ult=-1e9;const pasado=marcas(Dc.curva.filter(d=>!d.sim),'pas');ult=-1e9;const futuro=marcas(proy,'fut');
- const fin=Dc.falta===0?'Créditos completos':Dc.fin!=null?`Terminarías en <b>${esc(perName(Dc.fin))}</b>${totalPer?` (unos ${totalPer} periodos en total)`:''}`:'';
+ const fin=Dc.falta===0?'Créditos completos':op.sinFecha?'':Dc.fin!=null?`Terminarías en <b>${esc(perName(Dc.fin))}</b>${totalPer?` (unos ${totalPer} periodos en total)`:''}`:'';
  host.innerHTML=`<p class="cm-h"><span class="cm-n"><b>${fmtCr(Dc.obt)}</b> de ${fmtCr(tot)} créditos <span data-ayuda-creditos="escala"></span> · ${Math.round(Dc.obt/tot*100)} %${Dc.falta?` · te faltan ${fmtCr(Dc.falta)}`:''}</span><span>${fin}</span></p>`+
  `<div class="cm-past">${pasado}</div><div class="cm-track"><i class="hecho" style="width:${pc(hecho)}"></i><i class="rayado" style="width:${pc(sim+curso)}"></i></div><div class="cm-fut">${futuro}</div>`+
  (limite!=null&&totalPer>plazo.max?`<p class="cm-alerta">A tu ritmo rebasarías el plazo de referencia de ${plazo.max} periodos (${esc(perName(limite))}).</p>`:'')+
@@ -891,7 +906,7 @@ function leyendaGrafica(items,esc){
  return `<span class="ley">${items.map(([t,c,x])=>`<span><svg viewBox="0 0 22 14" width="22" height="14" aria-hidden="true" fill="none">${m(t,c)}</svg>${esc(x)}</span>`).join('')}</span>`;
 }
 
- raiz.SateUI = { avisoMateria, definicion: (texto, titulo, definicion) => ayuda('', {}, {texto, titulo, definicion}), leyendaGrafica, indicadoresTrayectoria, fichasKardex, caminoTrayectoria, bandasMapa:rowBands, minimapaCurricular, cajaMateria, resalteCaja, cuadriculaHorario, usarTextos: usarTextos, usarAlmacen: usarAlmacen, chips: chips, recorteCalendario: recorteCalendario, aviso: aviso, avisos: avisos, modal: modal, cerrarModal: cerrar,
+ raiz.SateUI = { avisoMateria, definicion: (texto, titulo, definicion) => ayuda('', {}, {texto, titulo, definicion}), leyendaGrafica, indicadoresTrayectoria, calcularRitmo, fichasKardex, caminoTrayectoria, bandasMapa:rowBands, minimapaCurricular, cajaMateria, resalteCaja, cuadriculaHorario, usarTextos: usarTextos, usarAlmacen: usarAlmacen, chips: chips, recorteCalendario: recorteCalendario, aviso: aviso, avisos: avisos, modal: modal, cerrarModal: cerrar,
  abrirVentana: abrirVentana, cerrarVentana: cerrarVentana, cerrarVentanas: cerrarTodo,
  ayuda: ayuda, desplegable: desplegable, pestanas: pestanas, iconoPestana: iconoPestana, barraInferior: barraInferior,
  volver: volver, migas: migas, tarjetaNav: tarjetaNav, buscador: buscador, segmentado: segmentado, pregunta: pregunta, revelar: revelar };

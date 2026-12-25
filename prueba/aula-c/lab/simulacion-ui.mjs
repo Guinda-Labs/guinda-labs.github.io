@@ -27,11 +27,11 @@ export function autoescalaPractica(c,result,controls,option){
 // la adquisición completa; el diezmado no garantiza picos ni cruces intermedios.
 export const MAX_FILAS_PUBLICADAS=20000;
 export const MAX_BYTES_PUBLICADOS=32*1024*1024;
-export function peticionSimulacion(result,input,output){
+export function peticionSimulacion(result,input,output,lecturas){
  const rows=result.tran||[];let factor=Math.max(1,Math.ceil((rows.length-1)/(MAX_FILAS_PUBLICADAS-1))),tran,body;
  for(;;){
   tran=rows.filter((row,i)=>i%factor===0||i===rows.length-1).map(({t,voltages,currents})=>({t,voltages,currents}));
-  body=JSON.stringify({result:{dc:result.dc,tran,ac:result.ac},input,output});
+  body=JSON.stringify({result:{dc:result.dc,tran,ac:result.ac,...(lecturas?{lecturas}:{})},input,output});
   if(new TextEncoder().encode(body).length<=MAX_BYTES_PUBLICADOS)break;
   if(tran.length<=2)throw Error('Publicación excede 32 MiB aun conservando solo los extremos; reduzca señales o barrido AC.');
   factor=Math.min(rows.length,2*factor);

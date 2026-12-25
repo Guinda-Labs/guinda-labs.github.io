@@ -208,6 +208,7 @@ async function showFigure(msg) {
   if ($('figures').firstElementChild?.tagName === 'P') $('figures').replaceChildren();
   let entry = renderers.get(id);
   if (data[mime]) {
+    await preloadPlotly();
     // Esta versión del renderer ignora renderModel si ya contiene una gráfica.
     // Recrearlo permite que update_display_data sustituya la figura real.
     const container=entry?.container || tabs.obtener(id,data[mime]?.layout?.title?.text || t('figures.alt',{n:renderers.size+1}));
@@ -248,6 +249,24 @@ function syncPlotlyStyles() {
   let style=document.getElementById('aulac-plotly-styles');
   if(!style) { style=document.createElement('style'); style.id='aulac-plotly-styles'; document.head.append(style); }
   if(style.textContent!==text) style.textContent=text;
+}
+let plotlyPromise=null;
+async function warmPlotly() {
+  const mime='application/vnd.plotly.v1+json', renderer=codeConsole.rendermime.createRenderer(mime);
+  const host=document.createElement('div');
+  Object.assign(host.style,{position:'fixed',left:'-10000px',top:'0',width:'1px',height:'1px',overflow:'hidden'});
+  host.setAttribute('aria-hidden','true'); host.append(renderer.node); document.body.append(host);
+  try {
+    await renderer.renderModel({data:{[mime]:{data:[],layout:{autosize:false,width:1,height:1},config:{staticPlot:true,displayModeBar:false}}},metadata:{},trusted:true,setData:()=>{}});
+  } finally { renderer.dispose(); host.remove(); }
+}
+function preloadPlotly() {
+  if(!plotlyPromise) plotlyPromise=warmPlotly().catch(error=>{plotlyPromise=null;console.warn('Plotly preload failed; it will load when a figure is drawn.',error);});
+  return plotlyPromise;
+}
+function schedulePlotlyPreload() {
+  if('requestIdleCallback' in window) requestIdleCallback(()=>preloadPlotly(),{timeout:10000});
+  else setTimeout(()=>preloadPlotly(),3000);
 }
 async function redrawIn(container) {
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
@@ -873,5 +892,5 @@ try {
   mountSections(host);
   setBusy(false); editor.refresh?.();
   // No disputar ancho de banda con el arranque de JupyterLite y el kernel.
-  kernelStarted=true; scheduleOfflineCache();
+  kernelStarted=true; schedulePlotlyPreload(); scheduleOfflineCache();
 } catch(error) { failure(error); }

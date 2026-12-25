@@ -1,4 +1,5 @@
 import {medir} from './instrumentos.mjs';
+import {formatearMagnitud} from './unidades.mjs';
 // Visor de ondas (R19): solo existe cuando hay trazas. Hasta 4, un carril por traza.
 export const MAX_TRAZAS=4;
 export function crearTrazas(max=MAX_TRAZAS){
@@ -17,7 +18,7 @@ export function puntosTraza(tran,nodo,ancho=600,alto=60){
  let y=tran.map(r=>r.voltages[nodo][0]),lo=Math.min(...y),hi=Math.max(...y),span=hi-lo||1,t0=tran[0].t,t1=tran.at(-1).t||1;
  return tran.map((r,i)=>[((r.t-t0)/((t1-t0)||1)*ancho).toFixed(1),(alto-4-(y[i]-lo)/span*(alto-8)).toFixed(1)]);
 }
-export function crearVisor({destino,formato,trazas,quitar,resultado}){
+export function crearVisor({destino,formato=formatearMagnitud,trazas,quitar,resultado}){
  const el=(t,c,p,txt)=>{let e=document.createElement(t);if(c)e.className=c;if(txt)e.textContent=txt;p?.append(e);return e;};
  let raiz=el('section','visor',destino);raiz.hidden=true;raiz.setAttribute('aria-label','Visor de ondas');
  let cab=el('header','',raiz),titulo=el('strong','',cab,'Ondas'),plegar=el('button','',cab,'Plegar');plegar.type='button';plegar.setAttribute('aria-expanded','true');

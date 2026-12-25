@@ -1,3 +1,4 @@
+import {formatearMagnitud} from './unidades.mjs';
 // La magnitud ilustra corriente; no representa velocidad física de electrones.
 export function velocidadCorriente(current,max,speed=.5){
  if(!Number.isFinite(current)||!Number.isFinite(max)||Math.abs(current)<=1e-12||max<=1e-12)return 0;
@@ -59,16 +60,17 @@ export function medir(rows,node){
  let period=periods.length?periods.reduce((s,v)=>s+v,0)/periods.length:null,frequency=period>0&&Number.isFinite(period)?1/period:null;
  return {vpp:max-min,vrms:Math.sqrt(y.reduce((s,v)=>s+v*v,0)/y.length),frequency,cross};
 }
-export function formatoMultimetro(value,unit=''){
- if(!Number.isFinite(value))return '—';
- if(value===0)return `0 ${unit}`.trim();
- const prefixes=[[-12,'p'],[-9,'n'],[-6,'µ'],[-3,'m'],[0,''],[3,'k'],[6,'M'],[9,'G']];
- const exponent=Math.max(-12,Math.min(9,Math.floor(Math.log10(Math.abs(value))/3)*3));
- const prefix=prefixes.find(([power])=>power===exponent)[1];
- let scaled=Number((value/10**exponent).toPrecision(3));
- if(scaled===0)return `0 ${prefix}${unit}`.trim();
- const sign=scaled<0?'−':'',number=Math.abs(scaled).toPrecision(3);
- return `${sign}${number} ${prefix}${unit}`.trim();
+export const formatoMultimetro=formatearMagnitud;
+// El cursor del osciloscopio elige la muestra más cercana de la adquisición.
+export function muestraCursor(rows,t){
+ return rows.reduce((a,b)=>Math.abs(a.t-t)<Math.abs(b.t-t)?a:b);
+}
+// Bode y su validación comparten la división compleja, incluida la entrada nula.
+export function transferenciaAC(row,input,output){
+ const a=row.voltages[input],b=row.voltages[output],den=a[0]**2+a[1]**2;
+ if(den<1e-30)return null;
+ const re=(b[0]*a[0]+b[1]*a[1])/den,im=(b[1]*a[0]-b[0]*a[1])/den;
+ return {f:row.f,db:20*Math.log10(Math.max(1e-12,Math.hypot(re,im))),phase:Math.atan2(im,re)*180/Math.PI};
 }
 export function desfase(rows,a,b){let x=medir(rows,a),y=medir(rows,b);if(!x.cross.length||!y.cross.length||!Number.isFinite(x.frequency))return null;let d=-360*(y.cross.at(-1)-x.cross.at(-1))*x.frequency;return Number.isFinite(d)?((d+180)%360+360)%360-180:null;}
 export const pasos125=Array.from({length:16},(_,i)=>i-12).flatMap(e=>[1,2,5].map(n=>Number((n*10**e).toPrecision(12))));

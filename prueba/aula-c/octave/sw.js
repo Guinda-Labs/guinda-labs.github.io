@@ -75,6 +75,8 @@ self.addEventListener('fetch',event=>{
   if(url.pathname.endsWith('/api/service-worker-heartbeat')) {
     event.respondWith(new Response('ok'));return;
   }
+  // La API del servidor local es dinámica y contiene el token efímero de esta ejecución.
+  if(url.pathname.includes('/api/'))return;
   if(event.request.method!=='GET'||!url.pathname.startsWith(root.pathname))return;
   event.respondWith((async()=>{
     const cache=await caches.open(CACHE);

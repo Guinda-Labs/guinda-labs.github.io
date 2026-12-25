@@ -2,15 +2,53 @@ import { leerAulac, escribirAulac } from '../nucleo/aulac-archivo.mjs';
 import { parse, verificar } from '../documento/formato.mjs';
 import { montarCircuito } from '../nucleo/bloques/circuito.mjs';
 import { montarFigura } from '../nucleo/bloques/figura.mjs';
+import { crearAnfitrion } from '../app-local/anfitrion.mjs';
 
-const $ = (s, r = document) => r.querySelector(s);
+const $ = (s, r = globalThis.document) => r?.querySelector(s);
 const hoja = $('#canvas'), estado = $('#guardado');
 const esquemaInicial = $('#svg-cir')?.innerHTML || '';
 const STORE = 'aulac-folio-autoguardado-v1';
 const DEFAULT = `---\naulac: 1\ntitulo: Práctica 5\n---\n\n# Práctica 5\n\n## 1. Introducción\n\nUn circuito RLC serie con salida en el capacitor se comporta como un filtro pasa bajas de segundo orden.\n\n## 2. Desarrollo\n\nSe armó el circuito de la Figura 1 con {{R1:calc:kΩ:1}}, L = 100 mH y C = 100 nF.\n\n\`\`\`circuito id=RLC analisis=ac\nV1 vin 0 1 ac=1\nR1 vin n1 1.6k\nL1 n1 n2 100m\nC1 n2 0 100n\n.control\nac dec 20 10 100k\n.endc\n\`\`\`\n\n![Respuesta en magnitud](capturas/bode.svg "Respuesta en magnitud del circuito RLC serie")\n`;
 let nombre = 'practica-5-rlc.aulac', fuente = '', circuitos = {}, capturas = {}, dirty = false, timer;
 let metaAulac = 'aulac: 1\ntitulo: Práctica 5';
+let anfitrionPromesa, anfitrionActual, archivoLocal = null, guardando = false;
+const obtenerAnfitrion = () => anfitrionPromesa ??= crearAnfitrion().then(anfitrion => (anfitrionActual = anfitrion));
+const errorFolio = (code, message) => Object.assign(new Error(message), { code });
 const encoder = new TextEncoder();
+
+// Estas operaciones no dependen del DOM y conservan la versión sólo tras una lectura válida.
+export async function leerFolioProyecto(anfitrion, ruta) {
+  if (!/\.aulac$/i.test(ruta)) throw errorFolio('E_FORMATO', 'Seleccione un archivo .aulac.');
+  const proyecto = await anfitrion.proyecto.actual();
+  if (!proyecto) throw errorFolio('E_SIN_PROYECTO', 'Abra una carpeta de proyecto primero.');
+  const archivo = await anfitrion.archivos.leer(ruta, { binario: true });
+  const contenido = await leerAulac(new Uint8Array(archivo.contenido));
+  if ((await anfitrion.proyecto.actual())?.ruta !== proyecto.ruta) throw errorFolio('E_PROYECTO_CAMBIO', 'El proyecto cambió durante la lectura. Vuelva a abrir el archivo.');
+  return { ...contenido, ruta, version: archivo.version, proyecto: proyecto.ruta };
+}
+
+export async function guardarFolioProyecto(anfitrion, ruta, bytes, anterior = null) {
+  const proyecto = await anfitrion.proyecto.actual();
+  if (!proyecto) throw errorFolio('E_SIN_PROYECTO', 'Abra una carpeta de proyecto primero.');
+  if (anterior && anterior.proyecto !== proyecto.ruta) throw errorFolio('E_PROYECTO_CAMBIO', 'El proyecto cambió. Vuelva a abrir el documento antes de guardar.');
+  if (!/\.aulac$/i.test(ruta)) throw errorFolio('E_FORMATO', 'Use un nombre terminado en .aulac.');
+  const resultado = await anfitrion.archivos.guardar(ruta, bytes, { version: anterior?.version ?? null });
+  return { ruta, version: resultado.version, proyecto: proyecto.ruta };
+}
+
+export async function abrirFolio(ruta) {
+  const anfitrion = anfitrionActual || await obtenerAnfitrion();
+  if (anfitrion.modo === 'web') { archivo.click(); return; }
+  if (!(await anfitrion.proyecto.actual()) && !(await anfitrion.proyecto.abrir())) return;
+  if (!ruta) {
+    const documentos = (await anfitrion.proyecto.listar()).filter(f => !f.carpeta && /\.aulac$/i.test(f.ruta));
+    if (documentos.length !== 1) throw errorFolio('E_SELECCION', 'Seleccione un archivo .aulac de la carpeta del proyecto.');
+    ruta = documentos[0].ruta;
+  }
+  const contenido = await leerFolioProyecto(anfitrion, ruta);
+  instalarFuente(contenido.documento, { ...contenido, nombre: ruta.split('/').at(-1) });
+  archivoLocal = contenido; autoguardar();
+}
 
 function limpiarInline(n) {
   if (n.nodeType === Node.TEXT_NODE) return n.nodeValue.replace(/\\([\\*_])/g, '$1');
@@ -138,19 +176,33 @@ function autoguardar() {
   }, 500);
 }
 
-async function guardar() {
-  const documento = serializarFolio(hoja), doc = parse(documento);
-  for (const c of doc.circuitos) circuitos[`${c.id}.json`] = { version: 1, id: c.id, analisis: c.analisis, netlist: c.codigo };
-  const bytes = await escribirAulac({ documento, circuitos, capturas });
-  const url = URL.createObjectURL(new Blob([bytes], { type: 'application/vnd.aulac+zip' }));
-  const a = document.createElement('a'); a.href = url; a.download = nombre; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
-  fuente = documento; dirty = false; estado.textContent = 'Guardado';
+export async function guardarFolio() {
+  if (guardando) throw errorFolio('E_OCUPADO', 'Espere a que termine el guardado en curso.');
+  guardando = true;
+  try {
+    const documento = serializarFolio(hoja), doc = parse(documento);
+    for (const c of doc.circuitos) circuitos[`${c.id}.json`] = { version: 1, id: c.id, analisis: c.analisis, netlist: c.codigo };
+    const bytes = await escribirAulac({ documento, circuitos, capturas });
+    const anfitrion = await obtenerAnfitrion();
+    if (anfitrion.modo !== 'web') {
+      if (!(await anfitrion.proyecto.actual()) && !(await anfitrion.proyecto.abrir())) return;
+      archivoLocal = await guardarFolioProyecto(anfitrion, archivoLocal?.ruta || nombre, bytes, archivoLocal);
+    } else {
+      const url = URL.createObjectURL(new Blob([bytes], { type: 'application/vnd.aulac+zip' }));
+      const a = document.createElement('a'); a.href = url; a.download = nombre; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+    fuente = documento; dirty = false; estado.textContent = 'Guardado';
+  } finally { guardando = false; }
 }
 
-const archivo = document.createElement('input'); archivo.type = 'file'; archivo.accept = '.aulac,.md,.txt,text/markdown'; archivo.hidden = true; document.body.append(archivo);
+const archivo = globalThis.document?.createElement('input');
+if (hoja) {
+// Detectar al cargar permite conservar el gesto del selector web al pulsar Abrir.
+obtenerAnfitrion().catch(error => console.error('Folio: no se pudo detectar el anfitrión', { code: error.code, message: error.message }));
+archivo.type = 'file'; archivo.accept = '.aulac,.md,.txt,text/markdown'; archivo.hidden = true; document.body.append(archivo);
 archivo.addEventListener('change', async () => {
   const f = archivo.files[0]; archivo.value = ''; if (!f) return;
-  try { const a = await leerAulac(new Uint8Array(await f.arrayBuffer())); nombre = f.name; instalarFuente(a.documento, { ...a, nombre: f.name }); autoguardar(); }
+  try { const a = await leerAulac(new Uint8Array(await f.arrayBuffer())); nombre = f.name; instalarFuente(a.documento, { ...a, nombre: f.name }); archivoLocal = null; autoguardar(); }
   catch (e) { console.error('Folio: fallo al abrir documento', { archivo: f.name, message: e.message, stack: e.stack }); estado.textContent = `No se pudo abrir: ${e.message}`; }
 });
 
@@ -160,7 +212,12 @@ function menuPropio(btn) {
   const items = btn.dataset.menu === 'exportar' ? [['Exportar PDF','pdf']] : [['Nuevo documento','nuevo'],['Abrir…','abrir'],['Guardar .aulac','guardar']];
   for (const [label, act] of items) { const b = document.createElement('button'); b.type = 'button'; b.className = 'it'; b.setAttribute('role','menuitem'); b.textContent = label; b.dataset.act = act; pop.append(b); }
   document.body.append(pop); const r = btn.getBoundingClientRect(); pop.style.top = `${r.bottom + 4}px`; pop.style.left = `${Math.min(r.left, innerWidth - 220)}px`;
-  pop.addEventListener('click', e => { const act = e.target.closest('[data-act]')?.dataset.act; pop.remove(); if (act === 'abrir') archivo.click(); if (act === 'guardar') guardar().catch(error => { console.error('Folio: fallo al guardar', { message:error.message, stack:error.stack }); estado.textContent = `Error al guardar: ${error.message}`; }); if (act === 'pdf') print(); if (act === 'nuevo') instalarFuente(DEFAULT, { nombre:'sin-titulo.aulac', circuitos:{}, capturas:{} }); });
+  pop.addEventListener('click', e => { const act = e.target.closest('[data-act]')?.dataset.act; pop.remove(); if (act === 'abrir') abrirFolio().catch(mostrarError); if (act === 'guardar') guardarFolio().catch(mostrarError); if (act === 'pdf') print(); if (act === 'nuevo') { instalarFuente(DEFAULT, { nombre:'sin-titulo.aulac', circuitos:{}, capturas:{} }); archivoLocal = null; } });
+}
+
+function mostrarError(error) {
+  console.error('Folio: operación de archivo fallida', { code: error.code, ruta: archivoLocal?.ruta || nombre, message: error.message, stack: error.stack });
+  estado.textContent = error.message;
 }
 
 document.addEventListener('click', e => {
@@ -178,4 +235,5 @@ try {
   else { adjuntarBloques(document); fuente = serializarFolio(hoja); }
 } catch (e) { console.error('Folio: no se pudo recuperar el autoguardado', { message:e.message, stack:e.stack }); }
 
-document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); guardar(); } });
+document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); guardarFolio().catch(mostrarError); } });
+}
