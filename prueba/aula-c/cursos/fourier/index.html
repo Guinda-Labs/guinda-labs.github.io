@@ -25,9 +25,9 @@
       <a class="boton principal" id="abrir2" href="leccion-2/index.html">Empezar</a>
     </li>
     <li>
-      <svg viewBox="0 0 96 96" fill="none" aria-hidden="true"><path d="M8 12V84M4 48H92" stroke="var(--tenue)"/><path d="M8 48L28 22L68 74L88 48" stroke="var(--tinta)" stroke-width="2"/></svg>
-      <div><p class="n">Lección 3</p><h2>Cualquier señal periódica</h2><ul><li>Calcular el promedio, los cosenos y los senos de una señal.</li><li>Usar la simetría y saber qué da la serie en un salto.</li></ul></div>
-      <p class="estado">En preparación</p>
+      <svg viewBox="0 0 96 96" fill="none" aria-hidden="true"><path d="M8 48H88M48 8V88" stroke="var(--tenue)"/><circle cx="48" cy="48" r="34" stroke="var(--guinda)" stroke-width="1.5"/><path d="M75.2 27.6V48M75.2 27.6H48" stroke="var(--tinta)" stroke-dasharray="4 4"/><path d="M48 48H75.2M48 48V27.6" stroke="var(--guinda)" stroke-opacity=".45" stroke-width="5"/><path d="M48 48L75.2 27.6" stroke="var(--guinda)" stroke-width="2"/><circle cx="75.2" cy="27.6" r="4" fill="var(--tinta)"/></svg>
+      <div><p class="n">Lección 3 · cerca de 25 minutos</p><h2>Cualquier señal periódica</h2><ul><li>Calcular el promedio, los cosenos y los senos de una señal.</li><li>Usar la simetría y saber qué da la serie en un salto.</li></ul></div>
+      <a class="boton principal" id="abrir3" href="leccion-3/index.html">Empezar</a>
     </li>
     <li>
       <svg viewBox="0 0 96 96" fill="none" aria-hidden="true"><path d="M8 12V84H92" stroke="var(--tenue)"/><path d="M20 84V22M38 84V63" stroke="var(--guinda)" stroke-width="4"/><path d="M56 84V71M74 84V75" stroke="var(--tenue)" stroke-width="4"/><path d="M47 14V84" stroke="var(--tinta)" stroke-dasharray="4 4"/></svg>
@@ -39,10 +39,10 @@
 <script src="../comun-lecciones/entrada.js"></script><script src="leccion-1/modelo.js"></script>
 <script>
 (function () {
-  let t = null, d = null, e = null; try { t = localStorage.getItem("aula-tema"); d = localStorage.getItem("aulac-fourier-l1"); e = localStorage.getItem("aulac-fourier-l2"); } catch { /* sin memoria */ }
+  let t = null, d = null, e = null, f = null; try { t = localStorage.getItem("aula-tema"); d = localStorage.getItem("aulac-fourier-l1"); e = localStorage.getItem("aulac-fourier-l2"); f = localStorage.getItem("aulac-fourier-l3"); } catch { /* sin memoria */ }
   if (t !== "claro" && t !== "oscuro") t = matchMedia("(prefers-color-scheme:dark)").matches ? "oscuro" : "claro"; const r = document.documentElement; r.dataset.tema = t;
   document.getElementById("tema").onclick = () => { r.dataset.tema = t = t === "claro" ? "oscuro" : "claro"; try { localStorage.setItem("aula-tema", t); } catch { /* idem */ } };
-  for (const [dato, pasos, id] of [[d, 20, "abrir"], [e, 19, "abrir2"]]) { const q = window.Modelo.restaurar(dato, pasos); if (q.i > 0) document.getElementById(id).textContent = "Continuar en el paso " + (q.i + 1); }
+  for (const [dato, pasos, id] of [[d, 20, "abrir"], [e, 19, "abrir2"], [f, 19, "abrir3"]]) { const q = window.Modelo.restaurar(dato, pasos); if (q.i > 0) document.getElementById(id).textContent = "Continuar en el paso " + (q.i + 1); }
 })();
 </script>
 </body>

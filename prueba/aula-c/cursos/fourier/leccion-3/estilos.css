@@ -1,0 +1,29 @@
+@import url("../../comun-lecciones/estilos.css");
+@media(min-width:861px){main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:32px}}
+@media(max-width:860px){main{grid-template-rows:minmax(250px,49%) minmax(0,1fr)}
+  /* La figura del deslizador lleva tres paneles, control y barras; las de mucha cuenta ceden lugar al campo. */
+  body:is([data-paso=desplaza],[data-paso=adelanta],[data-paso=sombras],[data-paso=nivel]) main{grid-template-rows:minmax(250px,54%) minmax(0,1fr)}
+  body:is([data-paso=condiciones],[data-paso=salto],[data-paso=doblar],[data-paso=par]) main{grid-template-rows:minmax(240px,46%) minmax(0,1fr)}
+  body:is([data-paso=formula],[data-paso=cd]) main{grid-template-rows:minmax(240px,44%) minmax(0,1fr)}}
+sub{font-size:.75em;line-height:0}
+/* Zona ancha para deslizar la frecuencia sobre el panel de la prueba. */
+#banda{position:absolute;left:0;top:0;pointer-events:auto;cursor:ew-resize;touch-action:pan-y}
+#panel output{min-width:64px;text-align:center;font-variant-numeric:tabular-nums}.paso-f{font-size:var(--ipn-t3)}
+.cuenta{counter-reset:paso}.cuenta li{counter-increment:paso}.cuenta li::before{content:counter(paso) "."}
+.hueco{flex-direction:row;flex-wrap:wrap;align-items:center;gap:10px}.hueco p{display:flex;align-items:center;gap:8px}.hueco input{width:76px}
+/* Cada pieza de la fórmula es un botón: lo que se toca se ilumina en la figura. */
+.formula{display:flex;flex-wrap:wrap;align-items:center;gap:0 2px;margin-block:-6px 4px;white-space:nowrap}.formula button{border-color:transparent;padding:0 5px;min-width:0;text-decoration:underline;text-decoration-color:var(--ipn-tenue);text-underline-offset:5px;text-decoration-thickness:1px}.formula button[aria-pressed=true]{border-color:var(--ipn-tinta);text-decoration:none}
+.formula .frac{margin-left:8px;display:inline-flex;flex-direction:column;align-items:stretch;text-align:center}.formula .frac button{min-width:44px}.formula .frac button+button{border-top:1.5px solid var(--ipn-tinta);border-radius:0 0 6px 6px}
+.datos{width:auto}.datos th,.datos td{padding-right:26px}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;text-decoration:underline;text-underline-offset:4px;color:var(--ipn-guinda)}
+details details{border-top:1px solid var(--ipn-linea);font-size:var(--ipn-t2);padding-bottom:4px}details details summary{color:var(--ipn-tinta);text-decoration:none;gap:8px;padding:8px 0}details details summary::before{content:"+";color:var(--ipn-guinda)}details details[open] summary::before{content:"−"}
+.mas{font-size:var(--ipn-t2)}
+.inte{display:inline-flex;align-items:center;font:400 1.9em/1 Cambria Math,Cambria,Georgia,serif;vertical-align:middle;margin:0 .12em 0 .05em}.inte>span{display:flex;flex-direction:column;justify-content:space-between;height:1.05em;margin-left:-.04em}.inte i{font:400 .4em/1 var(--ipn-fuente,Aula),AulaMat,sans-serif}
+.formula button:has(.inte){text-decoration:none;border-bottom-color:var(--ipn-tenue);border-radius:0}
+
+.formula{margin-block:0 4px;row-gap:2px}.sumatoria{display:inline-flex;flex-direction:column;align-items:center;margin:0 2px 0 6px;line-height:1}.sumatoria b{font:400 1.9em/1 Cambria Math,Cambria,Georgia,serif}.sumatoria i{font-style:normal;font-size:var(--ipn-t1);line-height:1}.corch{font-size:1.5em;font-weight:400}
+#panel output{min-width:112px}
+.campo [data-n][aria-pressed=true]{border-color:var(--ipn-tinta);outline:1px solid var(--ipn-tinta)}
+@media(max-width:860px){#panel output{min-width:104px}.opciones.corto button{min-height:44px}}
+.formula{column-gap:0}.formula button{padding:0 3px}.grupo{display:inline-flex;align-items:center;white-space:nowrap}
+@media(max-width:860px){body[data-paso=formula] main{grid-template-rows:minmax(240px,42%) minmax(0,1fr)}[data-paso=formula] .opciones{gap:6px}[data-paso=formula] .opciones button{padding-block:0}[data-paso=formula] .opciones .inte{font-size:1.6em}}
