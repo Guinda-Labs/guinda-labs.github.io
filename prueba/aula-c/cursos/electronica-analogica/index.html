@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Electrónica analógica · AULA-C</title>
+<link rel="stylesheet" href="leccion-1/estilos.css">
+</head>
+<body class="portada">
+<header>
+  <p class="lugar"><svg class="marca" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><defs><mask id="mordida" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="32"><rect width="32" height="32" fill="#fff"/><circle cx="26.5" cy="26.5" r="7.6" fill="#000"/></mask></defs><rect x="1" y="1" width="30" height="30" rx="7" fill="#323639" stroke="#777c80" mask="url(#mordida)"/><path d="M29.1 23.9a3.7 3.7 0 1 0 0 5.2" fill="none" stroke="#efc183" stroke-width="2.4" stroke-linecap="round"/></svg><b>AULA-C</b></p>
+  <nav><button id="tema" aria-label="Cambiar entre claro y oscuro"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor"/></svg></button></nav>
+</header>
+<main>
+  <h1>Electrónica analógica</h1>
+  <p class="entrada">De la señal de un músculo al movimiento de una prótesis de mano, en simulación. Para la primera lección basta con la ley de Ohm y el divisor de tensión.</p>
+  <ol class="lecciones">
+    <li>
+      <svg viewBox="0 0 96 96" fill="none" aria-hidden="true"><path d="M16 6V86H88" stroke="var(--tenue)"/><path d="M30 68H52V86H30Z" fill="var(--azul)"/><path d="M30 14H52V68H30Z" fill="var(--guinda)"/><path d="M16 68H84" stroke="var(--tinta)" stroke-width="2" stroke-dasharray="6 4"/></svg>
+      <div><p class="n">Módulo 1, lección 1 · unos 15 minutos</p><h2>Subir una señal: el amplificador no inversor</h2><ul><li>Calcular la salida del amplificador desde una resistencia.</li><li>Elegir la resistencia que da el voltaje que necesitas.</li><li>Reconocer cuándo la cuenta deja de valer.</li></ul></div>
+      <a class="boton principal" id="abrir" href="leccion-1/index.html">Empezar</a>
+    </li>
+  </ol>
+  <h2 class="mapa">Mapa del curso</h2>
+  <p class="orden">El orden (V, III, IV, II, I) difiere del temario oficial: el amplificador operacional solo pide divisor y Kirchhoff, y los opto-tiristores suponen lo demás.</p>
+  <ol class="lecciones modulos">
+    <li>
+      <p class="n">Módulo 0<br>antes del temario</p>
+      <div><h2>Previos</h2><p>Entender por qué la señal se pierde al conectarla.</p><ol><li>Ohm y Kirchhoff</li><li>Divisor de tensión</li><li>Fuente y carga</li><li>Capacitor RC</li><li>Diodo</li></ol></div>
+      <p class="estado">En preparación</p>
+    </li>
+    <li>
+      <p class="n">Módulo 1<br>unidad V</p>
+      <div><h2>Amplificadores operacionales</h2><p>Amplificar la señal del músculo.</p><ol><li><a href="leccion-1/index.html">Subir una señal: el amplificador no inversor</a></li><li>Seguidor</li><li>Inversor y sumador</li><li>Diferencial</li><li>Instrumentación</li><li>Límites reales</li></ol></div>
+      <p class="estado">Lección 1 lista</p>
+    </li>
+    <li>
+      <p class="n">Módulo 2<br>unidad V</p>
+      <div><h2>Filtros activos</h2><p>Quitar el ruido y obtener el esfuerzo.</p><ol><li>Pasabajas</li><li>Pasaaltas</li><li>Pasabanda</li><li>Segundo orden</li><li>Rectificador y envolvente</li></ol></div>
+      <p class="estado">En preparación</p>
+    </li>
+    <li>
+      <p class="n">Módulo 3<br>unidad III</p>
+      <div><h2>Transistor bipolar (BJT)</h2><p>Saber qué hay dentro y mover cargas pequeñas.</p><ol><li>Interruptor</li><li>Punto de operación</li><li>Pequeña señal</li><li>Emisor común</li><li>Seguidor</li></ol></div>
+      <p class="estado">En preparación</p>
+    </li>
+    <li>
+      <p class="n">Módulo 4<br>unidad IV</p>
+      <div><h2>MOSFET</h2><p>Manejar el motor.</p><ol><li>Interruptor</li><li>Polarización</li><li>Fuente común</li><li>Comparación con el BJT</li></ol></div>
+      <p class="estado">En preparación</p>
+    </li>
+    <li>
+      <p class="n">Módulo 5<br>unidad II</p>
+      <div><h2>Electrónica de potencia</h2><p>Mover el motor en los dos sentidos.</p><ol><li>Disipación</li><li>Carga inductiva y diodo</li><li>PWM</li><li>Puente H</li></ol></div>
+      <p class="estado">En preparación</p>
+    </li>
+    <li>
+      <p class="n">Módulo 6<br>unidad I</p>
+      <div><h2>Opto-tiristores</h2><p>Aislar y controlar cargas de corriente alterna.</p><ol><li>Optoacoplador</li><li>SCR</li><li>TRIAC</li><li>Control de fase</li></ol></div>
+      <p class="estado">En preparación</p>
+    </li>
+  </ol>
+</main>
+<script src="leccion-1/modelo.js"></script>
+<script>
+(function () {
+  let t = null, d = null; try { t = localStorage.getItem("aula-tema"); d = localStorage.getItem("aulac-electronica-l1"); } catch { /* sin memoria */ }
+  if (t !== "claro" && t !== "oscuro") t = matchMedia("(prefers-color-scheme:dark)").matches ? "oscuro" : "claro"; const r = document.documentElement; r.dataset.tema = t;
+  document.getElementById("tema").onclick = () => { r.dataset.tema = t = t === "claro" ? "oscuro" : "claro"; try { localStorage.setItem("aula-tema", t); } catch { /* idem */ } };
+  const q = window.Modelo.restaurar(d, 17); if (q.i > 0) document.getElementById("abrir").textContent = "Continuar en el paso " + (q.i + 1);
+})();
+</script>
+</body>
+</html>

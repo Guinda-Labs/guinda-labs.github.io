@@ -1,0 +1,13 @@
+* Amplificador no inversor, ganancia 4. AULA-C, Electronica Analogica, leccion 1.
+* B1 es el modelo de la leccion: A = 100 000 y salida limitada a 8 V. No es un chip real.
+* Corrida 1: entrada 0.5 y R2 30k. Corrida 2: entrada 2.5 y R2 30k. Corrida 3: entrada 0.5 y R2 70k.
+Vin p 0 SIN(0 0.5 100)
+R1  n 0 10k
+R2  out n 30k
+B1  out 0 V = min(8, max(-8, 1e5*(V(p)-V(n))))
+.tran 50u 30m
+.control
+run
+meas tran pico MAX v(out)
+.endc
+.end
