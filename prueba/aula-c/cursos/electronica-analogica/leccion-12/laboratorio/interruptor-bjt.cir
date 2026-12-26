@@ -1,0 +1,24 @@
+* L12: tres interruptores BJT. Carga resistiva caliente.
+VCC vcc 0 12
+V1 in1 0 PULSE(0 5 2m 1u 1u 6m 12m)
+RB1 in1 b1 10k
+RC1 vcc c1 100
+Q1 c1 b1 0 QMOD_100
+V2 in2 0 PULSE(0 5 2m 1u 1u 6m 12m)
+RB2 in2 b2 820
+RC2 vcc c2 100
+Q2 c2 b2 0 QMOD_50
+V3 in3 0 0
+RB3 in3 b3 820
+RC3 vcc c3 100
+Q3 c3 b3 0 QMOD_200
+.model QMOD_100 NPN(IS=8e-14 BF=100 BR=1 RC=0.85)
+.model QMOD_50 NPN(IS=8e-14 BF=50 BR=1 RC=0.85)
+.model QMOD_200 NPN(IS=8e-14 BF=200 BR=1 RC=0.85)
+.tran 0.02m 10m 0 0.01m
+.control
+run
+linearize v(in1) v(c1) v(in2) v(c2) v(in3) v(c3)
+wrdata datos.txt v(in1) v(c1) v(in2) v(c2) v(in3) v(c3)
+.endc
+.end

@@ -1,5 +1,8 @@
 import {analizarRaw,comprobarAnalisis,MotorNgspiceBase} from './spice-compartido.mjs';
 import {MotorComponentesBase,deckPrueba} from './modelos-compartido.mjs';
+import {simularDocumento} from '../simulacion-ui.mjs';
+import {alimentar} from '../instrumentos.mjs';
+import {MNA} from './mna.mjs';
 
 // El proveedor se importa sólo dentro del Worker. No bloquea el editor ni MNA.
 export function crearRuntime({cargar=()=>import('../vendor/eecircuit-engine/eecircuit-engine.mjs'),progreso=()=>{}}={}){
@@ -51,7 +54,7 @@ export function crearRuntime({cargar=()=>import('../vendor/eecircuit-engine/eeci
   m.raw=command=>raw(m.deck(command));
   return {dc:await m.dc(),tran:await m.transitorio({dt,stop}),ac:await m.ac(ac)};
  }
- return {iniciar,ejecutar,simular,async validar(component){await raw(deckPrueba(component));return {ok:true};},async info(){return {disponible:simulation?.isInitialized()??false,version,plataforma:'wasm'};},async variables(){return Object.entries(lastVariables).map(([nombre,{type,shape}])=>({nombre,type,shape}));}};
+ return {iniciar,ejecutar,simular,fuente:({components,source,voltage,limit})=>alimentar(components,source,voltage,limit,MNA),mna:({c,settings,prepared})=>simularDocumento(c,settings,{engine:'mna',componentesPreparados:prepared}),async validar(component){await raw(deckPrueba(component));return {ok:true};},async info(){return {disponible:simulation?.isInitialized()??false,version,plataforma:'wasm'};},async variables(){return Object.entries(lastVariables).map(([nombre,{type,shape}])=>({nombre,type,shape}));}};
 }
 
 export function conectarWorker(port,runtime=crearRuntime()){

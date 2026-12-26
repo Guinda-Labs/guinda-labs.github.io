@@ -1,0 +1,39 @@
+@import url("../../comun-lecciones/estilos.css");
+:root{--ipn-azul:#1d5f8f;--azul:var(--ipn-azul)}
+:root[data-tema=oscuro]{--ipn-azul:#8cc6ef}
+#cuentas p{font-size:var(--ipn-t1);color:var(--ipn-tinta);font-variant-numeric:tabular-nums}
+.v{white-space:nowrap}sub{font-size:.75em;line-height:0;vertical-align:-.28em}
+button[aria-disabled=true]{cursor:default}
+.fuera{display:none}a.liga{display:inline-flex;min-height:44px;align-items:center}
+#panel{gap:12px}#cuerpo{gap:12px}.texto{gap:5px}
+@media(max-width:860px){
+ body main{grid-template-rows:366px minmax(0,1fr)}
+ #panel{gap:8px;padding:10px 16px}#cuerpo{gap:8px}.texto{gap:3px}
+ .opciones{gap:6px}.opciones button{padding:6px 12px}
+ body[data-paso=simulador] main{grid-template-rows:250px minmax(0,1fr)}
+ body[data-paso=metodo_rb] main,body[data-paso=ic_sat] main{grid-template-rows:366px minmax(0,1fr)}
+ td input{width:64px}td,th{padding-right:4px}td{font-size:var(--ipn-t1)}
+ .cuenta{gap:4px;font-size:var(--ipn-t1)}
+}
+
+@media(max-width:860px){
+ body[data-paso=activa] .texto{gap:2px}
+ body[data-paso=fin] main{grid-template-rows:300px minmax(0,1fr)}
+ body[data-paso=decide1] #panel,body[data-paso=decide2] #panel{gap:6px}
+ body[data-paso=decide1] #cuerpo,body[data-paso=decide2] #cuerpo{gap:6px}
+ body[data-paso=decide1] .texto{font-size:var(--ipn-t1)}
+}
+
+@media(max-width:860px){
+ body[data-paso=decide2] main{grid-template-rows:344px minmax(0,1fr)}
+ body[data-paso=decide2] td{height:26px;padding-block:1px}
+ body[data-paso=decide2] .opciones{grid-template-columns:repeat(3,1fr)}
+ body[data-paso=decide2] .opciones button{justify-content:center;padding:6px}
+}
+
+@media(max-width:860px){
+ body[data-paso=decide1] main{grid-template-rows:344px minmax(0,1fr)}
+ body[data-paso=decide1] td{height:24px;padding-block:1px}
+}
+
+:root{--ipn-mascara-clara:#fff;--ipn-mascara-oscura:#000;--ipn-marca-fondo:#323639;--ipn-marca-borde:#777c80;--ipn-marca-acento:#efc183}

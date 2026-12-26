@@ -56,19 +56,22 @@ export function configurarAnalisis(controls,analysis,option){
  if(controls.retardo)controls.retardo.value=String(analysis.delay??0);
 }
 // Ruta del botón: documento → validación → compilación → motor inyectado.
-export async function simularDocumento(c,settings,{engine='ngspice',request=fetch,componentesPreparados}={}){
+export async function simularDocumento(c,settings,{engine='ngspice',request=fetch,componentesPreparados,resolverMna,prepararFuente}={}){
  for(const p of c.components){
   if(!Number.isFinite(p.value)||('RCL'.includes(p.type)&&p.value<=0))throw Error(`Componente ${p.id}: valor inválido ${JSON.stringify(p.value)}`);
   if(p.wave&&(!['sin','pulse'].includes(p.wave.type)||!Array.isArray(p.wave.args)||!p.wave.args.every(Number.isFinite)))throw Error(`Componente ${p.id}: fuente inválida ${JSON.stringify(p.wave)}`);
  }
  validar(c);const warnings=avisos(c);if(warnings.length)throw Error(warnings.join('; '));
  if(!c.components.length)throw Error('Agregue componentes');
+ if(c.components.length>150)engine='ngspice';
+ if(engine==='mna'&&resolverMna)return resolverMna({c,settings,prepared:componentesPreparados});
  if(engine==='mna'&&c.components.some(p=>p.type==='O')){console.info('[AULA-C motor]',{motivo:'op-amp ideal requiere una fuente E',siguiente:'ngspice'});engine='ngspice';}
  if(engine==='mna'&&c.components.some(p=>p.definition))throw Error('Los componentes SPICE requieren seleccionar ngspice.');
  let components=componentesPreparados??compilar(c).components,supply=null;
  if(settings.psuEnabled){
   if(components.some(p=>p.definition))throw Error('Para componentes SPICE use una fuente V en el circuito; desconecte el límite de banco MNA.');
-  supply=alimentar(components,settings.psuSource,numeroControl('Fuente V',settings.psuVoltage),numeroControl('Límite A',settings.psuLimit),MNA);components=supply.components;
+  const voltage=numeroControl('Fuente V',settings.psuVoltage),limit=numeroControl('Límite A',settings.psuLimit);
+  supply=prepararFuente?await prepararFuente({components,source:settings.psuSource,voltage,limit}):alimentar(components,settings.psuSource,voltage,limit,MNA);components=supply.components;
  }
  // Retardo: se simula y se descarta el asentamiento; el osciloscopio dispara después, como en el banco.
  // Con retardo se adquieren dos pantallas para que, tras el disparo, la pantalla quede llena.

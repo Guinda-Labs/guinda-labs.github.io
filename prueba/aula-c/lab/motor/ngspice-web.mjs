@@ -18,7 +18,7 @@ export class MotorNgspiceWeb {
  async info(){return {...await this.llamar('info'),peso:this.peso};}
  async ejecutar(args){await this.iniciar();return this.llamar('ejecutar',args,args.limiteMs??120000);}
  async variables(){return this.llamar('variables');}
- async request(route,{body}={}){await this.iniciar();try{const result=await this.llamar(route.endsWith('validar-modelo')?'validar':'simular',JSON.parse(body),120000);return {ok:true,headers:{get:name=>name.toLowerCase()==='content-type'?'application/json':null},json:async()=>result};}catch(e){return {ok:false,status:500,headers:{get:name=>name.toLowerCase()==='content-type'?'application/json':null},json:async()=>({error:e.message})};}}
+ async request(route,{body}={}){await this.iniciar();try{const result=await this.llamar(route.endsWith('validar-modelo')?'validar':'simular',JSON.parse(body),120000);return {ok:true,headers:{get:name=>name.toLowerCase()==='content-type'?'application/json':null},json:async()=>result};}catch(e){return {ok:false,status:500,headers:{get:name=>name.toLowerCase()==='content-type'?'application/json':null},text:async()=>e.message,json:async()=>({error:e.message})};}}
  detener(error=Error('Simulación cancelada; se reinició el motor')){++this.generation;this.worker?.terminate();this.worker=null;this.listo=false;this.starting=null;for(const p of this.pending.values()){clearTimeout(p.timer);p.reject(error);}this.pending.clear();}
  async cancelar(){this.detener();await this.iniciar();return {reiniciado:true};}
  async cerrar(){this.detener(Error('Motor cerrado'));}

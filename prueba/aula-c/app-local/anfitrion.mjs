@@ -8,18 +8,23 @@ const enviable = contenido => ArrayBuffer.isView(contenido) ? Array.from(conteni
 const disponible = motor => motor?.estado === 'disponible' || motor?.disponible === true;
 let secuencia = 0;
 
-function contrato(modo, motores, llamar, vigilar = async () => () => {}) {
+function contrato(modo, motores, llamar, vigilar = async () => () => {}, solicitarEquipo) {
   let busqueda = null;
   const seguro = (operacion, datos = {}) => Promise.resolve().then(() => llamar(operacion, datos)).catch(e => { throw errorAnfitrion(e); });
-  const buscar = (texto, { id = globalThis.crypto?.randomUUID?.() ?? `busqueda-${Date.now()}-${++secuencia}`, ruta = '', maxArchivoBytes = 1048576, maxTotalBytes = 16777216, maxResultados = 200 } = {}) => {
+  const buscar = (texto, { id = globalThis.crypto?.randomUUID?.() ?? `busqueda-${Date.now()}-${++secuencia}`, ruta = '', maxArchivoBytes = 1048576, maxTotalBytes = 16777216, maxResultados = 200, recibir } = {}) => {
     if (modo === 'web') return seguro('busqueda_ejecutar', { texto, id, ruta, maxArchivoBytes, maxTotalBytes, maxResultados });
     // Reservar antes del primer await: HTTP e IPC no garantizan orden de llegada.
     if (busqueda) return Promise.reject(errorAnfitrion({ code: 'E_OCUPADO', message: 'Ya hay una búsqueda en curso.' }));
     const registro = busqueda = { id, cancelada: false };
-    return seguro('busqueda_ejecutar', { texto, id, ruta, maxArchivoBytes, maxTotalBytes, maxResultados }).then(resultado => {
+    let soltar;const recibidos=new Set();
+    const entregar=lote=>{const nuevos=lote.filter(r=>{const clave=JSON.stringify([r.ruta,r.linea,r.columna]);if(recibidos.has(clave))return false;recibidos.add(clave);return true;});if(nuevos.length)recibir?.(nuevos);};
+    const inicio=recibir?vigilar(evento=>{if(evento.id===id&&!registro.cancelada)entregar(evento.resultados);},'busqueda').then(f=>{soltar=f;}):Promise.resolve();
+    return inicio.then(()=>seguro('busqueda_ejecutar', { texto, id, ruta, maxArchivoBytes, maxTotalBytes, maxResultados })).then(resultado => {
       if (registro.cancelada) throw errorAnfitrion({ code: 'E_CANCELADO', message: 'Búsqueda cancelada.' });
+      // La respuesta HTTP puede adelantar la última trama del otro transporte.
+      if(recibir)entregar(resultado.resultados);
       return resultado;
-    }).finally(() => { if (busqueda === registro) busqueda = null; });
+    }).finally(() => { soltar?.();if (busqueda === registro) busqueda = null; });
   };
   const motor = nombre => {
     const ejecutar = (fuente, { id = globalThis.crypto?.randomUUID?.() ?? `ejecucion-${Date.now()}-${++secuencia}`, limiteMs = 15000, ruta, archivos, proyecto } = {}) => seguro('motor_ejecutar', { motor: nombre, fuente, id, limiteMs,
@@ -37,6 +42,18 @@ function contrato(modo, motores, llamar, vigilar = async () => () => {}) {
   };
   return Object.freeze({
     modo, motores,
+    equipo: Object.freeze({
+      disponible: modo === 'local' || modo === 'tauri',
+      abrir: (rutas, archivos) => seguro('equipo_abrir', { rutas, ...(modo === 'tauri' ? { archivos } : {}) }),
+      estado: id => seguro('equipo_estado', { id }),
+      guardar: (id, archivos, revision) => seguro('equipo_guardar', { id, ...(modo === 'tauri' ? { archivos, revision } : {}) }),
+      cerrar: (id, rescatado = false) => seguro('equipo_cerrar', { id, rescatado }),
+      conectar: url => seguro('equipo_conectar', { url }),
+      salir: () => seguro('equipo_salir'),
+      memoria: modo === 'tauri' ? valor => seguro('equipo_memoria', { valor }) : null,
+      recuperar: modo === 'tauri' ? () => seguro('equipo_recuperar') : null,
+      solicitar: solicitarEquipo
+    }),
     capacidades: Object.freeze({ archivos: modo !== 'web', octave: disponible(motores.octave), latex: disponible(motores.pdflatex) || disponible(motores.tectonic) }),
     proyecto: Object.freeze({
       abrir: ruta => seguro('proyecto_abrir', { ruta: ruta ?? null }),
@@ -141,7 +158,44 @@ export function crearLocal({ base, token, motores, fetchImpl = globalThis.fetch 
     const data = await response.json();
     if (!response.ok) throw data;
     return data;
-  }, vigilar);
+  }, vigilar, (url, opciones = {}) => {
+    const ruta = new URL(url).pathname.split('/').at(-1);
+    if (!['mensaje', 'eventos'].includes(ruta)) throw Error('equipo-ruta');
+    return fetchImpl(new URL(`/api/equipo/${ruta}`, base), { ...opciones, headers: { ...opciones.headers, 'X-Aulac-Token': token } });
+  });
+}
+
+// La webview solo usa IPC. Las fichas nunca aparecen en una URL o en un registro.
+export function transporteEquipoTauri(invocar, escuchar) {
+  return async (url, opciones = {}) => {
+    const ruta = new URL(url).pathname.split('/').at(-1), headers = new Headers(opciones.headers);
+    const credenciales = { persona: headers.get('X-Equipo-Persona'), ficha: headers.get('X-Equipo-Ficha') };
+    if (opciones.signal?.aborted) throw new DOMException('Cancelado', 'AbortError');
+    if (ruta === 'mensaje' && opciones.method === 'POST') {
+      const r = await invocar('equipo_mensaje', { mensaje: JSON.parse(opciones.body), ...credenciales });
+      return new Response(JSON.stringify(r.datos), { status: r.status, headers: { 'Content-Type': 'application/json' } });
+    }
+    if (ruta !== 'eventos' || !escuchar) throw Error('equipo-ruta');
+    const flujo = globalThis.crypto.randomUUID(), encoder = new TextEncoder();
+    let cancelar, controlador, terminado = false;
+    const terminar = (cerrar = true) => {
+      if (terminado) return;
+      terminado = true; cancelar?.(); opciones.signal?.removeEventListener('abort', terminar);
+      if (cerrar) controlador?.close(); void invocar('equipo_dejar', { flujo }).catch(() => {});
+    };
+    const cuerpo = new ReadableStream({ start(c) { controlador = c; }, cancel: () => terminar(false) });
+    // Escuchar antes del comando evita perder la primera instantánea de presencia.
+    cancelar = await escuchar('equipo-dato', ({ payload }) => {
+      if (terminado || payload.flujo !== flujo) return;
+      if (payload.fin || payload.error) { terminar(); return; }
+      controlador.enqueue(encoder.encode(`data: ${JSON.stringify(payload.dato)}\n\n`));
+    });
+    opciones.signal?.addEventListener('abort', terminar, { once: true });
+    if (opciones.signal?.aborted) terminar();
+    try { if (!terminado) await invocar('equipo_escuchar', { flujo, ...credenciales }); }
+    catch (error) { terminar(); throw error; }
+    return new Response(cuerpo, { headers: { 'Content-Type': 'text/event-stream' } });
+  };
 }
 
 export async function crearAnfitrion({ fetchImpl = globalThis.fetch, ubicacion = globalThis.location, invocar = globalThis.window?.__TAURI__?.core?.invoke, escuchar = globalThis.window?.__TAURI__?.event?.listen } = {}) {
@@ -150,10 +204,10 @@ export async function crearAnfitrion({ fetchImpl = globalThis.fetch, ubicacion =
       const motores = await invocar('detectar_motores');
       return contrato('tauri', motores, (operacion, datos) => invocar(operacion, datos), async (recibir, canal = 'proyecto') => {
         if (typeof recibir !== 'function' || !escuchar) throw errorAnfitrion({ code: 'E_ENTRADA', message: 'No se pudo suscribir a los cambios del proyecto.' });
-        const cancelar = await escuchar(canal === 'octave' ? 'octave-salida' : 'proyecto-cambios', evento => recibir(evento.payload));
+        const cancelar = await escuchar(canal === 'octave' ? 'octave-salida' : canal === 'busqueda' ? 'busqueda-resultados' : 'proyecto-cambios', evento => recibir(evento.payload));
         try { if (canal === 'proyecto') recibir(await invocar('proyecto_vigilancia')); } catch (e) { cancelar(); throw errorAnfitrion(e); }
         return cancelar;
-      });
+      }, transporteEquipoTauri(invocar, escuchar));
     } catch (error) { throw errorAnfitrion(error); }
   }
   // El servidor local solo escucha en esta computadora: en el sitio público no se pregunta.
