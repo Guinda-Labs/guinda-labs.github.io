@@ -1,0 +1,22 @@
+@import url("../../comun-lecciones/estilos.css");
+html{overflow:clip}
+main{min-height:0}#panel{min-height:0;overflow-y:auto;scrollbar-gutter:stable;padding-bottom:32px}
+#mas{display:none;position:fixed;right:20px;bottom:62px;z-index:2;padding:3px 8px;background:var(--ipn-fondo);color:var(--ipn-tinta);font-size:var(--ipn-t1);pointer-events:none}
+.hay-mas #mas{display:block}.hay-mas #panel{margin-bottom:30px}
+:root{--ipn-azul:#1d5f8f;--ipn-marca:#323639;--ipn-marca-borde:#777c80;--ipn-mascara-si:#fff;--ipn-mascara-no:#000}
+:root[data-tema=oscuro]{--ipn-azul:#8cc6ef}
+.v{white-space:nowrap}sub{font-size:.75em;line-height:0;vertical-align:-.28em}
+#cuentas p{font-size:var(--ipn-t1);line-height:1.4;color:var(--ipn-tinta)}
+button[aria-disabled=true]{opacity:.5;cursor:default}.fuera{display:none}
+a.liga{display:inline-flex;align-items:center;min-height:44px}
+#panel{gap:12px;padding-top:16px}#cuerpo{gap:12px}.texto{gap:4px}
+@media(max-width:860px){
+ body main{grid-template-rows:330px minmax(0,1fr)}
+ #panel{gap:8px;padding:8px 16px;line-height:1.4}#cuerpo{gap:8px}.texto{gap:3px}
+ body[data-paso=simulador]:has(td input) main{grid-template-rows:240px minmax(0,1fr)}
+ body[data-paso=opamp_dentro] main{grid-template-rows:260px minmax(0,1fr)}
+ body[data-paso=decide] td{height:26px;padding-block:2px}
+ td,th{font-size:var(--ipn-t1);padding-right:5px}td input{width:66px}
+ .opciones button{padding:6px 10px}
+ .cuenta{gap:4px}
+}

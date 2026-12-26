@@ -1,0 +1,33 @@
+* El punto de operacion: polarizacion fija (beta 100 y 250) y divisor con RE (beta 300). AULA-C, Electronica Analogica, modulo 3, leccion 2.
+.model Q100 NPN(IS=1.8e-15 BF=100 BR=1)
+.model Q250 NPN(IS=1.8e-15 BF=250 BR=1)
+.model Q300 NPN(IS=1.8e-15 BF=300 BR=1)
+
+VCC vcc 0 12
+
+* Corrida 1: Polarizacion fija RB = 390 kOhm, RC = 2 kOhm, BF = 100 -> reposo V(c1) = 6.22 V.
+RB1  vcc b1 390k
+RC1  vcc c1 2k
+Q1   c1  b1 0 Q100
+Iin1 0   b1 SIN(0 16u 100)
+
+* Corrida 2: Mismo circuito fijo RB = 390 kOhm, RC = 2 kOhm, BF = 250 -> reposo V(c2) = 0.18 V (saturado).
+RB2  vcc b2 390k
+RC2  vcc c2 2k
+Q2   c2  b2 0 Q250
+Iin2 0   b2 SIN(0 16u 100)
+
+* Corrida 3: Divisor elegido R1 = 6.8 kOhm, R2 = 1.2 kOhm, RE = 1 kOhm, RC = 4.7 kOhm, BF = 300 -> reposo V(c3) = 6.86 V.
+R1   vcc b3 6.8k
+R2   b3  0  1.2k
+RE3  e3  0  1k
+RC3  vcc c3 4.7k
+Q3   c3  b3 e3 Q300
+Vin3 a3  0  SIN(0 0.75 100)
+Cin3 a3  b3 1m
+
+.tran 0.05m 20m 0 0.02m
+.control
+run
+.endc
+.end

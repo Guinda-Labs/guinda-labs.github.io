@@ -1,0 +1,19 @@
+@import url("../../comun-lecciones/estilos.css");
+:root{--ipn-azul:#1d5f8f;--ipn-marca:#323639;--ipn-marca-borde:#777c80;--azul:var(--ipn-azul)}
+:root[data-tema=oscuro]{--ipn-azul:#8cc6ef}
+#cuentas p{font-size:var(--ipn-t1);line-height:1.4;color:var(--ipn-tinta);font-variant-numeric:tabular-nums}
+.v{white-space:nowrap}sub{font-size:.75em;line-height:0;vertical-align:-.28em}
+a.liga{display:inline-flex;align-items:center;min-height:44px}button[aria-disabled=true]{color:var(--ipn-tenue);cursor:default}
+button[aria-pressed=true]{border-color:var(--ipn-tinta);outline:1px solid var(--ipn-tinta)}.fuera{display:none}
+@media(max-width:860px){
+  html body main{grid-template-rows:352px minmax(0,1fr)}
+  #panel{gap:10px;padding-block:10px;line-height:1.4}.texto{gap:5px}#cuerpo{gap:10px}form{gap:10px}
+  body[data-paso=simulador] :is(th,td){padding-right:5px;font-size:var(--ipn-t1)}
+  body[data-paso=simulador] td input{width:62px}
+  html body[data-paso=simulador]:has(td input) main{grid-template-rows:326px minmax(0,1fr)}
+  body[data-paso=recuerda2] main{grid-template-rows:270px minmax(0,1fr)}
+}
+@media(min-width:861px){
+  body[data-paso=punto_rb] #panel,body[data-paso=metodo_div] #panel{gap:12px;padding-top:14px}
+  body[data-paso=punto_rb] #cuerpo,body[data-paso=metodo_div] #cuerpo{gap:10px}
+}
